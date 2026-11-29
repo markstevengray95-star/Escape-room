@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {recordingPath} from '../src/recorded-voice.js';
+test('recordings resolve exact dialogue in the selected room, never arbitrary paths',()=>{const m={version:1,scenarios:{space:{Hello:'space/01.mp3',Bad:'../bad.mp3'}}};assert.equal(recordingPath(m,'space','Hello'),'space/01.mp3');assert.equal(recordingPath(m,'lab','Hello'),null);assert.equal(recordingPath(m,'space','Bad'),null);assert.equal(recordingPath(null,'space','Hello'),null);});
