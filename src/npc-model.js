@@ -1,3 +1,4 @@
+import {mysteryEnabled} from './mystery-model.js';
 import {required} from './curriculum.js';
 import {repairEnabled,repairSystems} from './repairs.js';
 import {collides} from './rules.js';
@@ -20,6 +21,7 @@ export function missionHint(state={},variant={},layout){
  if(!state.archive){const left=['graph','variables'].filter(id=>ids.includes(id)&&!solved.has(id));return left.length?'Check the analysis stations: '+left.map(id=>layout.stations.find(s=>s.id===id)?.name||id).join(', ')+'.':'Recover the '+theme.archive.toLowerCase()+' and check your notebook.';}
  const remaining=ids.filter(id=>!solved.has(id));if(remaining.length)return 'Still to investigate: '+remaining.map(id=>layout.stations.find(s=>s.id===id)?.name||id).join(', ')+'.';
  if(repairEnabled(variant)&&repairSystems(state,variant).some(g=>!g.online))return 'Go to the final console and activate each system whose investigations are complete.';
+ if(mysteryEnabled(variant)&&!state.diagnosis)return 'Review the incident evidence in your notebook, then verify your scientific explanation at the final console.';
  return 'All your evidence is ready. Use the notebook at the '+theme.exit.toLowerCase()+'.';
 }
 export const npcStatusLines=['Excellent work. You completed the mission!','We are getting close to the deadline. Stay focused and finish the remaining checks.','All the assigned investigations are complete. Good work. Check the remaining evidence and the exit.','Good work restoring the power. Keep checking the evidence and equipment.','I am here if you need a pointer. Explore the facility and check your evidence notebook.'];
