@@ -1,3 +1,4 @@
+import {newRooms} from './new-rooms.js';
 import {ks3Rows,extensionRows} from './aqa-extension.js';
 import {physicalTask,randomisePhysical} from './physical-model.js';
 // Original questions mapped to AQA GCSE Combined Science: Trilogy (8464).
@@ -67,6 +68,7 @@ const rows={
  ['graph','P','atomic','An artefact sample has activity 160 Bq. What remains after two half-lives?','40 Bq','80 Bq','20 Bq','160 Bq','160 halves to 80 and then 40 Bq.'],
  ['separation','C','analysis','Which method can recover a dissolved solid from a solution?','Crystallisation','Sieving','Filtration only','Magnetic separation','Crystallisation forms solid crystals from a solution.']]
 };
+for(const [id,r] of Object.entries(newRooms)){missionCatalog[id]={focus:r.focus,papers:r.papers,description:r.description,color:id==='ocean'?'#65c6ce':'#a4d9e8'};rows[id]=r.base;}
 export function aqaQuestions(id){return (rows[id]||[]).map(([station,subject,topic,prompt,correct,a,b,c,explanation],i)=>({id:'aqa-'+id+'-'+i,station,subject,topic,spec:specRefs[subject][topic],level:'aqa-common',prompt,correct,choices:[correct,a,b,c],explanation}));}
 export const missionCourses={KS3:'KS3 Science',F:'AQA Combined Foundation',H:'AQA Combined Higher',FT:'AQA Triple Foundation',HT:'AQA Triple Higher'};
 export const missionCourse=course=>Object.hasOwn(missionCourses,course)?course:'F';
