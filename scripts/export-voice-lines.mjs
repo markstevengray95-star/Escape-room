@@ -1,3 +1,6 @@
+import {cast,npcStatusLines,npcDialogue} from '../src/npc-model.js';
+import {characterVoiceKey,characterVoices} from '../src/npc-voice.js';
+import {scenarioLayout} from '../src/scenarios.js';
 import {dialogue,createDirectorModel} from '../src/director-model.js';
 const voices={lab:'bf_emma',space:'bm_george',bio:'bf_isabella',chem:'bf_alice',blackout:'bm_lewis',tomb:'bm_fable'};
 const rows=[];
@@ -15,4 +18,5 @@ for(const [scenario,voice] of Object.entries(voices)){
  add(d.finish(scenario,{},true));add(d.finish(scenario,{},false));add(d.finish(scenario,{outcome:'stopped'},false));
  for(const [i,text] of [...lines].entries())rows.push({scenario,voice,text,file:scenario+'/'+String(i+1).padStart(2,'0')+'.mp3'});
 }
+for(const [scenario,people] of Object.entries(cast)){const layout=scenarioLayout(scenario);for(const [i,p] of people.entries()){const key=characterVoiceKey(scenario,i),lines=new Set([p.story,p.science,...npcStatusLines]);const variant={requiredIds:[],repairProtocol:false};for(const state of [{},{note:true},{note:true,power:true},{note:true,power:true,door:true},{note:true,power:true,door:true,archiveGate:true},{note:true,power:true,door:true,archiveGate:true,archive:true}])lines.add(npcDialogue(p,'next',{state,variant,layout}));for(const [j,text] of [...lines].entries())rows.push({scenario:key,voice:characterVoices[scenario][i],text,file:key+'/'+String(j+1).padStart(2,'0')+'.mp3'});}}
 console.log(JSON.stringify(rows));
