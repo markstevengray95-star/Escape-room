@@ -2,7 +2,7 @@ import {cast,npcStatusLines,npcDialogue} from '../src/npc-model.js';
 import {characterVoiceKey,characterVoices} from '../src/npc-voice.js';
 import {scenarioLayout} from '../src/scenarios.js';
 import {dialogue,createDirectorModel} from '../src/director-model.js';
-const voices={lab:'bf_emma',space:'bm_george',bio:'bf_isabella',chem:'bf_alice',blackout:'bm_lewis',tomb:'bm_fable'};
+const voices={ocean:'bm_fable',climate:'bf_alice',lab:'bf_emma',space:'bm_george',bio:'bf_isabella',chem:'bf_alice',blackout:'bm_lewis',tomb:'bm_fable'};
 const rows=[];
 for(const [scenario,voice] of Object.entries(voices)){
  const lines=new Set(),base={scenario,crisis:{enabled:true,stage:0,progress:0,restored:0,message:'',systems:[]},state:{},remaining:1800,now:0};
