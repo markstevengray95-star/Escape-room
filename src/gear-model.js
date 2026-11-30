@@ -10,10 +10,11 @@ export const gearItems={
 };
 export const recipes=[{id:'supply',name:'Emergency supply module',parts:['gear-cell','gear-connector'],description:'Connect the simulated spare battery and insulated connector.'},{id:'diagnostic',name:'Calibrated diagnostic kit',parts:['gear-meter','gear-adapter'],description:'Fit the adapter to the measuring instrument.'}];
 export function gearName(id,scenario){return id==='gear-adapter'?(themes[scenario]||themes.lab)[2]:gearItems[id]?.name||id;}
-export function gearCaches(layout){const theme=themes[layout.id]||themes.lab,boxes=layout.collisionBoxes({});const clear=(x,z)=>!boxes.some(b=>Math.abs(x-b.x)<b.w/2+.48&&Math.abs(z-b.z)<b.d/2+.48);
+const cacheByLayout=new WeakMap();
+export function gearCaches(layout){if(cacheByLayout.has(layout))return cacheByLayout.get(layout);const theme=themes[layout.id]||themes.lab,boxes=layout.collisionBoxes({});const clear=(x,z)=>!boxes.some(b=>Math.abs(x-b.x)<b.w/2+.48&&Math.abs(z-b.z)<b.d/2+.48);
  const place=(anchor)=>{const [x,z]=layout.objects[anchor],room=layout.roomAt(x,z);for(const radius of [1.25,1.6,2,2.4,2.8])for(let i=0;i<16;i++){const a=i*Math.PI/8,px=x+Math.cos(a)*radius,pz=z+Math.sin(a)*radius;if(layout.roomAt(px,pz)===room&&clear(px,pz)&&Math.abs(px)<layout.width/2-.6&&Math.abs(pz)<layout.depth/2-.6&&Object.values(layout.objects).every(([ox,oz])=>Math.hypot(px-ox,pz-oz)>.95))return {x:px,z:pz};}return {x,z};};
- return [{id:'gear-cache-supply',name:theme[0],anchor:'drawer',items:['gear-cell','gear-connector','gear-card'],...place('drawer')},{id:'gear-cache-diagnostic',name:theme[1],anchor:'power',items:['gear-meter','gear-adapter'],...place('power')}];}
-export function gearLocation(id,layout){const c=gearCaches(layout).find(c=>c.id===id||c.items.some(k=>id==='take-'+k));return c?[c.x,c.z]:null;}
+ const result=[{id:'gear-cache-supply',name:theme[0],anchor:'drawer',items:['gear-cell','gear-connector','gear-card'],...place('drawer')},{id:'gear-cache-diagnostic',name:theme[1],anchor:'power',items:['gear-meter','gear-adapter'],...place('power')}];cacheByLayout.set(layout,result);return result;}
+export function gearLocation(id,layout){if(!id.startsWith('gear-cache-')&&!id.startsWith('take-gear-'))return null;const c=gearCaches(layout).find(c=>c.id===id||c.items.some(k=>id==='take-'+k));return c?[c.x,c.z]:null;}
 export function gearAction(s,v,id,value){if(!gearEnabled(v))return null;const inv=s.inventory||[],opened=s.opened||[],kits=s.kits||[],fail=message=>({ok:false,state:s,message});
  const cache=id==='gear-cache-supply'?['gear-cell','gear-connector','gear-card']:id==='gear-cache-diagnostic'?['gear-meter','gear-adapter']:null;
  if(cache){const open=opened.includes(id);return {ok:true,state:{...s,opened:open?opened.filter(k=>k!==id):[...opened,id]},message:open?'Equipment case closed.':'Equipment case opened.'};}
