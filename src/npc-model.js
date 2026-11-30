@@ -1,3 +1,4 @@
+import {gearRequirement} from './gear-model.js';
 import {branchingEnabled,gateRequirements} from './branch-model.js';
 import {mysteryEnabled} from './mystery-model.js';
 import {required} from './curriculum.js';
@@ -16,10 +17,13 @@ export const cast={
 export function missionHint(state={},variant={},layout){
  const theme=layout.theme,ids=required(variant),solved=new Set(state.solved||[]);
  if(!state.note)return 'Search the storage area for the '+theme.note.toLowerCase()+'. Open the drawer and inspect what is inside.';
+ if(!state.power&&gearRequirement(state,variant,'power'))return gearRequirement(state,variant,'power');
  if(!state.power)return 'Check the emergency electrical supply. Use the circuit equipment and work out the current.';
  if(!state.door&&branchingEnabled(variant)&&!state.route)return 'Choose your recovery strategy at the security keypad before unlocking it.';
  if(!state.door)return 'Use the evidence notebook to work out the security keypad code. The note and circuit reading belong together.';
+ if(!state.archiveGate&&gearRequirement(state,variant,ids[0]))return gearRequirement(state,variant,ids[0]);
  if(!state.archiveGate){const left=gateRequirements(state,variant).filter(id=>!solved.has(id));return left.length?'Finish these entry investigations: '+left.map(id=>layout.stations.find(s=>s.id===id)?.name||id).join(', ')+'.':'The analysis entrance is ready to unlock. Look for the '+theme.gate.toLowerCase()+'.';}
+ if(!state.archive&&gearRequirement(state,variant,'archive'))return gearRequirement(state,variant,'archive');
  if(!state.archive){const left=['graph','variables'].filter(id=>ids.includes(id)&&!solved.has(id));return left.length?'Check the analysis stations: '+left.map(id=>layout.stations.find(s=>s.id===id)?.name||id).join(', ')+'.':'Recover the '+theme.archive.toLowerCase()+' and check your notebook.';}
  const remaining=ids.filter(id=>!solved.has(id));if(remaining.length)return 'Still to investigate: '+remaining.map(id=>layout.stations.find(s=>s.id===id)?.name||id).join(', ')+'.';
  if(repairEnabled(variant)&&repairSystems(state,variant).some(g=>!g.online))return 'Go to the final console and activate each system whose investigations are complete.';
