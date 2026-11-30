@@ -1,4 +1,5 @@
-import {physicalTask} from './physical-model.js';
+import {ks3Rows,extensionRows} from './aqa-extension.js';
+import {physicalTask,randomisePhysical} from './physical-model.js';
 // Original questions mapped to AQA GCSE Combined Science: Trilogy (8464).
 // Shared Foundation/Higher content; no separate-science-only content.
 export const specRefs={B:{cells:'4.1',organisation:'4.2',infection:'4.3',bioenergetics:'4.4',homeostasis:'4.5',inheritance:'4.6',ecology:'4.7'},C:{atomic:'5.1',bonding:'5.2',quantitative:'5.3',chemical:'5.4',energy:'5.5',rates:'5.6',organic:'5.7',analysis:'5.8',atmosphere:'5.9',resources:'5.10'},P:{energy:'6.1',electricity:'6.2',particle:'6.3',atomic:'6.4',forces:'6.5',waves:'6.6',magnetism:'6.7'},W:{practical:'3'}};
@@ -67,4 +68,16 @@ const rows={
  ['separation','C','analysis','Which method can recover a dissolved solid from a solution?','Crystallisation','Sieving','Filtration only','Magnetic separation','Crystallisation forms solid crystals from a solution.']]
 };
 export function aqaQuestions(id){return (rows[id]||[]).map(([station,subject,topic,prompt,correct,a,b,c,explanation],i)=>({id:'aqa-'+id+'-'+i,station,subject,topic,spec:specRefs[subject][topic],level:'aqa-common',prompt,correct,choices:[correct,a,b,c],explanation}));}
-export function assignAqaMission(id,randomInt=(a,b)=>a+Math.floor(Math.random()*(b-a))){const pool=aqaQuestions(id);if(!pool.length)throw Error('Unknown AQA mission.');const questions=Object.fromEntries(pool.map(q=>{const choices=[...q.choices];for(let i=choices.length-1;i>0;i--){const j=randomInt(0,i+1);[choices[i],choices[j]]=[choices[j],choices[i]];}return [q.station,{...q,choices,physical:!!physicalTask(q)}];}));return {requiredIds:Object.keys(questions),questions,gateRequires:['microscope','indicator','equation'].filter(id=>Object.hasOwn(questions,id))};}
+export const missionCourses={KS3:'KS3 Science',F:'AQA Combined Foundation',H:'AQA Combined Higher',FT:'AQA Triple Foundation',HT:'AQA Triple Higher'};
+export const missionCourse=course=>Object.hasOwn(missionCourses,course)?course:'F';
+const levels={F:['F'],H:['F','H'],FT:['F','FT'],HT:['F','H','FT','HT']};
+function reference(q,course){if(course==='KS3')return {...q,spec:undefined,specCode:undefined};const triple=course==='FT'||course==='HT',spec=q.subject==='W'?'3':q.topic==='space'?'4.8':specRefs[q.subject]?.[q.topic];return {...q,spec:triple&&spec&&q.subject!=='W'?'4.'+spec.split('.')[1]:spec,specCode:triple?({B:'8461',C:'8462',P:'8463',W:'WS'}[q.subject]):'8464'};}
+function extended(id,course){const base=aqaQuestions(id),make=(row,level,i)=>{const [slot,subject,topic,prompt,correct,a,b,c,explanation]=row;return reference({id:'extended-'+id+'-'+level+'-'+i,station:base[slot].station,subject,topic,level,prompt,correct,choices:[correct,a,b,c],explanation},course);};if(course==='KS3')return (ks3Rows[id]||[]).map((r,i)=>make(r,'KS3',i));return (levels[course]||[]).flatMap(level=>(extensionRows[id]?.[level]||[]).map((r,i)=>make(r,level,i)));}
+export function missionPool(id,course='F'){course=missionCourse(course);return course==='KS3'?extended(id,course):[...aqaQuestions(id).map(q=>reference(q,course)),...extended(id,course)];}
+export function assignAqaMission(id,randomInt=(a,b)=>a+Math.floor(Math.random()*(b-a)),course){
+ const base=aqaQuestions(id);if(!base.length)throw Error('Unknown AQA mission.');const selected=course===undefined?null:missionCourse(course),pool=selected?missionPool(id,selected):base,chosen=new Map();
+ // Keep three practical stations in every GCSE mission; guarantee separate-science and stretch content when selected.
+ const pick=items=>items[randomInt(0,items.length)];
+ if(selected&&selected!=='KS3'){for(const level of selected==='HT'?['FT','HT','H']:selected==='FT'?['FT']:selected==='H'?['H']:[]){const available=pool.filter(q=>q.level===level&&!chosen.has(q.station)&&!physicalTask(base.find(b=>b.station===q.station)));if(available.length){const q=pick(available);chosen.set(q.station,q);}}}
+ const questions=Object.fromEntries(base.map(original=>{const candidates=pool.filter(q=>q.station===original.station);let q=chosen.get(original.station)||(selected!=='KS3'&&physicalTask(original)?candidates.find(q=>q.id===original.id):pick(candidates));if(!q)throw Error('Missing room question: '+original.station);if(selected&&selected!=='KS3')q=randomisePhysical(q,randomInt);const choices=[...q.choices];for(let i=choices.length-1;i>0;i--){const j=randomInt(0,i+1);[choices[i],choices[j]]=[choices[j],choices[i]];}return [q.station,{...q,choices,physical:!!physicalTask(q)}];}));return {requiredIds:Object.keys(questions),questions,gateRequires:['microscope','indicator','equation'].filter(id=>Object.hasOwn(questions,id)),...(selected?{course:selected}:{})};
+}
