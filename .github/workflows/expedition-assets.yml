@@ -1,0 +1,45 @@
+name: Generate expedition assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'blender/generate_expeditions.py'
+      - '.github/workflows/expedition-assets.yml'
+permissions:
+  contents: write
+concurrency:
+  group: expedition-assets
+  cancel-in-progress: true
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+      - name: Generate original scenery
+        run: blender -b -t 2 --python-exit-code 1 --python blender/generate_expeditions.py
+      - name: Verify binary models
+        run: |
+          python blender/verify_assets.py --ocean
+          python blender/verify_assets.py --climate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expedition-models
+          path: |
+            public/models/ocean/
+            public/models/climate/
+      - name: Commit verified models
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/models/ocean public/models/climate
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Export verified expedition Blender props"
+          git pull --rebase origin main
+          git push origin HEAD:main
