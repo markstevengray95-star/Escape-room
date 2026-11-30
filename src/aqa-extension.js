@@ -748,12 +748,12 @@ export const extensionRows={
         1,
         "B",
         "infection",
-        "Which plant disease causes a mosaic pattern on leaves?",
-        "Tobacco mosaic virus",
-        "Measles",
-        "Malaria",
-        "Salmonella",
-        "TMV causes discolouration and reduces photosynthesis."
+        "Which structure provides a physical barrier against pathogens entering a leaf?",
+        "Waxy cuticle",
+        "Red blood cell",
+        "Antibody",
+        "Root hair",
+        "The waxy cuticle is a physical plant defence."
       ]
     ],
     "HT": [
