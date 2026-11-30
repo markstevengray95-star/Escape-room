@@ -1,3 +1,4 @@
+import {branchingEnabled,gateRequirements,branchTransition} from './branch-model.js';
 import {mysteryEnabled,mysteryTransition} from './mystery-model.js';
 import {validatePhysical} from './physical-model.js';
 import {repairEnabled,repairTransition,allRepairsOnline} from './repairs.js';
@@ -10,6 +11,7 @@ export function transition(s,action,value,variant={current:3,suffix:'14',archive
  const reject=message=>({state:s,ok:false,message});
  const accept=(patch,message)=>({state:{...s,...patch},ok:true,message});
  if(s.escaped) return reject('Already escaped.');
+ if(['choose-route','verify-route'].includes(action))return branchTransition(s,variant,action,value);
  if(action==='diagnose')return mysteryTransition(s,variant,value);
  if(action==='stabilise')return repairTransition(s,variant,value);
  if(variant.exploration){const extra=explorationAction(s,action);if(extra)return extra;const missing=needed(s,action);if(missing.length)return reject('Find '+missing.map(k=>items[k].name).join(', ')+' first.');}
@@ -18,10 +20,10 @@ export function transition(s,action,value,variant={current:3,suffix:'14',archive
  case 'drawer':return accept({drawer:!s.drawer},s.drawer?'Drawer closed.':'Drawer opened. Inspect the yellow note.');
  case 'note':return s.note?reject('Note already collected.'):s.drawer?accept({note:true},'Evidence collected.'):reject('Open the drawer first.');
  case 'power':if(s.power)return reject('Power is already online.');{const r=validateStation('power',value,variant);return r.ok?accept({power:true},r.message):reject(r.message);}
- case 'door':if(s.door)return reject('Door already unlocked.');if(!s.note||!s.power)return reject('Find the note and restore power first.');return String(value).trim()===String(variant.current)+variant.suffix?accept({door:true},'Security door unlocked.'):reject('Use the current followed by the two digits in your note.');
- case 'archiveGate':if(s.archiveGate)return reject('Analysis lab already open.');if(!(variant.gateRequires??['microscope','indicator','equation'].filter(id=>required(variant).includes(id))).every(id=>s.solved.includes(id)))return reject('Complete the assigned entry investigations first.');return accept({archiveGate:true},'Analysis laboratory unlocked.');
+ case 'door':if(s.door)return reject('Door already unlocked.');if(!s.note||!s.power)return reject('Find the note and restore power first.');if(branchingEnabled(variant)&&!s.route)return reject('Choose a recovery strategy at the keypad first.');return String(value).trim()===String(variant.current)+variant.suffix?accept({door:true},'Security door unlocked.'):reject('Use the current followed by the two digits in your note.');
+ case 'archiveGate':if(s.archiveGate)return reject('Analysis lab already open.');if(!gateRequirements(s,variant).every(id=>s.solved.includes(id)))return reject('Complete the assigned entry investigations first.');return accept({archiveGate:true},'Analysis laboratory unlocked.');
  case 'archive':if(s.archive)return reject('Archive already collected.');return s.archiveGate&&['graph','variables'].filter(id=>required(variant).includes(id)).every(id=>s.solved.includes(id))?accept({archive:true},'Archive digit recovered. Check your notebook.'):reject('Complete the assigned analysis investigations first.');
- case 'exit':if(mysteryEnabled(variant)&&!s.diagnosis)return reject('Verify the scientific diagnosis at the final console first.');if(repairEnabled(variant)&&!allRepairsOnline(s,variant))return reject('Restore all four simulated systems at the final console.');if(!s.door||!s.archiveGate||!s.archive||!required(variant).every(id=>s.solved.includes(id)))return reject('Complete every investigation and recover the archive digit.');return String(value).trim()===String(variant.current)+variant.suffix+variant.archiveDigit?accept({escaped:true},'Laboratory escaped!'):reject('Combine current, note suffix and archive digit in that order.');
+ case 'exit':if(branchingEnabled(variant)&&!s.routeVerified)return reject('Verify your chosen recovery strategy at the final console first.');if(mysteryEnabled(variant)&&!s.diagnosis)return reject('Verify the scientific diagnosis at the final console first.');if(repairEnabled(variant)&&!allRepairsOnline(s,variant))return reject('Restore all four simulated systems at the final console.');if(!s.door||!s.archiveGate||!s.archive||!required(variant).every(id=>s.solved.includes(id)))return reject('Complete every investigation and recover the archive digit.');return String(value).trim()===String(variant.current)+variant.suffix+variant.archiveDigit?accept({escaped:true},'Laboratory escaped!'):reject('Combine current, note suffix and archive digit in that order.');
  default:return reject('Unknown action.');
  }
 }
