@@ -538,13 +538,13 @@ export const newRooms={
         [
           6,
           "C",
-          "resources",
-          "What is the purpose of a life cycle assessment?",
-          "Assess environmental impacts across a product's life",
-          "Measure only selling price",
-          "Ignore disposal",
-          "Measure only colour",
-          "Life cycle assessment considers resources, manufacture, use and disposal."
+          "analysis",
+          "A sodium salt is tested using a flame test. What colour is observed?",
+          "Yellow",
+          "Lilac",
+          "Crimson",
+          "Green",
+          "Sodium produces a yellow flame."
         ]
       ],
       "HT": [
@@ -552,12 +552,12 @@ export const newRooms={
           3,
           "P",
           "waves",
-          "A warm object emits mainly which electromagnetic radiation?",
-          "Infrared",
-          "Gamma rays",
-          "X-rays",
-          "Ultraviolet",
-          "Thermal radiation from everyday warm objects is mainly infrared."
+          "An object transfers energy only by radiation and stays at a constant temperature. How do its rates of absorption and emission compare?",
+          "They are equal",
+          "Emission is always greater",
+          "Absorption is always greater",
+          "Neither can occur",
+          "At constant temperature the rates of energy transfer are balanced if radiation is the only transfer."
         ]
       ]
     },
