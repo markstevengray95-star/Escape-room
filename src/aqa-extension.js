@@ -1,3 +1,4 @@
+import {extraGCSE,extraKS3} from './aqa-variety.js';
 import {newRooms} from './new-rooms.js';
 // Original room-specific extension bank; tier labels represent eligibility, not grade predictions.
 export const ks3Rows={
@@ -1002,3 +1003,5 @@ export const extensionRows={
 };
 
 for(const [id,r] of Object.entries(newRooms)){ks3Rows[id]=r.ks3.map((row,i)=>[i,...row]);extensionRows[id]=r.ext;}
+
+for(const id of Object.keys(extraGCSE)){extensionRows[id].F.push(...extraGCSE[id]);ks3Rows[id].push(...extraKS3[id]);}
