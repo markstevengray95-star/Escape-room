@@ -1,5 +1,5 @@
 // Visual-only profiles. No changes to collision, countdown or puzzle rules.
-export const effectsProfiles={
+export const effectsProfiles={ocean:{particle:'mist',color:0x83c8d4,warning:0xffad70,fog:0x31556a,speed:.2,size:.12},climate:{particle:'dust',color:0xe1f0fa,warning:0xffaa80,fog:0x70859a,speed:.4,size:.08},
  lab:{particle:'steam',color:0xc5d9dd,warning:0xff795b,fog:0x59666c,speed:.28,size:.15},
  space:{particle:'sparks',color:0xffc777,warning:0xf07556,fog:0x39455b,speed:1.45,size:.075},
  bio:{particle:'mist',color:0x9bd0ae,warning:0xf4bb68,fog:0x59796b,speed:.17,size:.18},
