@@ -3,7 +3,7 @@ import {currentRoute} from './branch-model.js';
 import {mysteryEnabled,mysteryCase,evidenceBoard} from './mystery-model.js';
 import {required} from './curriculum.js';
 import {repairEnabled,repairSystems} from './repairs.js';
-const endings={
+const endings={ocean:{success:['WATER QUALITY VERIFIED','Rescue authorisation accepted','Research team evacuated'],failure:['RESERVE EXPIRED','Water quality unresolved','Simulated station isolated'],symbol:'shield',color:'#65c6ce'},climate:{success:['HEATING VERIFIED','Climate records secured','Shelter released'],failure:['SHELTER RESERVE EXPIRED','Heating unresolved','Simulated station isolated'],symbol:'grid',color:'#a4d9e8'},
  lab:{success:['CONTAINMENT VERIFIED','Safety systems restored','Facility secured'],failure:['CONTAINMENT UNRESOLVED','Emergency isolation engaged','Facility sealed'],symbol:'shield',color:'#79c7b5'},
  space:{success:['FLIGHT CHECK COMPLETE','Launch authorisation accepted','Spacecraft safely evacuated'],failure:['RESERVE DEPLETED','Navigation incomplete','Simulated emergency shutdown'],symbol:'orbit',color:'#83b9e8'},
  bio:{success:['SPECIMEN IDENTIFIED','Containment protocol verified','Research facility secured'],failure:['DIAGNOSTICS INCOMPLETE','Isolation protocol engaged','Research facility sealed'],symbol:'cell',color:'#8ccca3'},
