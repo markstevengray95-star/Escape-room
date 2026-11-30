@@ -6,7 +6,7 @@ const groups=[
  {id:'control',stations:['equation','graph','variables','spectrum'],milestones:['archiveGate']},
  {id:'release',stations:[],milestones:['note','door','archive']}
 ];
-const names={
+const names={ocean:['Pump supply','Water quality diagnostics','Ocean controller','Rescue authorisation'],climate:['Heating supply','Field diagnostics','Climate controller','Shelter authorisation'],
  lab:['Emergency supply','Containment diagnostics','Safety controller','Exit authorisation'],
  space:['Ship power reserve','Life support diagnostics','Navigation controller','Launch authorisation'],
  bio:['Research facility supply','Specimen diagnostics','Containment controller','Safe release authorisation'],
