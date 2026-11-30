@@ -1,3 +1,4 @@
+import {newRooms} from './new-rooms.js';
 import {tombLayout} from './tomb-layout.js';
 import {powerLayout} from './power-layout.js';
 import {chemLayout} from './chem-layout.js';
@@ -13,6 +14,7 @@ export const scenarios={
  blackout:{title:'Total Blackout',description:'The power station has shut down. Diagnose the simulated electrical network, calculate energy transfers and restore the control systems.',names:['Transformer bay','Turbine hall','Grid control','Electrical workshop','Spare parts','Diagnostics'],wall:0x4b515b,floor:0x30343a,light:0xffcc85,accent:0xe9a94e,sx:1.14,sz:1.02,mirror:-1,props:[[-8,-3.9,1.2,.8],[0,3.8,1.3,.8],[8,3.8,1.1,.7]],stationNames:['Transformer monitor','Conductor test','Turbine lever','Generator load','Circuit terminal','Grid monitor','Insulator test','Cable store','Energy meter','Diagnostics planner','Heat monitor'],note:'Maintenance log',archive:'Grid synchronisation record',exit:'Grid restart console',door:'Grid control gate',gate:'Diagnostics gate'},
  tomb:{title:'The Forgotten Tomb',description:'An archaeological survey team is trapped in a fictional ancient chamber. Use scientific reasoning to interpret artefacts and unlock the exit.',names:['Artefacts','Mechanisms','Exit chamber','Mineral gallery','Survey store','Dating chamber'],wall:0x8b7457,floor:0x514335,light:0xffd29c,accent:0xd6a76a,sx:.9,sz:1.06,mirror:-1,props:[[-8,3.7,1.1,.9],[0,-3.8,1.4,.9],[8,-3.8,1.2,.9]],stationNames:['Artefact lens','Mineral test','Counterweight','Stone density','Material reaction','Dating monitor','Preservation test','Sample separator','Lifting mechanism','Survey notebook','Light analyser'],note:'Survey scroll',archive:'Dating inscription',exit:'Exit mechanism',door:'Exit chamber seal',gate:'Dating chamber seal'}
 };
+for(const [id,r] of Object.entries(newRooms))scenarios[id]={...r,stationNames:r.stations,sx:id==='ocean'?1.18:1.1,sz:id==='ocean'?1.05:1.2,mirror:1,props:[]};
 export const scenarioIds=Object.keys(scenarios);
 export function scenarioLayout(id='lab'){
  const theme=scenarios[id];if(!theme)throw Error('Unknown escape room.');
