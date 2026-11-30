@@ -1,5 +1,7 @@
 // Design profiles. Textures are created locally, without external image dependencies.
 export const visualThemes={
+ ocean:{floor:'deck',wall:'hull',ceiling:'hull',ambient:0x95cfd8,ground:0x32505d,hemi:1.4,key:1.05,exposure:1.15,fixture:0x99e3df,light:0x99d9e9,power:22,emergency:10,fog:0x244654,near:16,far:42,accent:0x65c6ce,metal:.40},
+ climate:{floor:'resin',wall:'panel',ceiling:'panel',ambient:0xe0f4ff,ground:0x5a7189,hemi:1.65,key:1.2,exposure:1.12,fixture:0xd3eaff,light:0xcde9ff,power:22,emergency:11,fog:0x4c647d,near:18,far:44,accent:0xa4d9e8,metal:.20},
  lab:{floor:'tile',wall:'panel',ceiling:'panel',ambient:0xcdebf6,ground:0x647a83,hemi:1.55,key:1.15,exposure:1.12,fixture:0xd7f1ff,light:0xd9efff,power:20,emergency:12,fog:0x34484f,near:18,far:42,accent:0x70c7b6,metal:.12},
  space:{floor:'deck',wall:'hull',ceiling:'hull',ambient:0x9cbde5,ground:0x35485d,hemi:1.35,key:.95,exposure:1.18,fixture:0x9ac7ff,light:0xb2d7ff,power:23,emergency:10,fog:0x203044,near:16,far:40,accent:0x69b5ee,metal:.45},
  bio:{floor:'resin',wall:'panel',ceiling:'panel',ambient:0xccf0dc,ground:0x46635b,hemi:1.50,key:1.0,exposure:1.12,fixture:0xc7ffe0,light:0xc9f5df,power:19,emergency:12,fog:0x38564e,near:17,far:40,accent:0x86d6a4,metal:.12},
