@@ -1,9 +1,10 @@
+import {mouthOpening,fallbackMouth} from './npc-voice.js';
 import {loadVoicePack,recordingPath,voiceURL} from './recorded-voice.js';
 import {createDirectorModel,directorNames,dialogue} from './director-model.js';
 import {selectVoice,englishVoices,speechSegments,speechDuration} from './voice-profile.js';
 // One speech channel: bounded queue, human-sized phrases, no overlapping announcements.
 export function createDirector(getPreferences,caption,{onSpeaking=()=>{}}={}){
- const model=createDirectorModel();let current=null,spoken=null,armed=false,expires=0,pending=null,generation=0,waiting=false,job=null,nextAt=0,previewing=false,previewStatus=null,busy=false,contextBlocked=false,recording=null,recordingLoading=false,recordingTimer=null;
+ const model=createDirectorModel();let current=null,spoken=null,armed=false,expires=0,pending=null,generation=0,waiting=false,job=null,nextAt=0,previewing=false,previewStatus=null,busy=false,contextBlocked=false,recording=null,recordingLoading=false,recordingTimer=null,npcStart=0;
  const synth=typeof window!=='undefined'?window.speechSynthesis:null;
  const available=()=>{try{return synth?.getVoices()||[];}catch{return [];}};
  let pack=null;const packReady=loadVoicePack().then(m=>{pack=m;return m;});
@@ -18,7 +19,7 @@ export function createDirector(getPreferences,caption,{onSpeaking=()=>{}}={}){
   if(!job||spoken||now<nextAt)return;
   if(document.hidden){cancel();return;}
   const segment=job.parts[job.index];if(!segment){complete();return;}
-  try{const u=new SpeechSynthesisUtterance(segment.text),token=++generation;u.voice=job.voice;u.lang=job.voice.lang;u.volume=job.volume;u.rate=segment.rate;u.pitch=segment.pitch;spoken=u;setBusy(true);
+  try{const u=new SpeechSynthesisUtterance(segment.text),token=++generation;u.voice=job.voice;u.lang=job.voice.lang;u.volume=job.volume;u.rate=segment.rate;u.pitch=segment.pitch;spoken=u;npcStart=performance.now();setBusy(true);
    u.onend=()=>{if(token!==generation)return;spoken=null;job.index++;if(job.index>=job.parts.length){complete();return;}nextAt=performance.now()+segment.pause;expires=Math.max(expires,nextAt+speechDuration(job.parts[job.index].text,job.parts[job.index].rate));};
    u.onerror=()=>{if(token!==generation)return;spoken=null;complete('unavailable');};synth.speak(u);
   }catch{spoken=null;complete('unavailable');}
@@ -34,12 +35,12 @@ export function createDirector(getPreferences,caption,{onSpeaking=()=>{}}={}){
   if(p.directorEngine==='browser'||typeof Audio==='undefined')return startBrowser(p);
   if(recording||recordingLoading||job||spoken)return true;
   waiting=false;recordingLoading=true;const token=++generation,entry=current;
-  const fallback=()=>{if(token!==generation)return;clearRecording();setBusy(false);if(!startBrowser(p)&&previewing){cancel('unavailable');hide();}};
+  const fallback=()=>{if(token!==generation)return;generation++;clearRecording();setBusy(false);if(!startBrowser(p)&&previewing){cancel('unavailable');hide();}};
   recordingTimer=setTimeout(fallback,3500);
   packReady.then(()=>{
    if(token!==generation||current!==entry)return;const file=recordingPath(pack,entry.scenario,entry.text);if(!file){fallback();return;}
    const a=new Audio(voiceURL(file));recording=a;recordingLoading=false;a.preload='auto';a.volume=p.directorVolume;a.playbackRate=Math.max(.85,Math.min(1.15,(p.directorPace||1)*(p.directorStyle==='calm'?.94:p.directorStyle==='cinematic'?.97:1)));
-   a.onplaying=()=>{if(token!==generation)return;clearTimeout(recordingTimer);recordingTimer=null;setBusy(true);expires=performance.now()+Math.max(5000,Math.min(60000,(Number.isFinite(a.duration)?a.duration/a.playbackRate*1000:30000)+3000));};
+   a.onplaying=()=>{if(token!==generation)return;clearTimeout(recordingTimer);recordingTimer=null;npcStart=performance.now();setBusy(true);expires=performance.now()+Math.max(5000,Math.min(60000,(Number.isFinite(a.duration)?a.duration/a.playbackRate*1000:30000)+3000));};
    a.onended=()=>{if(token!==generation)return;clearRecording();complete();};a.onerror=fallback;
    a.play().catch(fallback);
   }).catch(fallback);
@@ -47,17 +48,20 @@ export function createDirector(getPreferences,caption,{onSpeaking=()=>{}}={}){
  }
  function dispatch(scenario,event,now=performance.now()){
   if(!event)return;
-  if(event.kind==='pause'){pending=null;cancel();}
+  if(event.kind==='pause'||event.kind==='npc'){pending=null;cancel();}
   else if(event.priority<4&&(contextBlocked&&event.priority<=2||isBusy()&&current&&current.priority>=event.priority)){
    if(!pending||event.priority>=pending.event.priority)pending={scenario,event,at:now};return;
   }
   cancel();pending=null;current={...event,scenario};expires=now+speechDuration(event.text,speechSegments(event.text,event.kind,getPreferences().directorPace,getPreferences().directorStyle)[0]?.rate||1);
-  caption.querySelector('strong').textContent=directorNames[scenario]||directorNames.lab;caption.querySelector('span').textContent=event.text;caption.hidden=getPreferences().directorCaptions===false;start();
+  caption.querySelector('strong').textContent=event.speaker||directorNames[scenario]||directorNames.lab;caption.querySelector('span').textContent=event.text;caption.hidden=getPreferences().directorCaptions===false;start();
  }
  function arm(){armed=true;if(waiting&&current&&!previewing)startBrowser();}
  function refresh(){const p=getPreferences();if(!p.directorVoice||p.directorVolume<=0)cancel();caption.hidden=!current||p.directorCaptions===false;}
  function idle(now){if(current&&now>=expires){cancel('timeout');hide();}if(job&&!spoken)next(now);if(pending&&!isBusy()&&!previewing&&(!contextBlocked||pending.event.priority>=3)){const n=pending;pending=null;if(now-n.at<15000)dispatch(n.scenario,n.event,now);}}
- function tick(input){const now=input.now??performance.now();contextBlocked=!!input.quiet;idle(now);if(!input.crisis?.enabled){if(!previewing)reset();return;}const event=model.tick(input);if(event)dispatch(input.scenario,event,now);}
+ function tick(input){const now=input.now??performance.now();contextBlocked=!!input.quiet;idle(now);if(!input.crisis?.enabled){if(!previewing&&current?.kind!=='npc')reset();return;}const event=model.tick(input);if(event)dispatch(input.scenario,event,now);}
+ function speakNPC(key,speaker,text){if(!key||!text)return;armed=true;contextBlocked=true;dispatch(key,{kind:'npc',text,speaker,priority:3});}
+ function stopNPC(){if(current?.kind==='npc'){cancel();hide();}contextBlocked=false;}
+ function npcSpeech(){if(current?.kind!=='npc')return null;const speaking=!!(busy&&(recording||spoken));const file=recordingPath(pack,current.scenario,current.text);const envelope=pack?.envelopes?.[file];const seconds=recording?recording.currentTime:Math.max(0,(performance.now()-npcStart)/1000);return {key:current.scenario,speaking,loading:recordingLoading||waiting,opening:speaking?(recording&&Array.isArray(envelope)?mouthOpening(envelope,seconds):fallbackMouth(seconds)):0};}
  function finish(scenario,crisis,win){contextBlocked=false;if(crisis?.enabled)dispatch(scenario,model.finish(scenario,crisis,win));}
  function voicePackStatus(){return packReady.then(m=>!!m);}
  function voices(p=getPreferences()){return englishVoices(available(),p.directorOnline===true).sort((a,b)=>a.name.localeCompare(b.name));}
@@ -71,5 +75,5 @@ export function createDirector(getPreferences,caption,{onSpeaking=()=>{}}={}){
  const listeners=new Set();function subscribeVoices(fn){listeners.add(fn);return ()=>listeners.delete(fn);}
  synth?.addEventListener?.('voiceschanged',()=>{for(const fn of listeners)fn();if(waiting&&current&&!document.hidden&&performance.now()<expires&&!previewing)startBrowser();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancel();pending=null;}});
- return {arm,reset,refresh,tick,finish,idle,voices,preview,stopPreview,subscribeVoices,voicePackStatus};
+ return {arm,reset,refresh,tick,finish,idle,voices,preview,stopPreview,subscribeVoices,voicePackStatus,speakNPC,stopNPC,npcSpeech};
 }
