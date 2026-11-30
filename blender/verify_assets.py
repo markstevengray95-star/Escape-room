@@ -30,6 +30,12 @@ def main():
     if "--characters" in sys.argv:
         ROOT=ROOT.parent/"characters"
         EXPECTED={"torso","helmet","upper-arm","forearm","thigh","boot-leg","glove"}
+    if "--ocean" in sys.argv:
+        ROOT=ROOT.parent/"ocean"
+        EXPECTED={"sample-rack","pump-module","viewport","research-console"}
+    if "--climate" in sys.argv:
+        ROOT=ROOT.parent/"climate"
+        EXPECTED={"sample-rack","heater-module","viewport","research-console"}
     manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
     assert manifest["version"]==1, "Unexpected manifest version"
     assert set(manifest["assets"])==EXPECTED, "Missing or unexpected models"
