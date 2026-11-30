@@ -34,4 +34,4 @@ export function assignQuestions(settings,randomInt){
  const questions=Object.fromEntries(shuffled(settings.pool).slice(0,stationOrder.length).map((q,i)=>[stationOrder[i],{...q,choices:shuffled(q.choices)}]));
  return {requiredIds:Object.keys(questions),questions};
 }
-export const publicQuestions=q=>Object.fromEntries(Object.entries(q||{}).map(([id,{prompt,choices,subject,topic,level,spec}])=>[id,{prompt,choices,subject,topic,level,...(spec?{spec}:{})}]));
+export const publicQuestions=q=>Object.fromEntries(Object.entries(q||{}).map(([id,{id:questionId,prompt,choices,subject,topic,level,spec,physical}])=>[id,{id:questionId,prompt,choices,subject,topic,level,...(spec?{spec}:{}),...(physical?{physical:true}:{})}]));
