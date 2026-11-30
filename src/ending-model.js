@@ -1,3 +1,4 @@
+import {gearEnabled} from './gear-model.js';
 import {currentRoute} from './branch-model.js';
 import {mysteryEnabled,mysteryCase,evidenceBoard} from './mystery-model.js';
 import {required} from './curriculum.js';
@@ -17,7 +18,7 @@ export function endingReport({scenario='lab',state={},variant={},outcome='failed
  const systems=repairEnabled(variant)?repairSystems(state,{...variant,scenario}):[];
  const mystery=mysteryEnabled({...variant,scenario})?{title:mysteryCase({...variant,scenario}).title,verified:!!state.diagnosis,hypothesis:state.diagnosis?.hypothesis||null,evidence:evidenceBoard(state,{...variant,scenario}).filter(e=>e.collected).length}:null;
  const route=currentRoute(state,{...variant,scenario}),branch=route?{title:route.title,verified:!!state.routeVerified,ending:route.ending}:null;
- return {branch,mystery,outcome,win,headline:win?'Mission accomplished':stopped?'Session ended by teacher':'Mission time expired',beats:stopped?['CLASSROOM SESSION ENDED','Progress recorded','Review your investigations']:win?(branch?.verified?[def.success[0],branch.ending,def.success[2]]:def.success):def.failure,symbol:def.symbol,color:def.color,tasks,completed:tasks.filter(t=>t.done).length,total:tasks.length,systems,restored:systems.filter(g=>g.online).length,milestones:milestones.map(([id,name])=>({id,name,done:!!state[id]})),remaining:Math.max(0,Math.floor(remaining||0)),elapsed:Number.isFinite(elapsed)?Math.max(0,Math.floor(elapsed)):null,bonusCount:new Set(state.bonuses||[]).size,bonusSeconds:Math.max(0,Math.floor(bonusSeconds||0))};
+ return {equipment:gearEnabled(variant)?{collected:(state.inventory||[]).length,assembled:(state.kits||[]).length}:null,branch,mystery,outcome,win,headline:win?'Mission accomplished':stopped?'Session ended by teacher':'Mission time expired',beats:stopped?['CLASSROOM SESSION ENDED','Progress recorded','Review your investigations']:win?(branch?.verified?[def.success[0],branch.ending,def.success[2]]:def.success):def.failure,symbol:def.symbol,color:def.color,tasks,completed:tasks.filter(t=>t.done).length,total:tasks.length,systems,restored:systems.filter(g=>g.online).length,milestones:milestones.map(([id,name])=>({id,name,done:!!state[id]})),remaining:Math.max(0,Math.floor(remaining||0)),elapsed:Number.isFinite(elapsed)?Math.max(0,Math.floor(elapsed)):null,bonusCount:new Set(state.bonuses||[]).size,bonusSeconds:Math.max(0,Math.floor(bonusSeconds||0))};
 }
 export function endingBeat(elapsed){return elapsed<1400?0:elapsed<3000?1:2;}
 export const ENDING_DURATION=4600;
