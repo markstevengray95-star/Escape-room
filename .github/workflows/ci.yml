@@ -34,3 +34,6 @@ jobs:
         run: node scripts/classroom-load.mjs
       - name: Browser reconnection test
         run: node scripts/reconnect-browser.mjs
+
+      - name: Release interface and keyboard smoke test
+        run: node scripts/release-ui-browser.mjs
