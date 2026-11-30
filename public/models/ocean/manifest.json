@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "assets": {
+    "sample-rack": {
+      "file": "sample-rack.glb",
+      "bytes": 264680,
+      "sha256": "d9d83f35bbe484567daeaa083e5c7d942d5c0998859a78b5523d6a07ff6366e1"
+    },
+    "pump-module": {
+      "file": "pump-module.glb",
+      "bytes": 136680,
+      "sha256": "a76307b8828ed6a7de6212175eba839f89b163d0a002cc7dd8a0135808d2e151"
+    },
+    "viewport": {
+      "file": "viewport.glb",
+      "bytes": 171940,
+      "sha256": "a001ad9a42383e5628c9845b8e2b73ca40389ea4b667b64b6077c59511a8d9c2"
+    },
+    "research-console": {
+      "file": "research-console.glb",
+      "bytes": 101540,
+      "sha256": "73ba3bad10226471e1dd7381e2b959ae61978a30c30b9f6e1ab416b6468fc66e"
+    }
+  }
+}

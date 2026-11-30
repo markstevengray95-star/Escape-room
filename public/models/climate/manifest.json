@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "assets": {
+    "sample-rack": {
+      "file": "sample-rack.glb",
+      "bytes": 264684,
+      "sha256": "43b9c4d5751567355911dff1ce3e6e859b119b3a7db5ea289a816f9f5c6af50c"
+    },
+    "heater-module": {
+      "file": "heater-module.glb",
+      "bytes": 110244,
+      "sha256": "89379b62f4e5dedff8a007d999ae58d1a388810fee3ae78b567d73fbb47ccb0e"
+    },
+    "viewport": {
+      "file": "viewport.glb",
+      "bytes": 171968,
+      "sha256": "f970bd2b887ef618d15eb25703b9fb605eba7eda50270cacdc770f6cd780dee9"
+    },
+    "research-console": {
+      "file": "research-console.glb",
+      "bytes": 101564,
+      "sha256": "34b6853e6693534e38c8db4dc93d203231e2ae5321d9d1c49ff6bf240d33e688"
+    }
+  }
+}
