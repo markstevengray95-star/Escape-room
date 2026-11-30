@@ -10,7 +10,7 @@
 ## Hosting
 The static Vercel deployment supports solo practice. Classroom multiplayer requires a continuously running **single-instance Node service**, serving both the compiled front end and /api/escape endpoints at the same HTTPS origin. Do not use an autoscaled/serverless instance with in-memory rooms.
 
-Local: `npm ci && npm run build && npm start` (Node 22).
+Local: `npm install && npm run build && npm start` (Node 22).
 Container: `docker build -t escape-lab .` then `docker run --rm -p 3000:3000 escape-lab`. Configure HTTPS at the reverse proxy for remote use. Use the /healthz readiness route.
 Container configuration is supplied but the image build and remote classroom deployment must still be verified.
 
