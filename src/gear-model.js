@@ -1,6 +1,6 @@
 import {required} from './curriculum.js';
 export const gearEnabled=v=>v?.equipment===true;
-const themes={lab:['Lab supply pack','Calibration bench','Specimen adapter'],space:['Flight spares','Flight calibration kit','Telemetry adapter'],bio:['Culture supply pack','Research calibration kit','Specimen adapter'],chem:['Analysis supply pack','Chemical calibration kit','Sample adapter'],blackout:['Grid spares','Meter calibration kit','Meter adapter'],tomb:['Survey supply pack','Survey calibration kit','Artefact adapter']};
+const themes={ocean:['Dive supply pack','Pump calibration kit','Salinity adapter'],climate:['Field supply pack','Heating calibration kit','Thermal sensor adapter'],lab:['Lab supply pack','Calibration bench','Specimen adapter'],space:['Flight spares','Flight calibration kit','Telemetry adapter'],bio:['Culture supply pack','Research calibration kit','Specimen adapter'],chem:['Analysis supply pack','Chemical calibration kit','Sample adapter'],blackout:['Grid spares','Meter calibration kit','Meter adapter'],tomb:['Survey supply pack','Survey calibration kit','Artefact adapter']};
 export const gearItems={
  'gear-cell':{name:'Spare battery',description:'A simulated low-voltage supply for the emergency test module.',color:0xd5b063},
  'gear-connector':{name:'Insulated connector',description:'Pairs with the spare battery to prepare the supply module.',color:0x78acbd},
