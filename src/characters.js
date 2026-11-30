@@ -12,30 +12,32 @@ const suitFor=(scenario,id)=>scenario==='tomb'?0xa18a6b:scenario==='blackout'?0x
 function replace(parent,name,size,offset,valid,fallback){
  loadBlenderAsset(name,...size,'characters').then(root=>{if(!root)return;if(!valid()){disposeAsset(root);return;}for(const child of fallback)child.visible=false;root.position.add(new THREE.Vector3(...offset));parent.add(root);}).catch(()=>{});
 }
-export function createCharacter(id,scenario,valid){
- const group=new THREE.Group(),body=joint(group,0,0,0),suit=suitFor(scenario,id),dark=0x26343d,accent=teammateColor(id);
+export function createCharacter(id,scenario,valid,human=null){
+ const group=new THREE.Group(),body=joint(group,0,0,0),suit=human?.coat??suitFor(scenario,id),dark=0x26343d,accent=teammateColor(id);
  const torso=joint(body,0,.91,0);
  const torsoParts=[capsule(torso,.20,.31,0,.26,0,suit),box(torso,.40,.11,.28,0,.05,0,dark),box(torso,.17,.10,.035,0,.32,.204,accent),box(torso,.16,.14,.04,.12,.22,-.205,dark)];
  const head=joint(body,0,1.45,0);
- const headParts=[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
+ const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
+ if(human){const skin=human.skin,hair=human.hair;capsule(head,.133,.075,0,.115,0,skin);sphere(head,.14,0,.20,-.023,hair).scale.set(1,.65,1);for(const side of [-1,1]){sphere(head,.032,side*.139,.115,0,skin);sphere(head,.022,side*.054,.135,.123,0xf2e9df).scale.set(1,.62,.4);sphere(head,.011,side*.054,.135,.135,0x342d28);box(head,.045,.012,.012,side*.054,.165,.127,hair);}sphere(head,.029,0,.105,.142,skin).scale.set(.7,1,1.1);box(head,.063,.013,.012,0,.060,.127,0x7d4b43);capsule(body,.065,.065,0,1.405,0,skin);box(torso,.30,.39,.032,0,.27,.198,0x344f5a);for(const side of [-1,1])box(torso,.09,.40,.05,side*.125,.27,.215,suit);box(torso,.09,.055,.035,-.12,.38,.244,0xd9e8e8);}
+
  const arms=[],legs=[];
  for(const side of [-1,1]){
   const shoulder=joint(body,side*.27,1.33,0),elbow=joint(shoulder,0,-.27,0);
   const upper=[capsule(shoulder,.079,.16,0,-.115,0,suit),box(shoulder,.15,.035,.15,0,-.235,0,accent)];
-  const lower=[capsule(elbow,.068,.15,0,-.11,0,dark),sphere(elbow,.066,0,-.245,.025,0x96aeb3)];
+  const lower=[capsule(elbow,.068,.15,0,-.11,0,dark),sphere(elbow,.066,0,-.245,.025,human?.skin??0x96aeb3)];
   arms.push({shoulder,elbow});
   const hip=joint(body,side*.105,.86,0),knee=joint(hip,0,-.36,0);
   const thigh=[capsule(hip,.085,.20,0,-.15,0,dark)];
   const shin=[capsule(knee,.075,.18,0,-.15,0,dark),box(knee,.16,.12,.28,0,-.435,.055,0x313c40)];
   legs.push({hip,knee});
   // Separate model segments preserve elbow and knee pivots for animation.
-  replace(shoulder,'upper-arm',[.18,.29,.19],[0,-.29,0],valid,upper);
+  if(!human){replace(shoulder,'upper-arm',[.18,.29,.19],[0,-.29,0],valid,upper);
   replace(elbow,'forearm',[.17,.30,.19],[0,-.30,0],valid,lower);
   replace(hip,'thigh',[.19,.36,.22],[0,-.36,0],valid,thigh);
-  replace(knee,'boot-leg',[.18,.50,.30],[0,-.50,.03],valid,shin);
+  replace(knee,'boot-leg',[.18,.50,.30],[0,-.50,.03],valid,shin);}
  }
- replace(torso,'torso',[.46,.57,.34],[0,0,0],valid,torsoParts);
- replace(head,'helmet',[.34,.36,.36],[0,-.015,0],valid,headParts);
+ if(!human){replace(torso,'torso',[.46,.57,.34],[0,0,0],valid,torsoParts);
+ replace(head,'helmet',[.34,.36,.36],[0,-.015,0],valid,headParts);}
  // Retain the team identification even after imported suit geometry arrives.
  box(torso,.09,.085,.04,-.14,.35,.188,accent);
  return {group,body,arms,legs,head,phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};
