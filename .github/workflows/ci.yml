@@ -29,3 +29,8 @@ jobs:
 
       - name: Interactive apparatus browser test
         run: node scripts/instrument-browser.mjs
+
+      - name: Classroom load test
+        run: node scripts/classroom-load.mjs
+      - name: Browser reconnection test
+        run: node scripts/reconnect-browser.mjs
