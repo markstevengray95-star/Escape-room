@@ -1,0 +1,23 @@
+import {required} from './curriculum.js';
+export const gearEnabled=v=>v?.equipment===true;
+const themes={lab:['Lab supply pack','Calibration bench','Specimen adapter'],space:['Flight spares','Flight calibration kit','Telemetry adapter'],bio:['Culture supply pack','Research calibration kit','Specimen adapter'],chem:['Analysis supply pack','Chemical calibration kit','Sample adapter'],blackout:['Grid spares','Meter calibration kit','Meter adapter'],tomb:['Survey supply pack','Survey calibration kit','Artefact adapter']};
+export const gearItems={
+ 'gear-cell':{name:'Spare battery',description:'A simulated low-voltage supply for the emergency test module.',color:0xd5b063},
+ 'gear-connector':{name:'Insulated connector',description:'Pairs with the spare battery to prepare the supply module.',color:0x78acbd},
+ 'gear-meter':{name:'Portable measuring instrument',description:'Combine with the room-specific adapter to prepare the diagnostic kit.',color:0x71c6a9},
+ 'gear-adapter':{name:'Calibration adapter',description:'The matching adapter for the portable diagnostic instrument.',color:0xcaa57c},
+ 'gear-card':{name:'Analysis access card',description:'Authorises retrieval of the archived incident record after the analysis investigations.',color:0x8e9bd9}
+};
+export const recipes=[{id:'supply',name:'Emergency supply module',parts:['gear-cell','gear-connector'],description:'Connect the simulated spare battery and insulated connector.'},{id:'diagnostic',name:'Calibrated diagnostic kit',parts:['gear-meter','gear-adapter'],description:'Fit the adapter to the measuring instrument.'}];
+export function gearName(id,scenario){return id==='gear-adapter'?(themes[scenario]||themes.lab)[2]:gearItems[id]?.name||id;}
+export function gearCaches(layout){const theme=themes[layout.id]||themes.lab,boxes=layout.collisionBoxes({});const clear=(x,z)=>!boxes.some(b=>Math.abs(x-b.x)<b.w/2+.48&&Math.abs(z-b.z)<b.d/2+.48);
+ const place=(anchor)=>{const [x,z]=layout.objects[anchor],room=layout.roomAt(x,z);for(const radius of [1.25,1.6,2,2.4,2.8])for(let i=0;i<16;i++){const a=i*Math.PI/8,px=x+Math.cos(a)*radius,pz=z+Math.sin(a)*radius;if(layout.roomAt(px,pz)===room&&clear(px,pz)&&Math.abs(px)<layout.width/2-.6&&Math.abs(pz)<layout.depth/2-.6&&Object.values(layout.objects).every(([ox,oz])=>Math.hypot(px-ox,pz-oz)>.95))return {x:px,z:pz};}return {x,z};};
+ return [{id:'gear-cache-supply',name:theme[0],anchor:'drawer',items:['gear-cell','gear-connector','gear-card'],...place('drawer')},{id:'gear-cache-diagnostic',name:theme[1],anchor:'power',items:['gear-meter','gear-adapter'],...place('power')}];}
+export function gearLocation(id,layout){const c=gearCaches(layout).find(c=>c.id===id||c.items.some(k=>id==='take-'+k));return c?[c.x,c.z]:null;}
+export function gearAction(s,v,id,value){if(!gearEnabled(v))return null;const inv=s.inventory||[],opened=s.opened||[],kits=s.kits||[],fail=message=>({ok:false,state:s,message});
+ const cache=id==='gear-cache-supply'?['gear-cell','gear-connector','gear-card']:id==='gear-cache-diagnostic'?['gear-meter','gear-adapter']:null;
+ if(cache){const open=opened.includes(id);return {ok:true,state:{...s,opened:open?opened.filter(k=>k!==id):[...opened,id]},message:open?'Equipment case closed.':'Equipment case opened.'};}
+ if(id.startsWith('take-gear-')){const k=id.slice(5);if(!Object.hasOwn(gearItems,k))return fail('Unknown equipment.');const source=['gear-cell','gear-connector','gear-card'].includes(k)?'gear-cache-supply':'gear-cache-diagnostic';if(!opened.includes(source))return fail('Open the equipment case first.');if(inv.includes(k))return fail('Your team already collected this item.');return {ok:true,state:{...s,inventory:[...inv,k]},message:gearName(k,v.scenario)+' collected.'};}
+ if(id==='assemble-kit'){const recipe=recipes.find(r=>r.id===value);if(!recipe)return fail('Unknown equipment combination.');if(kits.includes(recipe.id))return fail('That kit is already assembled.');if(!recipe.parts.every(k=>inv.includes(k)))return fail('Collect both required components first.');return {ok:true,state:{...s,kits:[...kits,recipe.id]},message:recipe.name+' assembled.'};}
+ return null;}
+export function gearRequirement(s,v,id){if(!gearEnabled(v))return '';const kits=s.kits||[];if(id==='power'&&!kits.includes('supply'))return 'Find the supply pack near the mission record and assemble the emergency supply module in your inventory.';if(required(v).slice(0,2).includes(id)&&!kits.includes('diagnostic'))return 'Find the calibration kit near the power panel and assemble the calibrated diagnostic kit in your inventory.';if(id==='archive'&&!(s.inventory||[]).includes('gear-card'))return 'Collect the analysis access card from the supply pack first.';return '';}
