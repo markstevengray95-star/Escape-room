@@ -22,15 +22,16 @@ export function missionHint(state={},variant={},layout){
  if(repairEnabled(variant)&&repairSystems(state,variant).some(g=>!g.online))return 'Go to the final console and activate each system whose investigations are complete.';
  return 'All your evidence is ready. Use the notebook at the '+theme.exit.toLowerCase()+'.';
 }
+export const npcStatusLines=['Excellent work. You completed the mission!','We are getting close to the deadline. Stay focused and finish the remaining checks.','All the assigned investigations are complete. Good work. Check the remaining evidence and the exit.','Good work restoring the power. Keep checking the evidence and equipment.','I am here if you need a pointer. Explore the facility and check your evidence notebook.'];
 export function npcDialogue(person,topic,{state,variant,layout,crisis}){
  if(topic==='story')return person.story;
  if(topic==='science')return person.science;
  if(topic==='next')return missionHint(state,variant,layout);
- if(state.escaped)return 'Excellent work. You completed the mission!';
- if(crisis?.stage>=3)return 'We are getting close to the deadline. Stay focused and finish the remaining checks.';
- if((state.solved||[]).length>=required(variant).length)return 'All the assigned investigations are complete. Good work. Check the remaining evidence and the exit.';
- if(state.power)return 'Good work restoring the power. Keep checking the evidence and equipment.';
- return 'I am here if you need a pointer. Explore the facility and check your evidence notebook.';
+ if(state.escaped)return npcStatusLines[0];
+ if(crisis?.stage>=3)return npcStatusLines[1];
+ if((state.solved||[]).length>=required(variant).length)return npcStatusLines[2];
+ if(state.power)return npcStatusLines[3];
+ return npcStatusLines[4];
 }
 // Reachable patrol sites computed against closed-gate geometry. Characters stay nonblocking.
 export function patrolSites(layout){
