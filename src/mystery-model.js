@@ -1,3 +1,4 @@
+import {newRooms} from './new-rooms.js';
 import {required} from './curriculum.js';
 // Fictional incident observations are separate from the assigned exam-style questions.
 const rows={
@@ -92,6 +93,7 @@ const rows={
     "The rough surface increases friction; restoring the original surface while controlling force and mass supports that explanation."
   ]
 };
+for(const [id,r] of Object.entries(newRooms))rows[id]=r.mystery;
 export const mysteryEnabled=v=>v?.mystery===true&&Object.hasOwn(rows,v.scenario);
 export function mysteryCase(v){if(!mysteryEnabled(v))return null;const [title,brief,hypotheses,correct,context,a,b,archive,explanation]=rows[v.scenario],ids=required(v);return {title,brief,hypotheses,correct,explanation,evidence:[{id:'log',title:'Incident log',source:'note',text:context},{id:'test-a',title:'Diagnostic reading',source:ids[0],text:a},{id:'test-b',title:'Independent comparison',source:ids[1],text:b},{id:'archive',title:'Archived check',source:'archive',text:archive}]};}
 export function evidenceBoard(s,v){const c=mysteryCase(v);if(!c)return [];return c.evidence.map(e=>({...e,collected:e.source==='note'||e.source==='archive'?!!s[e.source]:(s.solved||[]).includes(e.source)}));}
