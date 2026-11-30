@@ -1,3 +1,4 @@
+import {newRooms} from './new-rooms.js';
 import {required} from './curriculum.js';
 // Both routes preserve every assigned science investigation. The decision changes the entry sequence and final verification.
 const rows={
@@ -146,6 +147,7 @@ const rows={
     ]
   }
 };
+for(const [id,r] of Object.entries(newRooms))rows[id]=r.branch;
 export const branchingEnabled=v=>v?.branching===true&&Object.hasOwn(rows,v.scenario);
 export function routeOptions(v){if(!branchingEnabled(v))return [];return Object.entries(rows[v.scenario]).map(([id,[title,station,description,prompt,correct,a,b,explanation,ending]])=>({id,title,station,description,prompt,correct,choices:[correct,a,b],explanation,ending})).filter(r=>required(v).includes(r.station));}
 export function currentRoute(s,v){return routeOptions(v).find(r=>r.id===s?.route)||null;}
