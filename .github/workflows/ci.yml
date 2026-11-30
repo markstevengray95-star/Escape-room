@@ -26,3 +26,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser and multiplayer HTTP smoke test
         run: node scripts/browser-smoke.mjs
+
+      - name: Interactive apparatus browser test
+        run: node scripts/instrument-browser.mjs
