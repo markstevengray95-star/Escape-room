@@ -16,6 +16,7 @@ export function parseCustom(text){
 export function config(input={}){
  if(input.mode==='aqa'){const course=missionCourse(input.course),pool=missionPool(input.scenario||'lab',course);if(!pool.length)throw Error('Unknown science mission.');return {mode:'aqa',scenario:input.scenario||'lab',course,label:missionCourses[course],pool};}
  if(input.mode==='builder'){const mission=normalizeMission(input.mission);return {mode:'builder',label:'Teacher-built mission',mission,pool:mission.puzzles};}
+ if((!input.mode||input.mode==='classic')&&['ocean','climate'].includes(input.scenario)){const course=missionCourse(input.course),pool=missionPool(input.scenario,course);return {mode:'aqa',scenario:input.scenario,course,label:missionCourses[course],pool};}
  if((!input.mode||input.mode==='classic')&&input.scenario&&input.scenario!=='lab'){const pool=missionQuestions(input.scenario);if(!pool.length)throw Error('Unknown mission.');return {mode:'mission',scenario:input.scenario,label:'Scenario science challenges',pool};}
  if(input.mode!=='curriculum'&&input.mode!=='custom')return {mode:'classic',label:'Mixed practical investigations'};
  const subject=input.subject||'all',topic=input.topic||'all',course=input.course;
