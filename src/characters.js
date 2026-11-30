@@ -17,8 +17,8 @@ export function createCharacter(id,scenario,valid,human=null){
  const torso=joint(body,0,.91,0);
  const torsoParts=[capsule(torso,.20,.31,0,.26,0,suit),box(torso,.40,.11,.28,0,.05,0,dark),box(torso,.17,.10,.035,0,.32,.204,accent),box(torso,.16,.14,.04,.12,.22,-.205,dark)];
  const head=joint(body,0,1.45,0);
- const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
- if(human){const skin=human.skin,hair=human.hair;capsule(head,.133,.075,0,.115,0,skin);sphere(head,.14,0,.20,-.023,hair).scale.set(1,.65,1);for(const side of [-1,1]){sphere(head,.032,side*.139,.115,0,skin);sphere(head,.022,side*.054,.135,.123,0xf2e9df).scale.set(1,.62,.4);sphere(head,.011,side*.054,.135,.135,0x342d28);box(head,.045,.012,.012,side*.054,.165,.127,hair);}sphere(head,.029,0,.105,.142,skin).scale.set(.7,1,1.1);box(head,.063,.013,.012,0,.060,.127,0x7d4b43);capsule(body,.065,.065,0,1.405,0,skin);box(torso,.30,.39,.032,0,.27,.198,0x344f5a);for(const side of [-1,1])box(torso,.09,.40,.05,side*.125,.27,.215,suit);box(torso,.09,.055,.035,-.12,.38,.244,0xd9e8e8);}
+ let face=null;const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
+ if(human){const skin=human.skin,hair=human.hair,eyes=[];capsule(head,.133,.075,0,.115,0,skin);sphere(head,.14,0,.20,-.023,hair).scale.set(1,.65,1);for(const side of [-1,1]){sphere(head,.032,side*.139,.115,0,skin);const eye=joint(head,side*.054,.135,.123);sphere(eye,.022,0,0,0,0xf2e9df).scale.set(1,.62,.4);sphere(eye,.011,0,0,.012,0x342d28);eyes.push(eye);box(head,.045,.012,.012,side*.054,.165,.127,hair);}sphere(head,.029,0,.105,.142,skin).scale.set(.7,1,1.1);const mouth=box(head,.063,.013,.012,0,.060,.127,0x713e39);face={mouth,eyes};capsule(body,.065,.065,0,1.405,0,skin);box(torso,.30,.39,.032,0,.27,.198,0x344f5a);for(const side of [-1,1])box(torso,.09,.40,.05,side*.125,.27,.215,suit);box(torso,.09,.055,.035,-.12,.38,.244,0xd9e8e8);}
 
  const arms=[],legs=[];
  for(const side of [-1,1]){
@@ -40,7 +40,7 @@ export function createCharacter(id,scenario,valid,human=null){
  replace(head,'helmet',[.34,.36,.36],[0,-.015,0],valid,headParts);}
  // Retain the team identification even after imported suit geometry arrives.
  box(torso,.09,.085,.04,-.14,.35,.188,accent);
- return {group,body,arms,legs,head,phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};
+ return {group,body,arms,legs,head,face,phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};
 }
 export function animateCharacter(a,dt,motion){
  const speed=Math.min(3.5,a.group.position.distanceTo(a.target)*12);
@@ -76,3 +76,5 @@ export function createHands(){
   const auto=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(scene,camera);renderer.autoClear=auto;
  }};
 }
+
+export function animateConversation(a,dt,now,opening,speaking,reduced=false){if(!a.face)return;const mix=1-Math.exp(-dt*16),mouth=a.face.mouth;mouth.scale.y=THREE.MathUtils.lerp(mouth.scale.y,reduced?1:1+Math.max(0,Math.min(1,opening))*2.8,mix);const blink=!reduced&&((now/1000+a.person.name.length*.31)%4.7)<.11;for(const eye of a.face.eyes)eye.scale.y=blink?.12:1;if(!reduced&&speaking){const t=now/1000;a.head.rotation.x=Math.sin(t*2.4)*.035;a.arms[1].shoulder.rotation.x=-.12-Math.max(0,Math.sin(t*2.6))*.26;a.arms[1].elbow.rotation.x=-.32-Math.max(0,Math.sin(t*2.6))*.45;}else a.head.rotation.x=0;}
