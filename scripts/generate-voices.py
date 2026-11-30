@@ -8,7 +8,7 @@ out=root/"public"/"voice"
 out.mkdir(parents=True,exist_ok=True)
 rows=json.loads(subprocess.check_output(["node","scripts/export-voice-lines.mjs"],cwd=root,text=True))
 model=Kokoro(os.environ["KOKORO_MODEL"],os.environ["KOKORO_VOICES"])
-manifest={"version":1,"provider":"Kokoro-82M","scenarios":{}}
+manifest={"version":1,"provider":"Kokoro-82M","scenarios":{},"envelopes":{}}
 for row in rows:
     dest=out/row["file"]
     dest.parent.mkdir(parents=True,exist_ok=True)
@@ -16,6 +16,12 @@ for row in rows:
     if not len(samples) or not np.isfinite(samples).all():
         raise RuntimeError("Invalid audio: "+row["file"])
     pcm=(np.clip(samples,-1,1)*32767).astype("<i2")
+    # 40ms RMS envelope, relative to speech peak; silence stays closed.
+    hop=max(1,round(sr/25))
+    rms=np.array([np.sqrt(np.mean(np.square(samples[i:i+hop],dtype=np.float64))) for i in range(0,len(samples),hop)])
+    ceiling=max(float(np.percentile(rms,95)),0.015)
+    envelope=np.round(np.clip((rms-0.008)/ceiling,0,1)*100).astype(int).tolist()
+    manifest["envelopes"][row["file"]]=envelope
     with tempfile.TemporaryDirectory() as tmp:
         wav=pathlib.Path(tmp)/"speech.wav"
         with wave.open(str(wav),"wb") as w:
