@@ -8,6 +8,8 @@ on:
       - 'scripts/generate-voices.py'
       - 'scripts/export-voice-lines.mjs'
       - 'src/director-model.js'
+      - 'src/npc-model.js'
+      - 'src/npc-voice.js'
 permissions:
   contents: write
 concurrency:
@@ -16,7 +18,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
