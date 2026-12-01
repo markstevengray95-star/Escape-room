@@ -30,6 +30,9 @@ def main():
     if "--characters" in sys.argv:
         ROOT=ROOT.parent/"characters"
         EXPECTED={"torso","helmet","upper-arm","forearm","thigh","boot-leg","glove"}
+    if "--human-rig" in sys.argv:
+        ROOT=ROOT.parent/"human-rig"
+        EXPECTED={"human-body"}
     if "--humans" in sys.argv:
         ROOT=ROOT.parent/"humans"
         EXPECTED={"human-head","human-coat"}
@@ -58,6 +61,13 @@ def main():
         assert doc.get("meshes") and doc.get("scenes"), name+" no geometry"
         assert not any("uri" in b for b in doc.get("buffers",[])), name+" external buffers"
         assert not any("uri" in i for i in doc.get("images",[])), name+" external images"
+        if "--human-rig" in sys.argv:
+            assert doc.get("skins"), "Missing skeletal skin"
+            names={doc["nodes"][j].get("name") for skin in doc["skins"] for j in skin["joints"]}
+            expected={"pelvis","spine","neck","head"}|{part+"_"+side for side in ["L","R"] for part in ["shoulder","elbow","wrist","hip","knee","ankle"]}
+            assert expected<=names, "Incomplete armature"
+            weighted=[p for mesh in doc["meshes"] for p in mesh["primitives"] if "JOINTS_0" in p["attributes"] and "WEIGHTS_0" in p["attributes"]]
+            assert len(weighted)>=5, "Missing weighted meshes"
         if "--hero-finish" in sys.argv:
             assert len(data)<=1_500_000, name+" exceeds detail budget"
             assert len(doc["meshes"])<=7, name+" exceeds material batch budget"

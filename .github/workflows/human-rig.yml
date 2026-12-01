@@ -1,0 +1,32 @@
+name: Human armature export
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'blender/generate_human_rig.py'
+      - 'blender/generate_humans.py'
+      - 'blender/generate_lab.py'
+      - '.github/workflows/human-rig.yml'
+  pull_request:
+    paths:
+      - 'blender/generate_human_rig.py'
+      - 'blender/generate_humans.py'
+      - 'blender/generate_lab.py'
+      - '.github/workflows/human-rig.yml'
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
+      - run: blender --background --factory-startup --python-exit-code 1 --python blender/generate_human_rig.py
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
+      - run: python3 blender/verify_assets.py --human-rig
+      - uses: actions/upload-artifact@v4
+        with:
+          name: escape-lab-human-rig
+          path: public/models/human-rig/

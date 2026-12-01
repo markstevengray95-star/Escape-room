@@ -6,6 +6,7 @@ import {applyCharacterSurface} from './character-materials.js';
 import {appearanceFor,faceControls} from './character-face.js';
 import {attachMouthMorphs,setMouthMorphs} from './character-morph.js';
 import {buildHumanRig,upperBodyPose} from './character-rig.js';
+import {captureRigRest,loadRiggedGarments} from './character-rig-assets.js';
 const colors=[0x377e91,0x806baa,0x4f987c,0xb28048,0x657caa,0xa25d67];
 export function teammateColor(id){let hash=0;for(const c of String(id))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;return colors[hash%colors.length];}
 const material=(color,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness:.68,metalness});
@@ -37,7 +38,7 @@ export function createCharacter(id,scenario,valid,human=null){
  const torso=rig?.spine??joint(body,0,.91,0);
  const torsoParts=[capsule(torso,.20,.31,0,.26,0,suit),box(torso,.40,.11,.28,0,.05,0,dark),box(torso,.17,.10,.035,0,.32,.204,accent),box(torso,.16,.14,.04,.12,.22,-.205,dark)];
  const head=rig?.head??joint(body,0,1.45,0);
- let face=null;const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
+ let face=null,coatParts=null;const runtimeGarments=[];const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
  if(human){
   const skin=human.skin,hair=human.hair,eyes=[],brows=[],corners=[],pupils=[],seed=characterSeed(human.name),look=appearanceFor(human.name);
   head.scale.set(look.width,look.height,look.depth);
@@ -79,7 +80,7 @@ export function createCharacter(id,scenario,valid,human=null){
   face={mouth,eyes,brows,corners,pupils,lowerLip,seed,mouthBase:mouth.scale.y,gestureBlend:0};
   upgradeHuman(head,'human-head',[.32,.34,.34],valid,headSurface,{NPC_SKIN:skin});
   applyCharacterSurface(capsule(rig.neck,.065,.065,0,.005,0,skin),'skin');
-  const coatParts=[...torsoParts,box(torso,.30,.39,.032,0,.27,.198,0x344f5a)];
+  coatParts=[...torsoParts,box(torso,.30,.39,.032,0,.27,.198,0x344f5a)];
   for(const side of [-1,1]){
    const lapel=box(torso,.083,.33,.035,side*.105,.33,.215,suit);lapel.rotation.z=side*.20;coatParts.push(lapel);
    coatParts.push(box(torso,.12,.095,.025,side*.113,.15,.210,suit));
@@ -87,7 +88,7 @@ export function createCharacter(id,scenario,valid,human=null){
   coatParts.push(box(torso,.09,.055,.035,-.12,.38,.244,0xd9e8e8));
   for(let i=0;i<3;i++)coatParts.push(sphere(torso,.009,0,.19+i*.065,.224,0x74848a));
   for(const part of coatParts)if(part.material.color.getHex()===suit||part.material.color.getHex()===0x344f5a)applyCharacterSurface(part,'fabric');
-  upgradeHuman(torso,'human-coat',[.52,.62,.40],valid,coatParts,{NPC_COAT:suit,NPC_SHIRT:0x344f5a});
+
 
  }
 
@@ -102,7 +103,7 @@ export function createCharacter(id,scenario,valid,human=null){
    lower[1].scale.set(.70,1,.55);applyCharacterSurface(lower[1],'skin');
    for(let f=0;f<4;f++)applyCharacterSurface(capsule(wrist,.013,.047,(f-1.5)*.024,-.09,.026,human.skin),'skin');
    const thumb=capsule(wrist,.018,.035,-side*.045,-.05,.038,human.skin);applyCharacterSurface(thumb,'skin');thumb.rotation.z=-side*.42;
-   box(elbow,.135,.034,.13,0,-.19,0,0xced8d9);
+   runtimeGarments.push(box(elbow,.135,.034,.13,0,-.19,0,0xced8d9));
   }
   arms.push({shoulder,elbow,wrist:arm?.wrist??null,side});
   const leg=rig?.legs[index];
@@ -114,6 +115,7 @@ export function createCharacter(id,scenario,valid,human=null){
    // Rigid hands and shoes remain attached to the weighted sleeve/trouser rig.
    const sleeve=skinnedLimb(shoulder,elbow,[[.035,.038,.042],[0,.077,.077],[-.065,.080,.074],[-.15,.070,.068],[-.215,.067,.065],[-.25,.064,.063],[-.27,.065,.064],[-.30,.065,.063],[-.34,.066,.062],[-.42,.058,.055],[-.46,.054,.05]],.27,suit);
    const trouser=skinnedLimb(hip,knee,[[.035,.076,.078],[0,.088,.091],[-.10,.085,.083],[-.23,.072,.071],[-.31,.067,.067],[-.36,.065,.066],[-.41,.067,.067],[-.51,.071,.073],[-.65,.059,.061],[-.755,.052,.054]],.36,dark);
+   runtimeGarments.push(sleeve,trouser);
    // Old rigid meshes still act as invisible raycast proxies.
    for(const part of [...upper,lower[0],...thigh,shin[0]])part.material.visible=false;
    ankle=leg.ankle;ankle.add(shin[1]);shin[1].position.set(0,-.03,.055);applyCharacterSurface(shin[1],'rubber');
@@ -127,6 +129,7 @@ export function createCharacter(id,scenario,valid,human=null){
  }
  if(!human){replace(torso,'torso',[.46,.57,.34],[0,0,0],valid,torsoParts);
  replace(head,'helmet',[.34,.36,.36],[0,-.015,0],valid,headParts);}
+ if(rig){const rest=captureRigRest(group);loadRiggedGarments(group,rest,valid,suit,dark).then(loaded=>{if(!valid())return;if(loaded){for(const part of coatParts)part.material.visible=false;for(const part of runtimeGarments)part.material.visible=false;}else upgradeHuman(torso,'human-coat',[.52,.62,.40],valid,coatParts,{NPC_COAT:suit,NPC_SHIRT:0x344f5a});}).catch(()=>{if(valid())upgradeHuman(torso,'human-coat',[.52,.62,.40],valid,coatParts,{NPC_COAT:suit,NPC_SHIRT:0x344f5a});});}
  // Retain the team identification even after imported suit geometry arrives.
  box(torso,.09,.085,.04,-.14,.35,.188,accent);
  return {group,body,arms,legs,head,face,torso,rig,phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};

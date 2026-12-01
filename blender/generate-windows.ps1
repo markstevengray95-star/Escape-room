@@ -1,4 +1,4 @@
-param([ValidateSet('generate_lab.py','generate_architecture.py','generate_space.py','generate_bio.py','generate_chem.py','generate_power.py','generate_tomb.py','generate_characters.py','generate_humans.py')][string]$Script='generate_lab.py')
+param([ValidateSet('generate_lab.py','generate_architecture.py','generate_space.py','generate_bio.py','generate_chem.py','generate_power.py','generate_tomb.py','generate_characters.py','generate_humans.py','generate_human_rig.py')][string]$Script='generate_lab.py')
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $exe = $env:BLENDER_EXE
