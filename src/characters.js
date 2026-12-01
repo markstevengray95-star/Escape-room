@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {loadBlenderAsset,disposeAsset} from './blender-assets.js';
 import {characterSeed,gaitPose,socialPose,groundedGait} from './character-motion.js';
 import {skinnedLimb} from './character-skin.js';
+import {applyCharacterSurface} from './character-materials.js';
 const colors=[0x377e91,0x806baa,0x4f987c,0xb28048,0x657caa,0xa25d67];
 export function teammateColor(id){let hash=0;for(const c of String(id))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;return colors[hash%colors.length];}
 const material=(color,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness:.68,metalness});
@@ -20,9 +21,9 @@ function upgradeHuman(parent,name,bounds,valid,fallback,tints){
  loadBlenderAsset(name,...bounds,'humans',true).then(root=>{
   if(!root)return;
   if(!valid()){disposeAsset(root);return;}
-  root.traverse(o=>{if(o.isMesh)for(const mat of Array.isArray(o.material)?o.material:[o.material]){
-   for(const [key,value] of Object.entries(tints))if(mat.name.startsWith(key))mat.color.setHex(value);
-  }});
+  root.traverse(o=>{if(!o.isMesh)return;let kind=null;for(const mat of Array.isArray(o.material)?o.material:[o.material]){
+   for(const [key,value] of Object.entries(tints))if(mat.name.startsWith(key)){mat.color.setHex(value);kind=key==='NPC_SKIN'?'skin':'fabric';}
+  }if(kind)applyCharacterSurface(o,kind);});
   for(const child of fallback)child.material.visible=false;
   parent.add(root);
  }).catch(()=>{});
@@ -35,7 +36,7 @@ export function createCharacter(id,scenario,valid,human=null){
  let face=null;const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
  if(human){
   const skin=human.skin,hair=human.hair,eyes=[],brows=[],corners=[],seed=characterSeed(human.name);
-  const oval=(p,r,x,y,z,col,scale)=>{const o=sphere(p,r,x,y,z,col);o.scale.set(...scale);return o;};
+  const oval=(p,r,x,y,z,col,scale)=>{const o=sphere(p,r,x,y,z,col);o.scale.set(...scale);if(col===skin)applyCharacterSurface(o,'skin');else if(col===hair)applyCharacterSurface(o,'hair');return o;};
   // Rounded cranial, jaw and cheek forms, with separate expressive features.
   const headSurface=[oval(head,.145,0,.145,-.009,skin,[.94,1.13,.89]),
    oval(head,.108,0,.066,.019,skin,[1,.71,.97]),
@@ -63,7 +64,7 @@ export function createCharacter(id,scenario,valid,human=null){
   oval(head,.033,0,.055,.117,skin,[1,.18,.32]);
   face={mouth,eyes,brows,corners,seed,mouthBase:mouth.scale.y};
   upgradeHuman(head,'human-head',[.32,.34,.34],valid,headSurface,{NPC_SKIN:skin});
-  capsule(body,.065,.065,0,1.405,0,skin);
+  applyCharacterSurface(capsule(body,.065,.065,0,1.405,0,skin),'skin');
   const coatParts=[...torsoParts,box(torso,.30,.39,.032,0,.27,.198,0x344f5a)];
   for(const side of [-1,1]){
    const lapel=box(torso,.083,.33,.035,side*.105,.33,.215,suit);lapel.rotation.z=side*.20;coatParts.push(lapel);
@@ -71,6 +72,7 @@ export function createCharacter(id,scenario,valid,human=null){
   }
   coatParts.push(box(torso,.09,.055,.035,-.12,.38,.244,0xd9e8e8));
   for(let i=0;i<3;i++)coatParts.push(sphere(torso,.009,0,.19+i*.065,.224,0x74848a));
+  for(const part of coatParts)if(part.material.color.getHex()===suit||part.material.color.getHex()===0x344f5a)applyCharacterSurface(part,'fabric');
   upgradeHuman(torso,'human-coat',[.52,.62,.40],valid,coatParts,{NPC_COAT:suit,NPC_SHIRT:0x344f5a});
 
  }
@@ -80,7 +82,7 @@ export function createCharacter(id,scenario,valid,human=null){
   const shoulder=joint(body,side*.27,1.33,0,!!human),elbow=joint(shoulder,0,-.27,0,!!human);
   const upper=[capsule(shoulder,.079,.16,0,-.115,0,suit),box(shoulder,.15,.035,.15,0,-.235,0,accent)];
   const lower=[capsule(elbow,.068,.15,0,-.11,0,human?suit:dark),sphere(elbow,.066,0,-.245,.025,human?.skin??0x96aeb3)];
-  if(human){lower[1].scale.set(.70,1,.55);for(let f=0;f<4;f++)capsule(elbow,.013,.047,(f-1.5)*.024,-.29,.026,human.skin);const thumb=capsule(elbow,.018,.035,-side*.045,-.25,.038,human.skin);thumb.rotation.z=-side*.42;box(elbow,.135,.034,.13,0,-.19,0,0xced8d9);}
+  if(human){lower[1].scale.set(.70,1,.55);applyCharacterSurface(lower[1],'skin');for(let f=0;f<4;f++)applyCharacterSurface(capsule(elbow,.013,.047,(f-1.5)*.024,-.29,.026,human.skin),'skin');const thumb=capsule(elbow,.018,.035,-side*.045,-.25,.038,human.skin);applyCharacterSurface(thumb,'skin');thumb.rotation.z=-side*.42;box(elbow,.135,.034,.13,0,-.19,0,0xced8d9);}
   arms.push({shoulder,elbow});
   const hip=joint(body,side*.105,.86,0,!!human),knee=joint(hip,0,-.36,0,!!human);
   const thigh=[capsule(hip,.085,.20,0,-.15,0,dark)];
@@ -92,7 +94,7 @@ export function createCharacter(id,scenario,valid,human=null){
    const trouser=skinnedLimb(hip,knee,[[.035,.076,.078],[0,.088,.091],[-.10,.085,.083],[-.23,.072,.071],[-.31,.067,.067],[-.36,.065,.066],[-.41,.067,.067],[-.51,.071,.073],[-.65,.059,.061],[-.755,.052,.054]],.36,dark);
    // Old rigid meshes still act as invisible raycast proxies.
    for(const part of [...upper,lower[0],...thigh,shin[0]])part.material.visible=false;
-   ankle=joint(knee,0,-.405,0,true);ankle.add(shin[1]);shin[1].position.set(0,-.03,.055);
+   ankle=joint(knee,0,-.405,0,true);ankle.add(shin[1]);shin[1].position.set(0,-.03,.055);applyCharacterSurface(shin[1],'rubber');
   }
   legs.push({hip,knee,ankle});
   // Separate model segments preserve elbow and knee pivots for animation.

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {applyCharacterSurface} from './character-materials.js';
 // Continuous two-bone limb sleeve. Bind in rest pose; preserve existing joint
 // objects and their interaction proxies. The knee/elbow transition is weighted.
 export function skinnedLimb(parent,lower,rings,hinge,color){
@@ -30,5 +31,6 @@ export function skinnedLimb(parent,lower,rings,hinge,color){
  parent.add(mesh);parent.updateWorldMatrix(true,true);
  mesh.bind(new THREE.Skeleton([parent,lower]));
  mesh.normalizeSkinWeights();
+ applyCharacterSurface(mesh,'fabric');
  return mesh;
 }
