@@ -170,11 +170,11 @@ export function createHands(){
  }};
 }
 
-export function animateConversation(a,dt,now,opening,speaking,reduced=false,near=false,emotion='neutral'){
+export function animateConversation(a,dt,now,opening,speaking,reduced=false,near=false,emotion='neutral',articulation=null){
  if(!a.face)return;
  const p=socialPose({time:now/1000,seed:a.face.seed,opening,speaking,near,reduced,emotion}),mix=reduced?1:1-Math.exp(-Math.max(0,dt)*14);
  const smooth=(obj,key,target)=>{obj[key]=THREE.MathUtils.lerp(obj[key],target,mix);};
- const f=faceControls({time:now/1000,seed:a.face.seed,opening,speaking,near,reduced,emotion});
+ const f=faceControls({time:now/1000,seed:a.face.seed,opening,speaking,near,reduced,emotion,articulation});
  setMouthMorphs(a.face.mouth,f,mix);
  smooth(a.face.lowerLip.position,'y',.055-f.jaw*.009);
  for(const pupil of a.face.pupils){smooth(pupil.position,'x',f.gazeX);smooth(pupil.position,'y',f.gazeY);}
