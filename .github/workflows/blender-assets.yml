@@ -20,8 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Blender
-        run: sudo apt-get update && sudo apt-get install -y blender
+        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
       - name: Generate models
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
         run: blender --background --factory-startup --python-exit-code 1 --python blender/generate_lab.py
       - name: Verify GLB exports
         run: python3 blender/verify_assets.py
