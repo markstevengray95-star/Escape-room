@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {finishPlan,finishProfiles} from '../src/environment-finish-model.js';
+import {scenarioIds,scenarioLayout} from '../src/scenarios.js';
+test('all eight themed finishes have bounded decorative meshes outside player height',()=>{assert.equal(Object.keys(finishProfiles).length,8);for(const id of scenarioIds){const l=scenarioLayout(id),plan=finishPlan(l);assert.ok(plan.length>20&&plan.length<=120,id);assert.deepEqual(plan,finishPlan(l));for(const p of plan){assert.ok(p.y-p.h/2>=2.35,id+' head clearance');assert.ok(p.y+p.h/2<=3.28,id+' ceiling');assert.ok(Math.abs(p.x)+p.w/2<=l.width/2+.001,id+' x bounds');assert.ok(Math.abs(p.z)+p.d/2<=l.depth/2+.001,id+' z bounds');assert.ok(['frame','metal','accent'].includes(p.group));}assert.ok(new Set(plan.map(p=>p.group)).size<=3);}});
+test('stone and metal environments use distinct material properties',()=>{assert.equal(finishProfiles.tomb.style,'stone');assert.ok(finishProfiles.tomb.roughness>finishProfiles.space.roughness);assert.notEqual(finishProfiles.ocean.accent,finishProfiles.blackout.accent);});
