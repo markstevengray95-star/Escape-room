@@ -1,47 +1,64 @@
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
+import {instrumentKit,finish} from './biology-visual-kit.js';
 import {createElectricalRun} from './world-electrical-model.js';
 export function electricalApparatus(run){
- const group=new THREE.Group(),parts=new Map();
- const add=(geo,c,x,y,z,a,extra={})=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.56,...extra}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);if(a)parts.set(m,a);return m;};
- const box=(w,h,d,c,x,y,z,a,e)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
- const cylinder=(r,h,c,x,y,z,a,e)=>add(new THREE.CylinderGeometry(r,r,h,20),c,x,y,z,a,e);
- const wire=(coords,color=0xc8a15e)=>{const curve=new THREE.CatmullRomCurve3(coords.map(p=>new THREE.Vector3(...p)));return add(new THREE.TubeGeometry(curve,24,.009,6,false),color,0,0,0);};
+ const group=new THREE.Group(),parts=new Map(),{mesh:add,box,cyl:cylinder,ring,screen,label}=instrumentKit(group,parts);
+ const wire=(coords,color=0xb94c43,r=.006,action)=>{const curve=new THREE.CatmullRomCurve3(coords.map(p=>new THREE.Vector3(...p)));return add(new THREE.TubeGeometry(curve,32,r,8,false),color,0,0,0,action,finish.rubber);};
  const magnet=run.state().magnet;
- box(.70,.06,.52,0x3d555e,0,.03,0);
- const switchBase=box(.14,.045,.10,0x48636d,-.24,.105,.17,magnet?'fix':'isolate');
- const lever=box(.095,.02,.026,0xc3ae79,-.24,.16,.17,magnet?'fix':'isolate');
- const led=cylinder(.019,.013,0x7f936e,-.24,.14,-.16,undefined,{emissive:0x5f906a,emissiveIntensity:0});
- let clips=[],seriesWires=[],parallelWires=[],coil=[],knob=null,resistors=[];
+ let clips=[],seriesWires=[],parallelWires=[],knob,lever,led,readout,counter;
  if(magnet){
-  const core=cylinder(.047,.40,0x88999e,0,.39,-.04,'fix');core.rotation.z=Math.PI/2;
-  for(let i=0;i<11;i++){const t=add(new THREE.TorusGeometry(.065,.008,8,24),0xc08046,-.155+i*.031,.39,-.04,'fix');t.rotation.y=Math.PI/2;coil.push(t);}
-  box(.39,.04,.22,0x677b82,0,.09,-.04);
-  for(let i=0;i<10;i++){const clip=add(new THREE.TorusGeometry(.018,.003,6,14),0xc4d5d9,0,0,0);clip.scale.set(.65,1.35,1);clips.push(clip);}
-  knob=cylinder(.052,.04,0xd0a56c,.25,.13,.16,'current');box(.009,.012,.038,0x253a42,.25,.157,.16);
-  wire([[-.18,.39,-.04],[-.29,.33,-.09],[-.29,.11,-.10],[-.24,.11,-.16]]);
-  wire([[.18,.39,-.04],[.29,.32,-.09],[.29,.10,.10],[.25,.12,.16]],0xa66c51);
+  // Exposed lifting gantry: steel uprights, wound copper, suspended load and bench PSU.
+  box(.61,.036,.49,0x64737b,0,.018,0,undefined,finish.steel);
+  for(const x of [-.27,.09]){box(.11,.025,.17,0x43545d,x,.048,-.075,undefined,finish.steel);box(.029,.46,.038,0x9eafb5,x,.29,-.075,undefined,finish.steel);for(const z of [-.13,-.02])cylinder(.009,.009,0x40515a,x,.065,z,undefined,finish.steel);}
+  box(.40,.038,.07,0x768d96,-.09,.525,-.075,undefined,finish.steel);
+  const core=cylinder(.031,.34,0x7d8588,-.09,.407,-.04,'fix',finish.steel);core.rotation.z=Math.PI/2;
+  for(const x of [-.22,.04]){const f=cylinder(.057,.018,0x454b49,x,.407,-.04,'fix',finish.plastic);f.rotation.z=Math.PI/2;}
+  const turns=22,pts=[];for(let i=0;i<=turns*12;i++){const a=i/12*Math.PI*2;pts.push(new THREE.Vector3(-.216+.252*i/(turns*12),.407+.042*Math.cos(a),-.04+.042*Math.sin(a)));}
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),turns*12,.004,6,false),0xb87546,0,0,0,'fix',{metalness:.83,roughness:.31});
+  box(.35,.019,.22,0x91a1a3,-.095,.052,.05,undefined,finish.steel);
+  // Each clip is a single bent wire, not a solid torus.
+  const outline=[[-.013,-.020],[-.013,.015],[-.010,.022],[.008,.022],[.013,.014],[.013,-.015],[.009,-.022],[-.005,-.022],[-.008,-.015],[-.008,.011],[.005,.011],[.005,-.013]];
+  for(let i=0;i<10;i++){const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map(([x,y])=>new THREE.Vector3(x,y,0))),32,.0017,6,false);clips.push(add(g,0xc3d0d1,0,0,0,undefined,finish.steel));}
+  box(.19,.19,.20,0xd0d5d1,.205,.138,-.085,'fix',finish.ceramic);
+  box(.17,.15,.009,0x38474b,.205,.145,.019,undefined,finish.plastic);
+  readout=screen(.145,.072,.205,.183,.026,'record');label('CURRENT / A',.14,.023,.205,.235,.026);
+  knob=cylinder(.029,.025,0x2c373a,.225,.093,.035,'current',finish.rubber);knob.rotation.x=Math.PI/2;
+  led=cylinder(.008,.013,0x68ad7b,.155,.085,.034,undefined,{emissive:0x65b86e,emissiveIntensity:0});led.rotation.x=Math.PI/2;
+  wire([[-.23,.407,-.04],[-.29,.37,-.16],[-.28,.10,-.20],[.14,.07,-.15]],0x2d373a);
+  wire([[.06,.407,-.04],[.13,.36,-.15],[.26,.27,-.15],[.26,.09,.02]],0xa84139);
+  counter=screen(.28,.073,-.092,.063,.213,'record',{tilt:-Math.PI/2});
  }else{
-  for(let i=0;i<2;i++){const x=i===0?-.13:.13;
-   const r=cylinder(.037,.16,0xd5bf88,x,.19,-.04,'label'+(i+1));r.rotation.z=Math.PI/2;resistors.push(r);
-   for(const [dx,color] of [[-.045,0x367c50],[-.015,0x303438],[.015,0x303438],[.045,0xc3a249]]){const ring=add(new THREE.TorusGeometry(.037,.005,6,20),color,x+dx,.19,-.04,'label'+(i+1));ring.rotation.y=Math.PI/2;}
-   for(const side of [-1,1])cylinder(.016,.027,0xd5bf81,x+side*.11,.15,-.04,'series');
+  // Low circuit board with binding posts, wire leads, printed values and knife switch.
+  box(.63,.045,.49,0xb6a781,0,.025,0,undefined,finish.ceramic);
+  box(.58,.024,.33,0x36584c,0,.060,-.06,undefined,finish.plastic);
+  box(.14,.028,.11,0x2e3d41,-.23,.08,.16,'isolate',finish.plastic);
+  lever=box(.083,.012,.021,0xc2a364,-.23,.12,.16,'isolate',finish.steel);
+  for(const x of [-.275,-.185])cylinder(.014,.036,0xc9b077,x,.104,.16,'isolate',finish.steel);
+  led=cylinder(.009,.012,0x738f7a,-.23,.112,.098,undefined,{emissive:0x65b86e,emissiveIntensity:0});
+  for(let i=0;i<2;i++){const x=i===0?-.13:.13,z=-.06,a='label'+(i+1);const r=cylinder(.025,.12,0xd9c5a4,x,.119,z,a,finish.ceramic);r.rotation.z=Math.PI/2;
+   for(const [dx,col] of [[-.038,0x367c50],[-.013,0x303438],[.013,0x303438],[.039,0xc3a249]]){const t=ring(.025,.003,col,x+dx,.119,z,a);t.rotation.set(0,Math.PI/2,0);}
+   for(const side of [-1,1]){const t=cylinder(.0035,.048,0xb3bec0,x+side*.083,.119,z,a,finish.steel);t.rotation.z=Math.PI/2;cylinder(.017,.027,side===1?0xb54c43:0x2c373b,x+side*.105,.094,z,'series',finish.plastic);ring(.009,.002,0xc6cbd0,x+side*.105,.11,z,'series',finish.steel);}
+   label('R'+(i+1)+'  ·  5 Ω',.16,.045,x,.075,.04,-Math.PI/2);
   }
-  seriesWires=[wire([[-.24,.16,-.04],[-.29,.13,.07],[-.24,.13,.17]]),wire([[-.02,.19,-.04],[.02,.19,-.04]]),wire([[.24,.19,-.04],[.29,.13,.17],[-.18,.13,.17]])];
-  parallelWires=[wire([[-.24,.19,-.04],[-.24,.19,-.14],[.02,.19,-.14],[.02,.19,-.04]],0xb87152),wire([[-.02,.19,-.04],[-.02,.21,.08],[.24,.21,.08],[.24,.19,-.04]],0xb87152)];
-  box(.11,.035,.08,0x6c9c93,.25,.105,.18,'series');box(.11,.035,.08,0xb78666,.09,.105,.18,'parallel');
+  seriesWires=[wire([[-.235,.11,-.06],[-.30,.14,.025],[-.275,.125,.16]],0x2c373b),wire([[-.025,.12,-.06],[0,.16,-.10],[.025,.12,-.06]],0xb54b43),wire([[.235,.12,-.06],[.29,.15,.12],[.10,.13,.20],[-.185,.125,.16]],0xb54b43)];
+  parallelWires=[wire([[-.235,.12,-.06],[-.235,.14,-.17],[.025,.14,-.17],[.025,.12,-.06]],0x2c373b),wire([[-.025,.12,-.06],[-.025,.15,.06],[.235,.15,.06],[.235,.12,-.06]],0xb54b43)];
+  box(.105,.024,.07,0x6c9c93,.23,.077,.17,'series',finish.plastic);box(.105,.024,.07,0xb78666,.095,.077,.17,'parallel',finish.plastic);
+  label('SERIES',.09,.039,.23,.091,.17,-Math.PI/2);label('PARALLEL',.09,.039,.095,.091,.17,-Math.PI/2);
+  readout=screen(.28,.085,0,.083,-.188,'record',{tilt:-Math.PI/2});
  }
- const c=document.createElement('canvas');c.width=512;c.height=256;const ctx=c.getContext('2d'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
- const display=new THREE.Mesh(new THREE.PlaneGeometry(.57,.285),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));display.position.set(0,.67,-.21);group.add(display);parts.set(display,'record');box(.60,.31,.022,0x253d47,0,.67,-.225);
  let last='';
  function refresh(){const s=run.state(),key=JSON.stringify(s);if(key===last)return;last=key;
-  lever.rotation.x=s.isolated||magnet&&!s.fixed?-.5:0;led.material.emissiveIntensity=magnet?s.current*.5:0;
-  if(magnet){knob.rotation.y=s.current/3*4.7;clips.forEach((p,i)=>{if(i<s.clips){p.position.set(-.15+i*.032,.29,-.04);p.rotation.set(0,0,.15);}else{p.position.set(-.15+(i%5)*.07,.13,.02+Math.floor(i/5)*.07);p.rotation.x=Math.PI/2;}});}
-  else{seriesWires.forEach(w=>w.visible=s.topology==='series');parallelWires.forEach(w=>w.visible=s.topology==='parallel');}
-  ctx.fillStyle='#142a34';ctx.fillRect(0,0,512,256);ctx.fillStyle='#d8ece7';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText(magnet?'ELECTROMAGNET TEST':'RESISTOR TEST BOARD',256,36);
-  ctx.font='bold 34px monospace';ctx.fillStyle='#9ce5cf';ctx.fillText(magnet?s.current.toFixed(1)+' A':s.isolated?'SUPPLY OFF':'ISOLATE SUPPLY',256,96);
-  ctx.font='22px sans-serif';ctx.fillText(magnet?s.clips+' paperclips lifted':s.topology==='series'?'SERIES LOOP':s.topology==='parallel'?'PARALLEL BRANCHES':'NO CONNECTIONS',256,142);
-  ctx.font='20px sans-serif';ctx.fillStyle='#d8ece7';ctx.fillText(magnet?s.fixed?'Coil and core fixed':'Control variables not set':'R1: '+(s.labels.includes(1)?'5 Ω':'—')+'     R2: '+(s.labels.includes(2)?'5 Ω':'—'),256,185);ctx.fillText(s.complete?'READINGS COMPLETE':'SIMULATED APPARATUS',256,224);tex.needsUpdate=true;
+  const ctx=readout.ctx;ctx.textAlign='center';
+  if(magnet){
+   knob.rotation.y=s.current/3*4.7;led.material.emissiveIntensity=s.current*.5;
+   clips.forEach((p,i)=>{if(i<s.clips){p.position.set(-.224+i*.029,.353,-.04);p.rotation.set(0,0,.15);}else{p.position.set(-.23+(i%5)*.065,.07,.015+Math.floor(i/5)*.076);p.rotation.set(Math.PI/2,0,0);}});
+   ctx.fillStyle='#1d3031';ctx.fillRect(0,0,512,256);ctx.fillStyle='#9fe5bd';ctx.font='bold 106px monospace';ctx.fillText(s.current.toFixed(1)+' A',256,164);
+   const c=counter.ctx;c.fillStyle='#e4e4d8';c.fillRect(0,0,512,256);c.fillStyle='#293d3f';c.textAlign='center';c.font='bold 48px sans-serif';c.fillText(s.clips+' PAPERCLIPS LIFTED',256,100);c.font='30px sans-serif';c.fillText(s.fixed?'Coil and core fixed':'Set control variables',256,185);counter.texture.needsUpdate=true;
+  }else{
+   lever.rotation.x=s.isolated?-.55:0;seriesWires.forEach(w=>w.visible=s.topology==='series');parallelWires.forEach(w=>w.visible=s.topology==='parallel');
+   ctx.fillStyle='#e6e2cd';ctx.fillRect(0,0,512,256);ctx.fillStyle='#344847';ctx.font='bold 38px sans-serif';ctx.fillText(s.isolated?'SUPPLY ISOLATED':'ISOLATE SUPPLY',256,61);ctx.font='34px sans-serif';ctx.fillText(s.topology==='series'?'SERIES LOOP':s.topology==='parallel'?'PARALLEL BRANCHES':'CONNECT COMPONENTS',256,132);ctx.fillText('R₁ '+(s.labels.includes(1)?'5 Ω':'—')+'     R₂ '+(s.labels.includes(2)?'5 Ω':'—'),256,207);
+  }readout.texture.needsUpdate=true;
  }
  refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
 }

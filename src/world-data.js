@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
+import {instrumentKit,finish} from './biology-visual-kit.js';
 import {createDataRun} from './world-data-model.js';
 export function dataApparatus(run){
- const group=new THREE.Group(),parts=new Map();
+ const group=new THREE.Group(),parts=new Map();const kit=instrumentKit(group,parts);
  const add=(geo,color,x,y,z,a,extra={})=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.56,...extra}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);if(a)parts.set(m,a);return m;};
  const box=(w,h,d,c,x,y,z,a,e)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
  const cyl=(r,h,c,x,y,z,a,e)=>add(new THREE.CylinderGeometry(r,r,h,24),c,x,y,z,a,e);
- const initial=run.state();box(.70,.06,.52,0x465e67,0,.03,0);
+ const initial=run.state();if(initial.velocity)kit.box(.64,.036,.48,0x9eacb3,0,.018,0,undefined,finish.steel);else box(.70,.06,.52,0x465e67,0,.03,0);
  let moving=null;
  if(initial.velocity){
-  box(.58,.035,.19,0x526b76,0,.09,.07);for(const z of [0,.14])box(.58,.024,.018,0xb2c3ca,0,.12,z);
-  moving=box(.08,.09,.12,0x9bb9bd,-.22,.17,.07,'advance');
+  kit.box(.59,.026,.18,0x667a83,0,.065,.07,undefined,finish.steel);for(const z of [0,.14]){kit.box(.59,.020,.018,0xb2c3ca,0,.09,z,undefined,finish.steel);for(let i=0;i<7;i++)kit.box(.012,.008,.026,0x455963,-.27+i*.09,.102,z);}
+  moving=new THREE.Group();group.add(moving);moving.position.set(-.22,.14,.07);const cart=kit.box(.08,.055,.11,0x9cb7ba,0,0,0,'advance',finish.ceramic);moving.add(cart);for(const x of [-.027,.027])for(const z of [-.05,.05]){const wheel=kit.cyl(.018,.014,0x2b393f,x,-.029,z,'advance',finish.rubber);wheel.rotation.x=Math.PI/2;moving.add(wheel);}for(const x of [-.20,.20]){kit.box(.016,.12,.025,0x485a61,x,.147,-.017,undefined,finish.plastic);kit.box(.016,.12,.025,0x485a61,x,.147,.157,undefined,finish.plastic);kit.box(.016,.016,.19,0x485a61,x,.21,.07,undefined,finish.plastic);}const ruler=kit.screen(.57,.045,0,.056,.205,undefined,{tilt:-Math.PI/2});const rc=ruler.ctx;rc.fillStyle='#e4dfce';rc.fillRect(0,0,512,256);rc.strokeStyle='#42565b';for(let i=0;i<=20;i++){rc.beginPath();rc.moveTo(12+i*24,20);rc.lineTo(12+i*24,i%5===0?160:90);rc.stroke();}ruler.texture.needsUpdate=true;
  }else if(initial.device==='Solar supply'){
   const panel=box(.29,.025,.22,0x3e5a82,0,.17,.02,'start');panel.rotation.x=-.27;
   for(let i=0;i<4;i++)for(let j=0;j<3;j++){const cell=box(.063,.009,.057,0x5376a8,-.105+i*.07,.191,.02+(j-1)*.061,'start');cell.rotation.x=-.27;cell.position.y+=Math.sin(.27)*(j-1)*.061;}
@@ -24,7 +25,7 @@ export function dataApparatus(run){
  }
  box(.09,.035,.07,0x86bda9,-.24,.12,.19,'start');box(.09,.035,.07,0x9ba9ac,-.11,.12,.19,'zero');box(.09,.035,.07,0xc8ab75,.24,.12,.19,'advance');
  const c=document.createElement('canvas');c.width=640;c.height=420;const ctx=c.getContext('2d'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
- const display=new THREE.Mesh(new THREE.PlaneGeometry(.65,.426),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));display.position.set(0,.66,-.21);group.add(display);parts.set(display,'record');box(.68,.45,.022,0x253d47,0,.66,-.225);
+ const display=new THREE.Mesh(new THREE.PlaneGeometry(.65,.426),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));if(initial.velocity){display.scale.setScalar(.68);display.position.set(.055,.285,-.17);display.rotation.x=-.5;const back=kit.box(.465,.31,.025,0x45575c,.055,.28,-.185,undefined,finish.plastic);back.rotation.x=-.5;kit.box(.15,.11,.10,0x6c8188,.055,.10,-.19,undefined,finish.steel);}else{display.position.set(0,.66,-.21);box(.68,.45,.022,0x253d47,0,.66,-.225);}group.add(display);parts.set(display,'record');
  let last='';
  function refresh(){const s=run.state(),key=JSON.stringify(s);if(key===last)return;last=key;
   if(moving){if(s.velocity)moving.position.x=-.22+.44*(s.time/s.maxTime)**2;else moving.rotation.x=s.time*.8;}
