@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {aqaQuestions} from '../src/aqa-missions.js';
+import {validatePhysical} from '../src/physical-model.js';
+import {createOpticsRun,refractedAngle,slabRay,supportsWorldOptics} from '../src/world-optics-model.js';
+const q=()=>({...aqaQuestions('tomb')[0],physical:true});
+test('Snell law gives 28.13 degrees for 45 degrees incidence in glass',()=>{assert.ok(Math.abs(refractedAngle(45)-28.1255057)<1e-6);assert.equal(refractedAngle(0),0);assert.equal(refractedAngle(45,1.5,1),null);assert.equal(refractedAngle(-1),null);for(let i=0;i<=85;i++){const r=refractedAngle(i);assert.ok(r>=0&&r<=i+1e-9);}});
+test('parallel slab preserves emergent angle and creates lateral displacement',()=>{const straight=slabRay(45,false),glass=slabRay(45,true);assert.equal(straight.refracted,45);assert.equal(straight.lateralOffset,0);assert.equal(glass.emergent,45);assert.ok(glass.lateralOffset>0&&glass.exitX<straight.exitX);assert.equal(slabRay(0,true).lateralOffset,0);});
+test('refraction investigation requires measured angle and glass placement',()=>{const a=q(),r=createOpticsRun(a);r.act('angle',30);r.act('record');assert.equal(r.state().step,0);r.act('angle',45);r.act('record');r.act('record');assert.equal(r.state().complete,false);r.act('insert');r.act('remove');r.act('record');assert.equal(r.state().complete,false);r.act('insert');r.act('record');const e=r.evidence();assert.equal(validatePhysical(a,{experiment:e.actions,settings:e.settings,choice:a.correct}).ok,true);r.act('reset');assert.equal(r.state().step,0);assert.equal(supportsWorldOptics({id:'aqa-tomb-0',physical:false}),false);});
