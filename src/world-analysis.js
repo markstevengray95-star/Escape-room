@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
+import {chemistryApparatus} from './chemistry-apparatus.js';
 import {createAnalysisRun} from './world-analysis-model.js';
 export function analysisApparatus(run){
+ if(run.state().kind!=='gas')return chemistryApparatus(run);
  const group=new THREE.Group(),parts=new Map(),kind=run.state().kind;
  const mesh=(geo,c,x,y,z,a,extra={})=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.55,...extra}));m.position.set(x,y,z);group.add(m);if(a)parts.set(m,a);return m;};
  const box=(w,h,d,c,x,y,z,a,e)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
@@ -9,33 +11,17 @@ export function analysisApparatus(run){
  box(.7,.06,.52,0x465e67,0,.03,0);
  const rim=(r,x,y,z)=>{const m=mesh(new THREE.TorusGeometry(r,.0045,10,32),0xb7d2d9,x,y,z,undefined,{roughness:.25,metalness:.12});m.rotation.x=Math.PI/2;return m;};
  box(.23,.025,.15,0x657e89,0,.083,-.20);box(.035,.40,.035,0x637983,0,.31,-.215);
- let liquid,paper,line,front,spots=[],sensor,bulbs=[];
- if(kind==='rate'){
-  box(.34,.08,.29,0x627984,0,.10,.04,'fix');mesh(new THREE.CylinderGeometry(.14,.14,.28,32,1,true),0xbedde3,0,.28,.04,'run',{transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});rim(.14,0,.42,.04);
-  liquid=cyl(.12,.15,0x73adbd,0,.22,.04,'run',{transparent:true,opacity:.75});
-  cyl(.014,.28,0xd0b07d,.11,.32,.05,'temperature');
-  for(let i=0;i<8;i++)bulbs.push(mesh(new THREE.SphereGeometry(.012,10,8),0xe4e9d2,(i%3-1)*.04,.22+Math.floor(i/3)*.04,.05));
- }else if(kind==='chromatography'){
-  box(.38,.04,.27,0x778d96,0,.09,.03,'level');mesh(new THREE.CylinderGeometry(.17,.17,.43,32,1,true),0xb6d5dc,0,.32,.03,'level',{transparent:true,opacity:.17,depthWrite:false,side:THREE.DoubleSide});rim(.17,0,.535,.03);
-  liquid=cyl(.155,1,0x6aa5bf,0,.11,.03,'level',{transparent:true,opacity:.58,depthWrite:false});
-  paper=box(.20,.35,.008,0xf0ebd7,0,.30,.08,'pencil');
-  line=box(.18,.004,.006,0x575d59,0,.18,.086,'pencil');front=box(.18,.003,.005,0x72a2b0,0,.44,.088);
-  for(let i=0;i<3;i++)spots.push(mesh(new THREE.SphereGeometry(.014,12,8),[0x8a5c99,0xc3814b,0x448e98][i],0,.18+i*.085,.092,'spot'));
-  box(.12,.025,.08,0xb69a69,-.24,.10,.18,'pencil');box(.10,.04,.08,0x74598a,.24,.11,.18,'spot');
- }else{
+ let sensor;
   box(.26,.19,.21,0x607982,-.12,.17,.04,'prepare');cyl(.055,.035,0x9dc9bf,.07,.22,.04,'port');
   sensor=box(.16,.075,.09,0x738995,.23,.13,.17,'sensor');for(let i=0;i<5;i++)box(.013,.006,.075,0x314953,-.19+i*.028,.268,.04);box(.13,.025,.11,0x8499a0,.23,.08,.17,'tray');
   box(.09,.025,.06,0x8bd6b9,-.14,.285,.04,'run');
- }
  const c=document.createElement('canvas');c.width=512;c.height=320;const ctx=c.getContext('2d'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
  const screen=new THREE.Mesh(new THREE.PlaneGeometry(.60,.375),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));screen.position.set(0,.68,-.21);group.add(screen);parts.set(screen,'record');box(.63,.40,.024,0x253d47,0,.68,-.225);
  let last='';
  function refresh(){const s=run.state(),key=JSON.stringify(s);if(key===last)return;last=key;
  ctx.fillStyle='#142a34';ctx.fillRect(0,0,512,320);ctx.fillStyle='#d8ece7';ctx.textAlign='center';ctx.font='bold 24px sans-serif';ctx.fillText(kind==='rate'?'REACTION RATE':kind==='chromatography'?'CHROMATOGRAPHY':'INFRARED GAS ANALYSIS',256,34);
  ctx.font='22px sans-serif';ctx.fillStyle='#9ce5cf';
- if(kind==='rate'){liquid.material.color.setHex(s.temperature>30?0xbb9c83:0x73adbd);bulbs.forEach((b,i)=>b.visible=s.ran&&i<(s.temperature>=40?8:4));ctx.fillText('Bath: '+s.temperature+' °C',256,100);ctx.fillText(s.ran?'Endpoint: '+s.endpoint+' s':'Fresh sample ready',256,155);}
- else if(kind==='chromatography'){line.visible=!!s.baseline;front.visible=s.developed;line.material.color.setHex(s.baseline==='ink'?0x78548c:0x575d59);const h=Math.max(.001,s.level*.0035);liquid.scale.y=h;liquid.position.y=.125+h/2;spots.forEach((p,i)=>{p.visible=s.spot==='Pencil baseline'&&(s.developed||i===0);p.position.y=s.developed?.23+i*.075:.18;});ctx.fillText('Baseline: 10 mm',256,95);ctx.fillText('Solvent: '+s.level+' mm',256,145);ctx.fillText(s.developed?'Three separated dye spots':'Prepare and develop paper',256,195);}
- else{sensor.position.set(s.port==='Sample port'?.08:.23,s.port==='Sample port'?.25:.13,s.port==='Sample port'?.04:.17);ctx.fillText(s.scanned?'CO₂ absorption detected':s.port==='Sample port'?'Sensor connected':'Attach clean sensor',256,92);if(s.scanned){ctx.strokeStyle='#9ce5cf';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(44,150);ctx.lineTo(180,150);ctx.quadraticCurveTo(220,270,260,150);ctx.lineTo(468,150);ctx.stroke();ctx.font='16px sans-serif';ctx.fillText('Illustrative infrared absorption band',256,240);ctx.fillText('Wavelength →',256,263);}}
+ sensor.position.set(s.port==='Sample port'?.08:.23,s.port==='Sample port'?.25:.13,s.port==='Sample port'?.04:.17);ctx.fillText(s.scanned?'CO₂ absorption detected':s.port==='Sample port'?'Sensor connected':'Attach clean sensor',256,92);if(s.scanned){ctx.strokeStyle='#9ce5cf';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(44,150);ctx.lineTo(180,150);ctx.quadraticCurveTo(220,270,260,150);ctx.lineTo(468,150);ctx.stroke();ctx.font='16px sans-serif';ctx.fillText('Illustrative infrared absorption band',256,240);ctx.fillText('Wavelength →',256,263);}
  ctx.fillStyle='#d8ece7';ctx.font='18px sans-serif';ctx.fillText(s.complete?'READINGS COMPLETE':'SIMULATED APPARATUS',256,292);tex.needsUpdate=true;}
  refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
 }
