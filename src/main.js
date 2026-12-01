@@ -116,7 +116,7 @@ let state=initialState(),started=0,running=false,modal=true,keys=new Set(),curre
 const ray=new THREE.Raycaster();ray.far=2.45;
 function spawnNPCs(){
  const people=cast[layout.id]||cast.lab;
- patrolSites(layout).forEach((route,i)=>{const person=people[i],id='npc-'+i;if(!person)return;const epoch=assetGeneration;const a=createCharacter(id,layout.id,()=>epoch===assetGeneration&&npcs.get(id)===a,person);a.person=person;a.voiceKey=characterVoiceKey(layout.id,i);a.route=route;a.waypoint=0;a.rest=2+i*2;a.target.set(route[0].x,0,route[0].z);a.group.position.copy(a.target);a.targetYaw=Math.atan2(spawn.x-route[0].x,spawn.z-route[0].z);a.group.rotation.y=a.targetYaw;scene.add(a.group);const meshes=[];a.group.traverse(o=>{if(o.isMesh)meshes.push(o);});interactable(id,'Talk to '+person.name,meshes);a.tag=label(person.name+' · '+person.role,0,1.98,0,0,.68,a.group);npcs.set(id,a);});
+ patrolSites(layout).forEach((route,i)=>{const person=people[i],id='npc-'+i;if(!person)return;const epoch=assetGeneration;const a=createCharacter(id,layout.id,()=>epoch===assetGeneration&&npcs.get(id)===a,person);a.person=person;a.voiceKey=characterVoiceKey(layout.id,i);a.route=route;a.waypoint=0;a.rest=2+i*2;a.target.set(route[0].x,0,route[0].z);a.group.position.copy(a.target);a.targetYaw=Math.atan2(spawn.x-route[0].x,spawn.z-route[0].z);a.group.rotation.y=a.targetYaw;scene.add(a.group);interactable(id,'Talk to '+person.name,a.interactionMeshes);a.tag=label(person.name+' · '+person.role,0,1.98,0,0,.68,a.group);npcs.set(id,a);});
 }
 function updateNPCs(dt){const speech=director.npcSpeech();for(const a of npcs.values()){
  const p=a.group.position,dist=Math.hypot(camera.position.x-p.x,camera.position.z-p.z),near=dist<3.1;

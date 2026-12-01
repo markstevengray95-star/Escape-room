@@ -15,7 +15,7 @@ export function rebindGarment(source,rest){
  for(const b of source.skeleton.bones){const r=rest.get(b.name);if(!r)throw Error('Unknown joint: '+b.name);bones.push(r.bone);inverses.push(r.inverse.clone());}
  const geo=source.geometry.clone();geo.applyMatrix4(source.matrixWorld);
  const materials=(Array.isArray(source.material)?source.material:[source.material]).map(m=>m.clone());
- const mesh=new THREE.SkinnedMesh(geo,Array.isArray(source.material)?materials:materials[0]);
+ const mesh=new THREE.SkinnedMesh(geo,Array.isArray(source.material)?materials:materials[0]);mesh.name=source.name;
  mesh.bind(new THREE.Skeleton(bones,inverses),new THREE.Matrix4());
  mesh.normalizeSkinWeights();mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
  return mesh;

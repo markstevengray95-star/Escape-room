@@ -28,6 +28,15 @@ jobs:
       - name: Browser and multiplayer HTTP smoke test
         run: node scripts/browser-smoke.mjs
 
+      - name: Character rendering and fallback test
+        run: node scripts/character-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: character-visual-review
+          path: test-artifacts/characters/
+          if-no-files-found: ignore
+
       - name: Interactive apparatus browser test
         run: node scripts/instrument-browser.mjs
 

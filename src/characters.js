@@ -19,18 +19,19 @@ const suitFor=(scenario,id)=>scenario==='tomb'?0xa18a6b:scenario==='blackout'?0x
 function replace(parent,name,size,offset,valid,fallback){
  loadBlenderAsset(name,...size,'characters').then(root=>{if(!root)return;if(!valid()){disposeAsset(root);return;}for(const child of fallback)child.visible=false;root.position.add(new THREE.Vector3(...offset));parent.add(root);}).catch(()=>{});
 }
-// Keep original meshes as non-rendering raycast targets so NPC interaction works
-// after asynchronous upgrades. Authored meshes share the existing joint origin.
+// Dedicated low-poly interaction proxies stay stable across model upgrades.
+function removeVisual(part){part.removeFromParent();disposeAsset(part);}
+// Authored meshes share the existing joint origin.
 function upgradeHuman(parent,name,bounds,valid,fallback,tints){
- loadBlenderAsset(name,...bounds,'humans',true).then(root=>{
+ return loadBlenderAsset(name,...bounds,'humans',true).then(root=>{
   if(!root)return;
   if(!valid()){disposeAsset(root);return;}
   root.traverse(o=>{if(!o.isMesh)return;let kind=null;for(const mat of Array.isArray(o.material)?o.material:[o.material]){
    for(const [key,value] of Object.entries(tints))if(mat.name.startsWith(key)){mat.color.setHex(value);kind=key==='NPC_SKIN'?'skin':'fabric';}
   }if(kind)applyCharacterSurface(o,kind);});
-  for(const child of fallback)child.material.visible=false;
-  parent.add(root);
- }).catch(()=>{});
+  for(const child of fallback)removeVisual(child);
+  parent.add(root);return true;
+ }).catch(()=>false);
 }
 export function createCharacter(id,scenario,valid,human=null){
  const group=new THREE.Group(),body=joint(group,0,0,0),suit=human?.coat??suitFor(scenario,id),dark=0x26343d,accent=teammateColor(id);
@@ -38,7 +39,7 @@ export function createCharacter(id,scenario,valid,human=null){
  const torso=rig?.spine??joint(body,0,.91,0);
  const torsoParts=[capsule(torso,.20,.31,0,.26,0,suit),box(torso,.40,.11,.28,0,.05,0,dark),box(torso,.17,.10,.035,0,.32,.204,accent),box(torso,.16,.14,.04,.12,.22,-.205,dark)];
  const head=rig?.head??joint(body,0,1.45,0);
- let face=null,coatParts=null;const runtimeGarments=[];const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
+ let face=null,coatParts=null,headReady=Promise.resolve(false);const runtimeGarments=[];const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
  if(human){
   const skin=human.skin,hair=human.hair,eyes=[],brows=[],corners=[],pupils=[],seed=characterSeed(human.name),look=appearanceFor(human.name);
   head.scale.set(look.width,look.height,look.depth);
@@ -78,7 +79,7 @@ export function createCharacter(id,scenario,valid,human=null){
    box(head,.045,.006,.008,0,.144,.151,0x37454b);
   }
   face={mouth,eyes,brows,corners,pupils,lowerLip,seed,mouthBase:mouth.scale.y,gestureBlend:0};
-  upgradeHuman(head,'human-head',[.32,.34,.34],valid,headSurface,{NPC_SKIN:skin});
+  headReady=upgradeHuman(head,'human-head',[.32,.34,.34],valid,headSurface,{NPC_SKIN:skin});
   applyCharacterSurface(capsule(rig.neck,.065,.065,0,.005,0,skin),'skin');
   coatParts=[...torsoParts,box(torso,.30,.39,.032,0,.27,.198,0x344f5a)];
   for(const side of [-1,1]){
@@ -116,8 +117,8 @@ export function createCharacter(id,scenario,valid,human=null){
    const sleeve=skinnedLimb(shoulder,elbow,[[.035,.038,.042],[0,.077,.077],[-.065,.080,.074],[-.15,.070,.068],[-.215,.067,.065],[-.25,.064,.063],[-.27,.065,.064],[-.30,.065,.063],[-.34,.066,.062],[-.42,.058,.055],[-.46,.054,.05]],.27,suit);
    const trouser=skinnedLimb(hip,knee,[[.035,.076,.078],[0,.088,.091],[-.10,.085,.083],[-.23,.072,.071],[-.31,.067,.067],[-.36,.065,.066],[-.41,.067,.067],[-.51,.071,.073],[-.65,.059,.061],[-.755,.052,.054]],.36,dark);
    runtimeGarments.push(sleeve,trouser);
-   // Old rigid meshes still act as invisible raycast proxies.
-   for(const part of [...upper,lower[0],...thigh,shin[0]])part.material.visible=false;
+   // The weighted meshes replace these rigid visual parts.
+   for(const part of [...upper,lower[0],...thigh,shin[0]])removeVisual(part);
    ankle=leg.ankle;ankle.add(shin[1]);shin[1].position.set(0,-.03,.055);applyCharacterSurface(shin[1],'rubber');
   }
   legs.push({hip,knee,ankle});
@@ -129,10 +130,21 @@ export function createCharacter(id,scenario,valid,human=null){
  }
  if(!human){replace(torso,'torso',[.46,.57,.34],[0,0,0],valid,torsoParts);
  replace(head,'helmet',[.34,.36,.36],[0,-.015,0],valid,headParts);}
- if(rig){const rest=captureRigRest(group);loadRiggedGarments(group,rest,valid,suit,dark).then(loaded=>{if(!valid())return;if(loaded){for(const part of coatParts)part.material.visible=false;for(const part of runtimeGarments)part.material.visible=false;}else upgradeHuman(torso,'human-coat',[.52,.62,.40],valid,coatParts,{NPC_COAT:suit,NPC_SHIRT:0x344f5a});}).catch(()=>{if(valid())upgradeHuman(torso,'human-coat',[.52,.62,.40],valid,coatParts,{NPC_COAT:suit,NPC_SHIRT:0x344f5a});});}
+ const interactionMeshes=[];
+ let garmentReady=Promise.resolve('suit');
+ if(rig){
+  const proxy=(parent,w,h,d,x,y,z)=>{const m=box(parent,w,h,d,x,y,z,0xffffff);m.material.visible=false;m.castShadow=false;m.receiveShadow=false;interactionMeshes.push(m);return m;};
+  proxy(body,.58,.80,.40,0,1.16,0);proxy(head,.32,.32,.30,0,.14,0);proxy(body,.36,.82,.32,0,.44,0);
+  const rest=captureRigRest(group);
+  garmentReady=loadRiggedGarments(group,rest,valid,suit,dark).then(async loaded=>{
+   if(!valid())return 'stale';
+   if(loaded){for(const part of [...coatParts,...runtimeGarments])removeVisual(part);return 'rigged';}
+   return await upgradeHuman(torso,'human-coat',[.52,.62,.40],valid,coatParts,{NPC_COAT:suit,NPC_SHIRT:0x344f5a})?'coat':'procedural';
+  });
+ }
  // Retain the team identification even after imported suit geometry arrives.
  box(torso,.09,.085,.04,-.14,.35,.188,accent);
- return {group,body,arms,legs,head,face,torso,rig,phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};
+ return {group,body,arms,legs,head,face,torso,rig,interactionMeshes,ready:Promise.all([headReady,garmentReady]).then(([headLoaded,garment])=>({headLoaded:!!headLoaded,garment})),phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};
 }
 export function animateCharacter(a,dt,motion){
  const step=Math.max(0,Math.min(.1,dt)),distance=a.group.position.distanceTo(a.target);
