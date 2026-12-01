@@ -11,6 +11,8 @@ import {mysteryEnabled,mysteryCase,evidenceBoard,mysteryReady} from './mystery-m
 import {openPhysical} from './physical-ui.js';
 import {supportsWorldMicroscope} from './world-microscope-model.js';
 import {startWorldMicroscope} from './world-microscope.js';
+import {supportsWorldIndicator} from './world-indicator-model.js';
+import {startWorldIndicator} from './world-indicator.js';
 import {characterVoiceKey} from './npc-voice.js';
 import {cast,patrolSites,npcDialogue} from './npc-model.js';
 import {missionCatalog,missionCourses,assignAqaMission} from './aqa-missions.js';
@@ -177,7 +179,7 @@ function rotateComponent(){if(heldComponent)heldAngle=(heldAngle+Math.PI/4)%(2*M
 function updateHeld(){const hud=$('carry-hud'),active=!!heldComponent&&running&&!modal;hud.hidden=!active;if(!heldModel)return;heldModel.visible=active;if(!active)return;const name=gearName(heldComponent,layout.id);if($('carry-name').textContent!==name)$('carry-name').textContent=name;heldModel.position.copy(new THREE.Vector3(.26,-.25,-.65).applyQuaternion(camera.quaternion).add(camera.position));heldModel.quaternion.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),heldAngle+.35));}
 async function mountHeld(){const id=heldComponent;if(!id){notify('Select an unassembled component from the inventory, or pick one up from an open case.');return;}const result=await apply('mount-gear',id);if(result.ok&&heldComponent===id)stowComponent(false);}
 async function interact(){if(modal||!running||(multiplayer&&serverPhase!=='playing'))return;const t=lookTarget();if(!t){notify('Move closer and look directly at an object.');return;}firstPersonHands.trigger();
- if(worldExperiment&&t.id.startsWith('world-microscope:')){worldExperiment.act(t.id.split(':')[1]);return;}
+ if(worldExperiment&&t.id.startsWith('world-experiment:')){worldExperiment.act(t.id.split(':')[1]);return;}
  if(npcs.has(t.id)){talkToNPC(t.id);return;}
  if(storyEnabled(variant)&&t.id.startsWith('story-')){await openStoryRecord(t.id);return;}
  if(gearEnabled(variant)&&t.id==='assembly-bench'){await mountHeld();return;}if(gearEnabled(variant)&&t.id.startsWith('gear-cache-')){if(!state.opened?.includes(t.id)){await apply(t.id);return;}openGearCache(t.id);return;}if(gearEnabled(variant)&&t.id.startsWith('take-gear-')){const id=t.id.slice(5),result=await apply(t.id);if(result.ok&&componentAvailable(state,id))carryComponent(id);return;}const gearMissing=gearRequirement(state,variant,t.id);if(gearMissing){notify(gearMissing);return;}
@@ -207,13 +209,13 @@ function inspectGear(id,owned=false,cache=null){const item=gearItems[id];if(!ite
 function gearInventory(message=''){show('<div class="eyebrow">SHARED TEAM EQUIPMENT</div><h1 id="dialog-title">Equipment and assembly</h1><p>Find the supply pack near the mission record and the calibration kit near the emergency power panel. Select a collected component to carry it to the assembly bench, or combine parts here.</p><div class="inventory-grid">'+Object.keys(gearItems).map(k=>'<button data-gear="'+k+'" '+(state.inventory?.includes(k)?'':'disabled')+'><strong>'+escapeText(gearName(k,layout.id))+'</strong><span>'+(state.mounted?.includes(k)?'Mounted at bench':state.inventory?.includes(k)?'Collected':'Not found')+'</span></button>').join('')+'</div><h2>Assemble equipment</h2><div class="gear-recipes">'+recipes.map(r=>'<article><strong>'+escapeText(r.name)+'</strong><p>'+escapeText(r.description)+'</p><small>'+r.parts.map(k=>escapeText(gearName(k,layout.id))+': '+(state.inventory?.includes(k)?'found':'missing')).join(' · ')+'</small><button data-recipe="'+r.id+'" '+((state.kits||[]).includes(r.id)||!r.parts.every(k=>state.inventory?.includes(k))?'disabled':'')+'>'+((state.kits||[]).includes(r.id)?'Assembled':'Combine components')+'</button></article>').join('')+'</div><p id="gear-feedback" role="status">'+escapeText(message)+'</p><button id="close" class="primary">Return to mission</button>');button('close',hide);for(const b of panel.querySelectorAll('[data-gear]'))b.onclick=()=>inspectGear(b.dataset.gear,true);for(const b of panel.querySelectorAll('[data-recipe]'))b.onclick=async()=>{b.disabled=true;const result=await apply('assemble-kit',b.dataset.recipe);if(b.isConnected)gearInventory(result.message);};}
 function inspect(id,owned=false){const item=items[id];if(!item)return;show('<div class="eyebrow">OBJECT INSPECTION</div><h1 id="dialog-title">'+item.name+'</h1><canvas id="inspect-canvas" width="280" height="220" tabindex="0" aria-label="Rotate object with pointer or arrow keys"></canvas><p>Drag to rotate, or use the arrow keys while the model is focused.</p><div class="clue">'+item.description+'</div>'+(owned?'':'<button id="collect" class="primary">Collect for team</button>')+'<p id="feedback" role="status"></p><button id="close">'+(owned?'Return to inventory':'Leave object')+'</button>');inspectionCleanup=inspectItem($('inspect-canvas'),id);button('close',()=>{hide();if(owned)inventory();});button('collect',async()=>{const b=$('collect');b.disabled=true;const result=await apply('take-'+id);if(!b.isConnected)return;if(result.ok)hide();else{$('feedback').textContent=result.message;b.disabled=false;}});}
 function openWorldExperiment(id,q){
- const p=stations.find(s=>s.id===id);if(!p||!supportsWorldMicroscope(q))return false;
+ const p=stations.find(s=>s.id===id);const start=supportsWorldMicroscope(q)?startWorldMicroscope:supportsWorldIndicator(q)?startWorldIndicator:null;if(!p||!start)return false;
  if(worldExperiment?.station.id===id)return true;
- if(Math.hypot(camera.position.x-p.x,camera.position.z-p.z)>2.8){notify('Move closer to the microscope first.');return true;}
+ if(Math.hypot(camera.position.x-p.x,camera.position.z-p.z)>2.8){notify('Move closer to the apparatus first.');return true;}
  worldExperiment?.close();const equipment=stationEquipment.get(id);if(equipment)equipment.visible=false;
  keys.clear();if(document.pointerLockElement)document.exitPointerLock();
- worldExperiment=startWorldMicroscope(q,{scene,station:p,player:camera.position,
- register:(mesh,action)=>interactable('world-microscope:'+action,action==='screen'?'Read microscope display':action==='focus'?'Adjust focus wheel':'Insert slide',[mesh]),
+ worldExperiment=start(q,{scene,station:p,player:camera.position,
+ register:(mesh,action)=>interactable('world-experiment:'+action,({screen:'Read microscope display',focus:'Adjust focus wheel',insert:'Insert slide',prepare:'Prepare clean tube',universal:'Select universal indicator',water:'Select distilled water',sample:'Position over sample',waste:'Position over waste',drop:'Add a drop',record:'Record pH observation'})[action]||'Use apparatus',[mesh]),
  unregister:mesh=>targets.delete(mesh),onExit:()=>{if(equipment)equipment.visible=true;worldExperiment=null;keys.clear();},
  onComplete:progress=>openPhysical(id,q,{show,hide,apply,panel,progress}),
  onFallback:()=>openPhysical(id,q,{show,hide,apply,panel})});

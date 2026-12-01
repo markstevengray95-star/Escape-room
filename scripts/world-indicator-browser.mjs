@@ -1,0 +1,14 @@
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+import assert from 'node:assert/strict';
+const vite=await createServer({server:{host:'127.0.0.1',port:4180,strictPort:true},plugins:[{name:'indicator-fixture',configureServer(server){server.middlewares.use('/indicator-test',(req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body></body></html>');});}}]});
+let browser;
+try{
+ await vite.listen();browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4180/indicator-test');
+ await page.evaluate(async()=>{const THREE=await import('/node_modules/three/build/three.module.js');const {startWorldIndicator}=await import('/src/world-indicator.js');const {aqaQuestions}=await import('/src/aqa-missions.js');const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,.1,20);camera.position.set(0,1.8,2);camera.lookAt(0,1.4,0);const renderer=new THREE.WebGLRenderer();renderer.setSize(500,500);document.body.append(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));window.registered=new Set();window.run=startWorldIndicator({...aqaQuestions('chem')[1],physical:true},{scene,station:{id:'indicator',x:0,z:0},player:camera.position,register:m=>registered.add(m),unregister:m=>registered.delete(m),onComplete:e=>window.evidence=e,onFallback:()=>{},onExit:()=>{}});window.draw=()=>renderer.render(scene,camera);draw();});
+ await page.locator('#wi-prepare').click();await page.locator('#wi-water').click();await page.locator('#wi-sample').click();await page.locator('#wi-drop').click();assert.match(await page.locator('#wi-feedback').textContent(),/Rinse and reset/);await page.locator('#wi-reset').click();await page.locator('#wi-prepare').click();
+ await page.evaluate(()=>{run.act('universal');run.act('waste');run.act('drop');});assert.match(await page.locator('#wi-feedback').textContent(),/waste/);
+ await page.locator('#wi-sample').click();await page.locator('#wi-drop').click();assert.match(await page.locator('#wi-feedback').textContent(),/Blue-purple/);await page.evaluate(()=>draw());await page.locator('#wi-record').click();assert.match(await page.locator('#wi-readings').textContent(),/pH 11/);await page.locator('#wi-analyse').click();
+ const result=await page.evaluate(()=>({evidence:window.evidence,registered:registered.size}));assert.equal(result.evidence.actions.length,2);assert.equal(result.evidence.settings[1],'Sample tube');assert.equal(result.registered,0);assert.equal(await page.locator('#world-indicator').count(),0);assert.deepEqual(errors,[]);console.log('World indicator reagent selection, incorrect setup, pH reading and cleanup passed');
+}finally{await browser?.close();await vite.close();}
