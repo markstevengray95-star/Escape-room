@@ -41,6 +41,8 @@ jobs:
         run: node scripts/world-microscope-browser.mjs
       - name: In-room indicator browser test
         run: node scripts/world-indicator-browser.mjs
+      - name: In-room density browser test
+        run: node scripts/world-density-browser.mjs
       - name: Interactive apparatus browser test
         run: node scripts/instrument-browser.mjs
 

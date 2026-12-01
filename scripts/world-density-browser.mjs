@@ -1,0 +1,16 @@
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+import assert from 'node:assert/strict';
+const vite=await createServer({server:{host:'127.0.0.1',port:4181,strictPort:true},plugins:[{name:'density-fixture',configureServer(server){server.middlewares.use('/density-test',(req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body></body></html>');});}}]});
+let browser;
+try{
+ await vite.listen();browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ for(const scenario of ['lab','ocean']){
+ const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4181/density-test');
+ await page.evaluate(async scenario=>{const THREE=await import('/node_modules/three/build/three.module.js');const {startWorldDensity}=await import('/src/world-density.js');const {aqaQuestions}=await import('/src/aqa-missions.js');const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,.1,20);camera.position.set(0,1.8,2);camera.lookAt(0,1.4,0);const renderer=new THREE.WebGLRenderer();renderer.setSize(500,500);document.body.append(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));window.registered=new Set();window.run=startWorldDensity({...aqaQuestions(scenario)[scenario==='lab'?3:2],physical:true},{scene,station:{id:'density',x:0,z:0},player:camera.position,register:m=>registered.add(m),unregister:m=>registered.delete(m),onComplete:e=>window.evidence=e,onFallback:()=>{},onExit:()=>{}});window.draw=()=>renderer.render(scene,camera);draw();},scenario);
+ await page.locator('#wd-balance').click();await page.locator('#wd-tare').click();assert.match(await page.locator('#wd-feedback').textContent(),/empty pan/);await page.locator('#wd-tray').click();await page.locator('#wd-tare').click();await page.evaluate(()=>run.act('balance'));await page.locator('#wd-mass').click();
+ if(scenario==='lab'){await page.locator('#wd-above').click();await page.locator('#wd-initial').click();assert.match(await page.locator('#wd-feedback').textContent(),/eye level/);await page.locator('#wd-level').click();await page.locator('#wd-initial').click();await page.locator('#wd-depth').fill('50');await page.locator('#wd-final').click();assert.match(await page.locator('#wd-feedback').textContent(),/Fully immerse/);await page.locator('#wd-depth').fill('100');await page.evaluate(()=>draw());await page.locator('#wd-final').click();assert.match(await page.locator('#wd-readings').textContent(),/64 cm³/);}
+ else{await page.locator('#wd-sensor').click();await page.evaluate(()=>draw());await page.locator('#wd-volume').click();assert.match(await page.locator('#wd-readings').textContent(),/30 cm³/);}
+ await page.locator('#wd-analyse').click();const result=await page.evaluate(()=>({evidence:window.evidence,registered:registered.size}));assert.equal(result.evidence.actions.length,scenario==='lab'?4:3);assert.equal(result.evidence.settings[1],'Balance pan');assert.equal(result.registered,0);assert.equal(await page.locator('#world-density').count(),0);assert.deepEqual(errors,[]);await page.close();
+ }console.log('World density displacement, calibrated volume, errors and cleanup passed');
+}finally{await browser?.close();await vite.close();}
