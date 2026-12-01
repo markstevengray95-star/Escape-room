@@ -1,29 +1,29 @@
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
+import {mountEngineeringShell} from './engineering-shell.js';
+import {instrumentKit,finish} from './biology-visual-kit.js';
 import {chemistryApparatus} from './chemistry-apparatus.js';
 import {createAnalysisRun} from './world-analysis-model.js';
 export function analysisApparatus(run){
  if(run.state().kind!=='gas')return chemistryApparatus(run);
- const group=new THREE.Group(),parts=new Map(),kind=run.state().kind;
- const mesh=(geo,c,x,y,z,a,extra={})=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.55,...extra}));m.position.set(x,y,z);group.add(m);if(a)parts.set(m,a);return m;};
- const box=(w,h,d,c,x,y,z,a,e)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
- const cyl=(r,h,c,x,y,z,a,e)=>mesh(new THREE.CylinderGeometry(r,r,h,32),c,x,y,z,a,e);
- box(.7,.06,.52,0x465e67,0,.03,0);
- const rim=(r,x,y,z)=>{const m=mesh(new THREE.TorusGeometry(r,.0045,10,32),0xb7d2d9,x,y,z,undefined,{roughness:.25,metalness:.12});m.rotation.x=Math.PI/2;return m;};
- box(.23,.025,.15,0x657e89,0,.083,-.20);box(.035,.40,.035,0x637983,0,.31,-.215);
- let sensor;
-  box(.26,.19,.21,0x607982,-.12,.17,.04,'prepare');cyl(.055,.035,0x9dc9bf,.07,.22,.04,'port');
-  sensor=box(.16,.075,.09,0x738995,.23,.13,.17,'sensor');for(let i=0;i<5;i++)box(.013,.006,.075,0x314953,-.19+i*.028,.268,.04);box(.13,.025,.11,0x8499a0,.23,.08,.17,'tray');
-  box(.09,.025,.06,0x8bd6b9,-.14,.285,.04,'run');
- const c=document.createElement('canvas');c.width=512;c.height=320;const ctx=c.getContext('2d'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
- const screen=new THREE.Mesh(new THREE.PlaneGeometry(.60,.375),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));screen.position.set(0,.68,-.21);group.add(screen);parts.set(screen,'record');box(.63,.40,.024,0x253d47,0,.68,-.225);
+ const group=new THREE.Group(),parts=new Map(),{box,cyl,screen,label}=instrumentKit(group,parts);
+ const shell=mountEngineeringShell(group,'infrared-analyser-rack');
+ const sensor=box(.13,.063,.085,0x819ba5,.22,.103,.16,'sensor',finish.plastic);
+ const port=cyl(.039,.025,0x8cc6b8,.205,.286,.075,'port',finish.steel);
+ box(.065,.026,.045,0x8ec4b0,-.215,.15,.142,'run',finish.plastic);
+ box(.065,.026,.045,0xb4b7aa,-.125,.15,.142,'prepare',finish.plastic);
+ box(.13,.012,.11,0x8b9fa4,.22,.074,.16,'tray',finish.steel);
+ label('SCAN',.06,.026,-.215,.185,.141);label('PREP',.06,.026,-.125,.185,.141);
+ const graph=screen(.38,.24,-.065,.384,.132,'record');
+ const tag=screen(.29,.043,-.065,.246,.131,'record');
  let last='';
  function refresh(){const s=run.state(),key=JSON.stringify(s);if(key===last)return;last=key;
- ctx.fillStyle='#142a34';ctx.fillRect(0,0,512,320);ctx.fillStyle='#d8ece7';ctx.textAlign='center';ctx.font='bold 24px sans-serif';ctx.fillText(kind==='rate'?'REACTION RATE':kind==='chromatography'?'CHROMATOGRAPHY':'INFRARED GAS ANALYSIS',256,34);
- ctx.font='22px sans-serif';ctx.fillStyle='#9ce5cf';
- sensor.position.set(s.port==='Sample port'?.08:.23,s.port==='Sample port'?.25:.13,s.port==='Sample port'?.04:.17);ctx.fillText(s.scanned?'CO₂ absorption detected':s.port==='Sample port'?'Sensor connected':'Attach clean sensor',256,92);if(s.scanned){ctx.strokeStyle='#9ce5cf';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(44,150);ctx.lineTo(180,150);ctx.quadraticCurveTo(220,270,260,150);ctx.lineTo(468,150);ctx.stroke();ctx.font='16px sans-serif';ctx.fillText('Illustrative infrared absorption band',256,240);ctx.fillText('Wavelength →',256,263);}
- ctx.fillStyle='#d8ece7';ctx.font='18px sans-serif';ctx.fillText(s.complete?'READINGS COMPLETE':'SIMULATED APPARATUS',256,292);tex.needsUpdate=true;}
- refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
+  sensor.position.set(s.port==='Sample port'?.205:.22,s.port==='Sample port'?.328:.103,s.port==='Sample port'?.075:.16);
+  const c=graph.ctx;c.fillStyle='#edf0e5';c.fillRect(0,0,512,256);c.fillStyle='#314447';c.textAlign='center';c.font='bold 24px sans-serif';c.fillText('INFRARED TRANSMITTANCE',256,28);
+  c.strokeStyle='#bbc7c2';for(let i=0;i<5;i++){const y=44+i*38;c.beginPath();c.moveTo(50,y);c.lineTo(482,y);c.stroke();}c.strokeStyle='#344c52';c.beginPath();c.moveTo(50,44);c.lineTo(50,196);c.lineTo(482,196);c.stroke();c.font='18px sans-serif';c.fillText('Wavelength →',267,235);
+  if(s.scanned){c.strokeStyle='#2f817b';c.lineWidth=3;c.beginPath();c.moveTo(50,68);c.lineTo(187,68);c.bezierCurveTo(208,68,209,170,230,170);c.bezierCurveTo(251,170,251,68,273,68);c.lineTo(482,68);c.stroke();c.fillStyle='#395858';c.fillText('CO₂ band',230,185);}
+  graph.texture.needsUpdate=true;const t=tag.ctx;t.fillStyle='#283e48';t.fillRect(0,0,512,256);t.fillStyle='#b1e2cd';t.font='bold 36px sans-serif';t.textAlign='center';t.fillText(s.scanned?'CO₂ DETECTED':s.port==='Sample port'?'SENSOR CONNECTED':'ATTACH CLEAN SENSOR',256,145);tag.texture.needsUpdate=true;
+ }refresh();return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldAnalysis(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit}){
  const run=createAnalysisRun(q);if(!run)return null;const view=analysisApparatus(run);view.group.position.set(station.x,1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);for(const [m,a] of view.parts)register(m,a);

@@ -1,0 +1,1141 @@
+{
+  "version": 1,
+  "palette": {
+    "dark": [
+      3490891,
+      0.22,
+      0.58
+    ],
+    "steel": [
+      10793655,
+      0.76,
+      0.31
+    ],
+    "blue": [
+      5401986,
+      0.26,
+      0.4
+    ],
+    "marine": [
+      4028802,
+      0.36,
+      0.39
+    ],
+    "white": [
+      14476511,
+      0.06,
+      0.37
+    ]
+  },
+  "shells": {
+    "solar-array-mount": [
+      {
+        "name": "Base rails",
+        "shape": "box",
+        "at": [
+          -0.08,
+          0.026,
+          0
+        ],
+        "size": [
+          0.46,
+          0.045,
+          0.4
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Array support",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.12,
+          -0.04
+        ],
+        "size": [
+          0.08,
+          0.19,
+          0.13
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Hinged crossbar",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.205,
+          -0.04
+        ],
+        "size": [
+          0.4,
+          0.035,
+          0.045
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Meter housing",
+        "shape": "box",
+        "at": [
+          0.21,
+          0.155,
+          -0.04
+        ],
+        "size": [
+          0.19,
+          0.24,
+          0.26
+        ],
+        "mat": "blue"
+      },
+      {
+        "name": "Array side brace",
+        "shape": "box",
+        "at": [
+          -0.27,
+          0.09,
+          -0.12
+        ],
+        "size": [
+          0.024,
+          0.14,
+          0.04
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Array side brace",
+        "shape": "box",
+        "at": [
+          0.07,
+          0.09,
+          -0.12
+        ],
+        "size": [
+          0.024,
+          0.14,
+          0.04
+        ],
+        "mat": "steel"
+      }
+    ],
+    "motor-dynamometer": [
+      {
+        "name": "Mounting bed",
+        "shape": "box",
+        "at": [
+          -0.07,
+          0.035,
+          0.02
+        ],
+        "size": [
+          0.46,
+          0.07,
+          0.35
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Motor case",
+        "shape": "cylinder",
+        "at": [
+          -0.11,
+          0.175,
+          0.015
+        ],
+        "radius": 0.095,
+        "height": 0.235,
+        "axis": "x",
+        "mat": "blue"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.268,
+          0.015
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.2502385804768701,
+          0.0696640284632
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.2037385804768701,
+          0.10344825601544928
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.14626141952312988,
+          0.10344825601544928
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.09976141952312989,
+          0.06966402846320001
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.08199999999999999,
+          0.015000000000000012
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.09976141952312986,
+          -0.03966402846319999
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.14626141952312988,
+          -0.07344825601544928
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.20373858047687007,
+          -0.07344825601544928
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Cooling rib",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.2502385804768701,
+          -0.039664028463200024
+        ],
+        "size": [
+          0.18,
+          0.018,
+          0.018
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "End plate",
+        "shape": "cylinder",
+        "at": [
+          0.015,
+          0.175,
+          0.015
+        ],
+        "radius": 0.093,
+        "height": 0.028,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Rear end plate",
+        "shape": "cylinder",
+        "at": [
+          -0.235,
+          0.175,
+          0.015
+        ],
+        "radius": 0.092,
+        "height": 0.025,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Terminal box",
+        "shape": "box",
+        "at": [
+          -0.125,
+          0.28,
+          0.015
+        ],
+        "size": [
+          0.105,
+          0.057,
+          0.11
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Control column",
+        "shape": "box",
+        "at": [
+          0.22,
+          0.23,
+          -0.1
+        ],
+        "size": [
+          0.16,
+          0.43,
+          0.19
+        ],
+        "mat": "blue"
+      },
+      {
+        "name": "Mount bolt",
+        "shape": "cylinder",
+        "at": [
+          -0.24,
+          0.08,
+          -0.13
+        ],
+        "radius": 0.014,
+        "height": 0.023,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Mount bolt",
+        "shape": "cylinder",
+        "at": [
+          -0.24,
+          0.08,
+          0.16
+        ],
+        "radius": 0.014,
+        "height": 0.023,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Mount bolt",
+        "shape": "cylinder",
+        "at": [
+          0.1,
+          0.08,
+          -0.13
+        ],
+        "radius": 0.014,
+        "height": 0.023,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Mount bolt",
+        "shape": "cylinder",
+        "at": [
+          0.1,
+          0.08,
+          0.16
+        ],
+        "radius": 0.014,
+        "height": 0.023,
+        "axis": "y",
+        "mat": "steel"
+      }
+    ],
+    "marine-pump-skid": [
+      {
+        "name": "Skid",
+        "shape": "box",
+        "at": [
+          0,
+          0.035,
+          0
+        ],
+        "size": [
+          0.62,
+          0.065,
+          0.44
+        ],
+        "mat": "marine"
+      },
+      {
+        "name": "Volute housing",
+        "shape": "cylinder",
+        "at": [
+          -0.075,
+          0.2,
+          -0.035
+        ],
+        "radius": 0.116,
+        "height": 0.12,
+        "axis": "x",
+        "mat": "marine"
+      },
+      {
+        "name": "Pump cover",
+        "shape": "cylinder",
+        "at": [
+          -0.01,
+          0.2,
+          -0.035
+        ],
+        "radius": 0.093,
+        "height": 0.019,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Drive casing",
+        "shape": "cylinder",
+        "at": [
+          0.135,
+          0.2,
+          -0.035
+        ],
+        "radius": 0.07,
+        "height": 0.14,
+        "axis": "x",
+        "mat": "dark"
+      },
+      {
+        "name": "Inlet tube",
+        "shape": "cylinder",
+        "at": [
+          -0.2,
+          0.2,
+          -0.035
+        ],
+        "radius": 0.049,
+        "height": 0.2,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Inlet flange",
+        "shape": "cylinder",
+        "at": [
+          -0.285,
+          0.2,
+          -0.035
+        ],
+        "radius": 0.071,
+        "height": 0.025,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Outlet pipe",
+        "shape": "cylinder",
+        "at": [
+          -0.075,
+          0.365,
+          -0.035
+        ],
+        "radius": 0.044,
+        "height": 0.17,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Outlet flange",
+        "shape": "cylinder",
+        "at": [
+          -0.075,
+          0.445,
+          -0.035
+        ],
+        "radius": 0.068,
+        "height": 0.025,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Panel enclosure",
+        "shape": "box",
+        "at": [
+          0.2,
+          0.36,
+          -0.19
+        ],
+        "size": [
+          0.2,
+          0.25,
+          0.09
+        ],
+        "mat": "marine"
+      },
+      {
+        "name": "Pump cover bolt",
+        "shape": "cylinder",
+        "at": [
+          0.003,
+          0.28200000000000003,
+          -0.035
+        ],
+        "radius": 0.007,
+        "height": 0.015,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Pump cover bolt",
+        "shape": "cylinder",
+        "at": [
+          0.003,
+          0.24100000000000002,
+          0.03601408311032396
+        ],
+        "radius": 0.007,
+        "height": 0.015,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Pump cover bolt",
+        "shape": "cylinder",
+        "at": [
+          0.003,
+          0.15900000000000003,
+          0.036014083110323974
+        ],
+        "radius": 0.007,
+        "height": 0.015,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Pump cover bolt",
+        "shape": "cylinder",
+        "at": [
+          0.003,
+          0.11800000000000001,
+          -0.034999999999999996
+        ],
+        "radius": 0.007,
+        "height": 0.015,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Pump cover bolt",
+        "shape": "cylinder",
+        "at": [
+          0.003,
+          0.15899999999999997,
+          -0.10601408311032395
+        ],
+        "radius": 0.007,
+        "height": 0.015,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Pump cover bolt",
+        "shape": "cylinder",
+        "at": [
+          0.003,
+          0.24100000000000002,
+          -0.10601408311032397
+        ],
+        "radius": 0.007,
+        "height": 0.015,
+        "axis": "x",
+        "mat": "steel"
+      }
+    ],
+    "polar-heater-cabinet": [
+      {
+        "name": "Insulated cabinet",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.24,
+          -0.035
+        ],
+        "size": [
+          0.36,
+          0.45,
+          0.27
+        ],
+        "mat": "white"
+      },
+      {
+        "name": "Recessed heater bay",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.25,
+          0.108
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.016
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Control housing",
+        "shape": "box",
+        "at": [
+          0.205,
+          0.18,
+          -0.045
+        ],
+        "size": [
+          0.17,
+          0.3,
+          0.23
+        ],
+        "mat": "blue"
+      },
+      {
+        "name": "Vent louvre",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.095,
+          0.115
+        ],
+        "size": [
+          0.28,
+          0.007,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Vent louvre",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.116,
+          0.115
+        ],
+        "size": [
+          0.28,
+          0.007,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Vent louvre",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.137,
+          0.115
+        ],
+        "size": [
+          0.28,
+          0.007,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Vent louvre",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.158,
+          0.115
+        ],
+        "size": [
+          0.28,
+          0.007,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Vent louvre",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.179,
+          0.115
+        ],
+        "size": [
+          0.28,
+          0.007,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Vent louvre",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.2,
+          0.115
+        ],
+        "size": [
+          0.28,
+          0.007,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Vent louvre",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.221,
+          0.115
+        ],
+        "size": [
+          0.28,
+          0.007,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Top cap",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.481,
+          -0.035
+        ],
+        "size": [
+          0.37,
+          0.025,
+          0.28
+        ],
+        "mat": "steel"
+      }
+    ],
+    "thruster-test-frame": [
+      {
+        "name": "Mounting deck",
+        "shape": "box",
+        "at": [
+          0,
+          0.035,
+          0
+        ],
+        "size": [
+          0.62,
+          0.065,
+          0.43
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Vertical test frame",
+        "shape": "box",
+        "at": [
+          -0.245,
+          0.325,
+          -0.125
+        ],
+        "size": [
+          0.035,
+          0.52,
+          0.045
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Vertical test frame",
+        "shape": "box",
+        "at": [
+          0.245,
+          0.325,
+          -0.125
+        ],
+        "size": [
+          0.035,
+          0.52,
+          0.045
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Upper crossbeam",
+        "shape": "box",
+        "at": [
+          0,
+          0.59,
+          -0.125
+        ],
+        "size": [
+          0.53,
+          0.042,
+          0.075
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Thruster body",
+        "shape": "cylinder",
+        "at": [
+          0.02,
+          0.405,
+          -0.045
+        ],
+        "radius": 0.071,
+        "height": 0.15,
+        "axis": "x",
+        "mat": "blue"
+      },
+      {
+        "name": "Nozzle flange",
+        "shape": "cylinder",
+        "at": [
+          0.105,
+          0.405,
+          -0.045
+        ],
+        "radius": 0.085,
+        "height": 0.028,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Rear cap",
+        "shape": "cylinder",
+        "at": [
+          -0.065,
+          0.405,
+          -0.045
+        ],
+        "radius": 0.077,
+        "height": 0.023,
+        "axis": "x",
+        "mat": "steel"
+      },
+      {
+        "name": "Load cell enclosure",
+        "shape": "box",
+        "at": [
+          -0.12,
+          0.112,
+          0.045
+        ],
+        "size": [
+          0.22,
+          0.08,
+          0.22
+        ],
+        "mat": "blue"
+      },
+      {
+        "name": "Cargo cradle",
+        "shape": "box",
+        "at": [
+          0.21,
+          0.07,
+          0.12
+        ],
+        "size": [
+          0.19,
+          0.05,
+          0.18
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Deck bolt",
+        "shape": "cylinder",
+        "at": [
+          -0.22,
+          0.08,
+          -0.15
+        ],
+        "radius": 0.012,
+        "height": 0.018,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Deck bolt",
+        "shape": "cylinder",
+        "at": [
+          -0.22,
+          0.08,
+          0.15
+        ],
+        "radius": 0.012,
+        "height": 0.018,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Deck bolt",
+        "shape": "cylinder",
+        "at": [
+          0.22,
+          0.08,
+          -0.15
+        ],
+        "radius": 0.012,
+        "height": 0.018,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Deck bolt",
+        "shape": "cylinder",
+        "at": [
+          0.22,
+          0.08,
+          0.15
+        ],
+        "radius": 0.012,
+        "height": 0.018,
+        "axis": "y",
+        "mat": "steel"
+      }
+    ],
+    "infrared-analyser-rack": [
+      {
+        "name": "Analyser cabinet",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.29,
+          -0.045
+        ],
+        "size": [
+          0.47,
+          0.54,
+          0.31
+        ],
+        "mat": "white"
+      },
+      {
+        "name": "Inset front bezel",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.384,
+          0.116
+        ],
+        "size": [
+          0.42,
+          0.3,
+          0.02
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Sample drawer",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.113,
+          0.116
+        ],
+        "size": [
+          0.42,
+          0.14,
+          0.025
+        ],
+        "mat": "blue"
+      },
+      {
+        "name": "Gas inlet",
+        "shape": "cylinder",
+        "at": [
+          0.205,
+          0.195,
+          0.075
+        ],
+        "radius": 0.035,
+        "height": 0.14,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Inlet coupling",
+        "shape": "cylinder",
+        "at": [
+          0.205,
+          0.27,
+          0.075
+        ],
+        "radius": 0.048,
+        "height": 0.027,
+        "axis": "y",
+        "mat": "steel"
+      },
+      {
+        "name": "Sensor dock",
+        "shape": "box",
+        "at": [
+          0.22,
+          0.052,
+          0.16
+        ],
+        "size": [
+          0.15,
+          0.035,
+          0.13
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Vent",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.21,
+          -0.205
+        ],
+        "size": [
+          0.32,
+          0.009,
+          0.016
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Vent",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.23099999999999998,
+          -0.205
+        ],
+        "size": [
+          0.32,
+          0.009,
+          0.016
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Vent",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.252,
+          -0.205
+        ],
+        "size": [
+          0.32,
+          0.009,
+          0.016
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Vent",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.273,
+          -0.205
+        ],
+        "size": [
+          0.32,
+          0.009,
+          0.016
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Vent",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.294,
+          -0.205
+        ],
+        "size": [
+          0.32,
+          0.009,
+          0.016
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Vent",
+        "shape": "box",
+        "at": [
+          -0.065,
+          0.315,
+          -0.205
+        ],
+        "size": [
+          0.32,
+          0.009,
+          0.016
+        ],
+        "mat": "dark"
+      }
+    ]
+  }
+}

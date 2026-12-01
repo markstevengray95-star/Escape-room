@@ -1,0 +1,28 @@
+name: Generate Phase 41 Blender apparatus
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'blender/generate_engineering_apparatus.py'
+      - 'src/engineering-shells.json'
+      - '.github/workflows/blender-apparatus.yml'
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Generate and verify engineering GLBs
+        run: |
+          blender -b -t 2 --python-exit-code 1 --python blender/generate_engineering_apparatus.py
+          python blender/verify_assets.py --engineering-apparatus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase41-engineering-blender
+          path: public/models/engineering-apparatus/
+          if-no-files-found: error

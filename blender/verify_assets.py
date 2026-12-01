@@ -45,6 +45,9 @@ def main():
     if "--hero-finish" in sys.argv:
         ROOT=ROOT.parent/"hero-finish"
         EXPECTED={"lab-imaging","lab-spectrometer","space-manifold","space-navigation","bio-reactor","bio-culture","chem-chromatography","chem-titration","blackout-transformer","blackout-turbine","tomb-artifact","tomb-survey","ocean-sonar","ocean-pressure","climate-cores","climate-weather"}
+    if "--engineering-apparatus" in sys.argv:
+        ROOT=ROOT.parent/"engineering-apparatus"
+        EXPECTED=set(json.loads((ROOT.parents[2]/"src"/"engineering-shells.json").read_text())["shells"])
     manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
     assert manifest["version"]==1, "Unexpected manifest version"
     assert set(manifest["assets"])==EXPECTED, "Missing or unexpected models"

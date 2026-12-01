@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const spec=JSON.parse(readFileSync(new URL('../src/engineering-shells.json',import.meta.url)));
+test('six distinct engineering chassis use valid authored material and metric envelopes',()=>{assert.equal(Object.keys(spec.shells).length,6);for(const [id,rows] of Object.entries(spec.shells)){assert.ok(rows.length>=5,id);for(const p of rows){assert.ok(spec.palette[p.mat]);assert.ok(p.at.every(Number.isFinite));assert.ok(p.shape==='box'?p.size.every(n=>n>0):p.radius>0&&p.height>0);assert.ok(Math.abs(p.at[0])<=.34&&p.at[1]>=0&&p.at[1]<=.65&&Math.abs(p.at[2])<=.3);}}});
