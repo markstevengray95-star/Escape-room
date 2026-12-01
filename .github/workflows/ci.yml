@@ -59,6 +59,8 @@ jobs:
         run: node scripts/world-data-browser.mjs
       - name: In-room analysis browser test
         run: node scripts/world-analysis-browser.mjs
+      - name: In-room gameplay and notebook integration test
+        run: node scripts/world-gameplay-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
