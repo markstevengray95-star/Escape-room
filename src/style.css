@@ -81,3 +81,5 @@
 #world-optics button[aria-pressed=true]{border-color:#92e3cd;background:#305a50;color:white}#wo-meter{font:600 13px monospace;color:#9ce5cf}
 
 #wl-meter{font:600 13px monospace;color:#9ce5cf}
+
+.scientific-evidence{margin:14px 0}.scientific-evidence>p{font-size:13px;color:#b5ced4}.experiment-record{border:1px solid #557980;border-radius:7px;padding:9px;margin:8px 0;background:#203942}.experiment-record summary{cursor:pointer;font-weight:650;color:#b3e6d7}.experiment-record table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;text-align:left}.experiment-record th,.experiment-record td{padding:7px 5px;border-bottom:1px solid #45616c;vertical-align:top;overflow-wrap:anywhere}.experiment-record th{color:#a6ded0}.experiment-record p{font-size:13px;margin:6px 0}.calculation-help{margin:10px 0;border:1px solid #557980;border-radius:6px;padding:8px}.calculation-help summary{cursor:pointer;color:#a6ded0}
