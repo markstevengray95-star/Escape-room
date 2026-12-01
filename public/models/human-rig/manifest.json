@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "assets": {
+    "human-body": {
+      "file": "human-body.glb",
+      "bytes": 365952,
+      "sha256": "daec151a4fcbf05e0b9f52fc140ccf2fe168a9847956a6d87cbeb2d81635170f"
+    }
+  }
+}
