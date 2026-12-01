@@ -1,0 +1,42 @@
+name: Generate hero scenery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'blender/generate_hero_props.py'
+      - '.github/workflows/hero-assets.yml'
+permissions:
+  contents: write
+concurrency:
+  group: hero-assets
+  cancel-in-progress: true
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+      - name: Generate sixteen original models
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
+        run: blender -b -t 2 --python-exit-code 1 --python blender/generate_hero_props.py
+      - name: Verify binaries, hashes and budgets
+        run: python blender/verify_assets.py --hero-finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hero-models
+          path: public/models/hero-finish/
+      - name: Commit verified models
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/models/hero-finish
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Export verified scientific hero props"
+          git pull --rebase origin main
+          git push origin HEAD:main
