@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "assets": {
+    "human-head": {
+      "file": "human-head.glb",
+      "bytes": 27608,
+      "sha256": "5c881e60fb688147110b61172462d358f61fe9d0fd84d470509e0efeabe89669"
+    },
+    "human-coat": {
+      "file": "human-coat.glb",
+      "bytes": 109676,
+      "sha256": "c8934eb1861a73c6423464137b2e5865e1808792e7e56631fa7c0e60a0af5b8f"
+    }
+  }
+}
