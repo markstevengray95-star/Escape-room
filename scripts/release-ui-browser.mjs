@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -14,6 +15,7 @@ try{
  await page.locator('#home-guide').click();assert.equal(await page.locator('#dialog-title').textContent(),'How to play');await page.locator('#guide-back').click();
  await page.locator('#host-mode').click();assert.equal(await page.locator('#mission-options').isVisible(),true);await page.locator('#mode').selectOption('custom');assert.equal(await page.locator('#mission-options').isVisible(),false);assert.equal(await page.locator('#custom-fields').isVisible(),true);await page.locator('#mode').selectOption('aqa');assert.equal(await page.locator('#mission-options').isVisible(),true);await page.locator('#back').click();
  await page.locator('#solo-mode').click();await page.locator('[data-solo="ocean"]').click();await page.locator('#start').click();await page.locator('#overlay').waitFor({state:'hidden'});
+ if(existsSync('public/models/hero-finish/manifest.json'))await page.waitForFunction(()=>document.querySelector('#asset-status').dataset.heroLoaded==='2',null,{timeout:30000});
  assert.equal(await page.locator('#hud').evaluate(el=>el.inert),false);await page.locator('#game-help').click();assert.equal(await page.locator('#dialog-title').textContent(),'How to play');await page.locator('#guide-back').click();
  assert.equal(await page.locator('#hud').evaluate(el=>el.inert),false);
  const rects=await page.locator('.top button:visible').evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));assert.ok(rects.every(r=>r.left>=0&&r.right<=390&&r.top>=0&&r.bottom<=844),'mobile HUD fits viewport');assert.deepEqual(errors,[]);
