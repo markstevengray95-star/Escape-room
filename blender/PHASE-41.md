@@ -78,3 +78,7 @@
 ## Delivery order
 
 41.2 biology; 41.3 chemistry; 41.4 physics; 41.5 engineering/environment; 41.6 station placement and footprints; 41.7 independent displays; 41.8 architecture and navigation; 41.9 PBR materials; 41.10 animations; 41.11 lighting; 41.12 optimisation; 41.13 testing/deployment.
+
+## 41.2a: interactive biology equipment geometry
+
+Four GCSE biology stations now have distinct runtime instrument geometry: two differently arranged binocular/trinocular microscopes with curved cast arms, objective turrets, mechanical stages, focus wheels and circular optical views; a recessed enamel water bath with integral thermostat and reagent vials; and separate wet/dry osmosis areas with an integrated balance LCD, hollow beakers and a specimen tray. Introduced shared rounded manufactured edges, material finishes and hollow lathed vessels. Existing actions, target IDs, scientific models and HUD controls are preserved. The existing station collision footprint remains unchanged until the layout phase. A Blender 4.x reference generator is included, but its GLB output has not been generated or integrated into the live simulation; current geometry is procedural Three.js, not photorealistic Blender output. CI and before/after screenshot inspection are pending. Existing Phase 41.1 baseline artifact will remain tied to its original commit.
