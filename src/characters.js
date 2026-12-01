@@ -5,6 +5,7 @@ import {skinnedLimb} from './character-skin.js';
 import {applyCharacterSurface} from './character-materials.js';
 import {appearanceFor,faceControls} from './character-face.js';
 import {attachMouthMorphs,setMouthMorphs} from './character-morph.js';
+import {buildHumanRig,upperBodyPose} from './character-rig.js';
 const colors=[0x377e91,0x806baa,0x4f987c,0xb28048,0x657caa,0xa25d67];
 export function teammateColor(id){let hash=0;for(const c of String(id))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;return colors[hash%colors.length];}
 const material=(color,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness:.68,metalness});
@@ -32,9 +33,10 @@ function upgradeHuman(parent,name,bounds,valid,fallback,tints){
 }
 export function createCharacter(id,scenario,valid,human=null){
  const group=new THREE.Group(),body=joint(group,0,0,0),suit=human?.coat??suitFor(scenario,id),dark=0x26343d,accent=teammateColor(id);
- const torso=joint(body,0,.91,0);
+ const rig=human?buildHumanRig(body):null;
+ const torso=rig?.spine??joint(body,0,.91,0);
  const torsoParts=[capsule(torso,.20,.31,0,.26,0,suit),box(torso,.40,.11,.28,0,.05,0,dark),box(torso,.17,.10,.035,0,.32,.204,accent),box(torso,.16,.14,.04,.12,.22,-.205,dark)];
- const head=joint(body,0,1.45,0);
+ const head=rig?.head??joint(body,0,1.45,0);
  let face=null;const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
  if(human){
   const skin=human.skin,hair=human.hair,eyes=[],brows=[],corners=[],pupils=[],seed=characterSeed(human.name),look=appearanceFor(human.name);
@@ -76,7 +78,7 @@ export function createCharacter(id,scenario,valid,human=null){
   }
   face={mouth,eyes,brows,corners,pupils,lowerLip,seed,mouthBase:mouth.scale.y,gestureBlend:0};
   upgradeHuman(head,'human-head',[.32,.34,.34],valid,headSurface,{NPC_SKIN:skin});
-  applyCharacterSurface(capsule(body,.065,.065,0,1.405,0,skin),'skin');
+  applyCharacterSurface(capsule(rig.neck,.065,.065,0,.005,0,skin),'skin');
   const coatParts=[...torsoParts,box(torso,.30,.39,.032,0,.27,.198,0x344f5a)];
   for(const side of [-1,1]){
    const lapel=box(torso,.083,.33,.035,side*.105,.33,.215,suit);lapel.rotation.z=side*.20;coatParts.push(lapel);
@@ -91,12 +93,20 @@ export function createCharacter(id,scenario,valid,human=null){
 
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const shoulder=joint(body,side*.27,1.33,0,!!human),elbow=joint(shoulder,0,-.27,0,!!human);
+  const index=side<0?0:1,arm=rig?.arms[index];
+  const shoulder=arm?.shoulder??joint(body,side*.27,1.33,0),elbow=arm?.elbow??joint(shoulder,0,-.27,0);
   const upper=[capsule(shoulder,.079,.16,0,-.115,0,suit),box(shoulder,.15,.035,.15,0,-.235,0,accent)];
   const lower=[capsule(elbow,.068,.15,0,-.11,0,human?suit:dark),sphere(elbow,.066,0,-.245,.025,human?.skin??0x96aeb3)];
-  if(human){lower[1].scale.set(.70,1,.55);applyCharacterSurface(lower[1],'skin');for(let f=0;f<4;f++)applyCharacterSurface(capsule(elbow,.013,.047,(f-1.5)*.024,-.29,.026,human.skin),'skin');const thumb=capsule(elbow,.018,.035,-side*.045,-.25,.038,human.skin);applyCharacterSurface(thumb,'skin');thumb.rotation.z=-side*.42;box(elbow,.135,.034,.13,0,-.19,0,0xced8d9);}
-  arms.push({shoulder,elbow});
-  const hip=joint(body,side*.105,.86,0,!!human),knee=joint(hip,0,-.36,0,!!human);
+  if(human){
+   const wrist=arm.wrist;wrist.add(lower[1]);lower[1].position.set(0,-.045,.025);
+   lower[1].scale.set(.70,1,.55);applyCharacterSurface(lower[1],'skin');
+   for(let f=0;f<4;f++)applyCharacterSurface(capsule(wrist,.013,.047,(f-1.5)*.024,-.09,.026,human.skin),'skin');
+   const thumb=capsule(wrist,.018,.035,-side*.045,-.05,.038,human.skin);applyCharacterSurface(thumb,'skin');thumb.rotation.z=-side*.42;
+   box(elbow,.135,.034,.13,0,-.19,0,0xced8d9);
+  }
+  arms.push({shoulder,elbow,wrist:arm?.wrist??null,side});
+  const leg=rig?.legs[index];
+  const hip=leg?.hip??joint(body,side*.105,.86,0),knee=leg?.knee??joint(hip,0,-.36,0);
   const thigh=[capsule(hip,.085,.20,0,-.15,0,dark)];
   const shin=[capsule(knee,.075,.18,0,-.15,0,dark),box(knee,.16,.12,.28,0,-.435,.055,0x313c40)];
   let ankle=null;
@@ -106,7 +116,7 @@ export function createCharacter(id,scenario,valid,human=null){
    const trouser=skinnedLimb(hip,knee,[[.035,.076,.078],[0,.088,.091],[-.10,.085,.083],[-.23,.072,.071],[-.31,.067,.067],[-.36,.065,.066],[-.41,.067,.067],[-.51,.071,.073],[-.65,.059,.061],[-.755,.052,.054]],.36,dark);
    // Old rigid meshes still act as invisible raycast proxies.
    for(const part of [...upper,lower[0],...thigh,shin[0]])part.material.visible=false;
-   ankle=joint(knee,0,-.405,0,true);ankle.add(shin[1]);shin[1].position.set(0,-.03,.055);applyCharacterSurface(shin[1],'rubber');
+   ankle=leg.ankle;ankle.add(shin[1]);shin[1].position.set(0,-.03,.055);applyCharacterSurface(shin[1],'rubber');
   }
   legs.push({hip,knee,ankle});
   // Separate model segments preserve elbow and knee pivots for animation.
@@ -119,7 +129,7 @@ export function createCharacter(id,scenario,valid,human=null){
  replace(head,'helmet',[.34,.36,.36],[0,-.015,0],valid,headParts);}
  // Retain the team identification even after imported suit geometry arrives.
  box(torso,.09,.085,.04,-.14,.35,.188,accent);
- return {group,body,arms,legs,head,face,torso,phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};
+ return {group,body,arms,legs,head,face,torso,rig,phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};
 }
 export function animateCharacter(a,dt,motion){
  const step=Math.max(0,Math.min(.1,dt)),distance=a.group.position.distanceTo(a.target);
@@ -129,7 +139,7 @@ export function animateCharacter(a,dt,motion){
  a.phase=(a.phase+step*(a.face?speed*6.8:speed*3.4))%(Math.PI*2);
  const pose=gaitPose(a.phase,a.walkBlend),ground=a.face?groundedGait(a.phase,a.walkBlend):null;
  for(let i=0;i<2;i++){const l=pose.limbs[i];a.arms[i].shoulder.rotation.x=l.shoulder;a.arms[i].elbow.rotation.x=l.elbow;a.legs[i].hip.rotation.x=ground?ground.legs[i].hip:l.hip;a.legs[i].knee.rotation.x=ground?ground.legs[i].knee:l.knee;if(a.legs[i].ankle)a.legs[i].ankle.rotation.x=ground.legs[i].ankle;}
- a.body.position.y=ground?ground.bodyY:pose.bob;a.body.rotation.z=ground?0:pose.roll;a.torso.rotation.y=pose.twist;
+ a.body.position.y=ground?ground.bodyY:pose.bob;a.body.rotation.z=ground?0:pose.roll;if(!a.rig)a.torso.rotation.y=pose.twist;
  const delta=Math.atan2(Math.sin(a.targetYaw-a.group.rotation.y),Math.cos(a.targetYaw-a.group.rotation.y));a.group.rotation.y+=delta*(motion?mix:1);
  // NPC targets are already small per-frame steps; network avatars retain interpolation.
  if(a.face||!motion)a.group.position.copy(a.target);else a.group.position.lerp(a.target,mix);
@@ -168,8 +178,10 @@ export function animateConversation(a,dt,now,opening,speaking,reduced=false,near
  for(const eye of a.face.eyes)eye.scale.y=p.blink;
  for(let i=0;i<2;i++){const dir=i===0?-1:1;smooth(a.face.brows[i].rotation,'z',dir*p.brow);smooth(a.face.brows[i].position,'y',.170+f.brow*.012);smooth(a.face.corners[i].position,'y',.063+p.smile*.006);}
  smooth(a.head.rotation,'x',p.headX);smooth(a.head.rotation,'y',p.headY);smooth(a.head.rotation,'z',p.headZ);
- smooth(a.torso.scale,'y',1+p.breath);
+ // Keep the connected skeleton at unit scale so limb lengths and foot IK stay valid.
+ const posture=upperBodyPose({phase:a.phase,walk:a.walkBlend,gesture:a.face.gestureBlend*f.gesture,attention:near||speaking?1:0,reduced,seed:a.face.seed});
+ if(a.rig){smooth(a.rig.spine.rotation,'x',posture.spineX);smooth(a.rig.spine.rotation,'y',posture.spineY);smooth(a.rig.neck.rotation,'y',posture.neckY);for(const arm of a.arms){smooth(arm.shoulder.rotation,'z',arm.side*posture.shoulderZ);smooth(arm.wrist.rotation,'x',0);smooth(arm.wrist.rotation,'y',0);}}
  // Blend conversational gestures with the idle pose, never interrupt a walking cycle.
  smooth(a.face,'gestureBlend',reduced?0:speaking?1:0);
- const arm=a.arms[a.face.seed>.5?0:1];arm.shoulder.rotation.x-=a.face.gestureBlend*(.14+f.gesture*.29);arm.elbow.rotation.x-=a.face.gestureBlend*(.18+f.gesture*.46);
+ const arm=a.arms[a.face.seed>.5?0:1];arm.shoulder.rotation.x-=a.face.gestureBlend*(.14+f.gesture*.29);arm.elbow.rotation.x-=a.face.gestureBlend*(.18+f.gesture*.46);if(arm.wrist){smooth(arm.wrist.rotation,'x',posture.wristX);smooth(arm.wrist.rotation,'y',posture.wristY);}
 }

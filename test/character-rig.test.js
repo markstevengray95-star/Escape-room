@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {buildHumanRig,upperBodyPose} from '../src/character-rig.js';
+test('one connected character hierarchy preserves authored rest coordinates',()=>{const body=new THREE.Group(),r=buildHumanRig(body);body.updateMatrixWorld(true);const p=new THREE.Vector3();assert.equal(body.children.length,1);assert.equal(r.head.parent,r.neck);assert.equal(r.neck.parent,r.spine);assert.equal(r.arms[0].shoulder.parent,r.spine);assert.equal(r.legs[0].hip.parent,r.pelvis);r.head.getWorldPosition(p);assert.ok(Math.abs(p.y-1.45)<1e-9);r.arms[1].wrist.getWorldPosition(p);assert.ok(Math.abs(p.y-.86)<1e-9);r.legs[0].ankle.getWorldPosition(p);assert.ok(Math.abs(p.y-.095)<1e-9);});
+test('spine motion carries arms and head without affecting legs',()=>{const body=new THREE.Group(),r=buildHumanRig(body),before=new THREE.Vector3(),after=new THREE.Vector3();r.arms[0].wrist.getWorldPosition(before);r.spine.rotation.y=.15;r.arms[0].wrist.getWorldPosition(after);assert.ok(before.distanceTo(after)>.02);r.legs[0].ankle.getWorldPosition(after);assert.ok(Math.abs(after.x+.105)<1e-9&&Math.abs(after.z)<1e-9);});
+test('reduced motion neutralises upper body pose and gesture stays bounded',()=>{assert.ok(Object.values(upperBodyPose({phase:1,walk:1,gesture:1,reduced:true})).every(x=>x===0));for(let p=0;p<20;p+=.1){const a=upperBodyPose({phase:p,walk:1,gesture:2,attention:1,seed:.3});assert.ok(Object.values(a).every(x=>Number.isFinite(x)&&Math.abs(x)<.2));}});
