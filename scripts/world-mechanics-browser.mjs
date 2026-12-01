@@ -1,0 +1,16 @@
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+import assert from 'node:assert/strict';
+const vite=await createServer({server:{host:'127.0.0.1',port:4183,strictPort:true},plugins:[{name:'mechanics-fixture',configureServer(server){server.middlewares.use('/mechanics-test',(req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body></body></html>');});}}]});
+let browser;
+try{
+ await vite.listen();browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ for(const scenario of ['space','tomb']){
+ const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4183/mechanics-test');
+ await page.evaluate(async scenario=>{const THREE=await import('/node_modules/three/build/three.module.js');const {startWorldMechanics}=await import('/src/world-mechanics.js');const {aqaQuestions}=await import('/src/aqa-missions.js');const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,.1,20);camera.position.set(0,1.8,2);camera.lookAt(0,1.4,0);const renderer=new THREE.WebGLRenderer();renderer.setSize(500,500);document.body.append(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));window.registered=new Set();window.run=startWorldMechanics({...aqaQuestions(scenario)[scenario==='space'?0:2],physical:true},{scene,station:{id:'moments',x:0,z:0},player:camera.position,register:m=>registered.add(m),unregister:m=>registered.delete(m),onComplete:e=>window.evidence=e,onFallback:()=>{},onExit:()=>{}});window.draw=()=>renderer.render(scene,camera);draw();},scenario);
+ await page.locator('#wk-zero').click();
+ if(scenario==='space'){await page.locator('#wk-mass').click();assert.match(await page.locator('#wk-feedback').textContent(),/Attach/);await page.locator('#wk-attach').click();await page.locator('#wk-mass').click();await page.locator('#wk-record').click();assert.match(await page.locator('#wk-feedback').textContent(),/Run the thruster/);await page.locator('#wk-fire').click();await page.evaluate(()=>draw());await page.locator('#wk-record').click();assert.match(await page.locator('#wk-readings').textContent(),/150 N/);}
+ else{await page.locator('#wk-sideways').click();await page.locator('#wk-force').click();assert.match(await page.locator('#wk-feedback').textContent(),/direction of movement/);await page.evaluate(()=>run.act('pullAlong'));await page.locator('#wk-force').click();await page.locator('#wk-distance').fill('2');await page.locator('#wk-record').click();assert.match(await page.locator('#wk-feedback').textContent(),/3 m mark/);await page.locator('#wk-distance').fill('3');await page.evaluate(()=>draw());await page.locator('#wk-record').click();}
+ await page.locator('#wk-analyse').click();const result=await page.evaluate(()=>({evidence:window.evidence,registered:registered.size}));assert.equal(result.evidence.actions.length,3);assert.equal(result.registered,0);assert.equal(await page.locator('#world-mechanics').count(),0);assert.deepEqual(errors,[]);await page.close();
+ }console.log('Mechanics mass, thrust, force direction, distance and cleanup passed');
+}finally{await browser?.close();await vite.close();}

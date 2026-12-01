@@ -45,6 +45,8 @@ jobs:
         run: node scripts/world-density-browser.mjs
       - name: In-room electrical browser test
         run: node scripts/world-electrical-browser.mjs
+      - name: In-room mechanics browser test
+        run: node scripts/world-mechanics-browser.mjs
       - name: Interactive apparatus browser test
         run: node scripts/instrument-browser.mjs
 
