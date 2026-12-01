@@ -20,6 +20,7 @@ jobs:
           for pack in ocean climate; do
             if [ -f "public/models/$pack/manifest.json" ]; then python blender/verify_assets.py --"$pack"; fi
           done
+          if [ -f public/models/hero-finish/manifest.json ]; then python blender/verify_assets.py --hero-finish; fi
       - name: Install browser test runner
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.51.1
