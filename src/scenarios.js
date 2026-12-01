@@ -1,3 +1,4 @@
+import {furnishLayout} from './station-layouts.js';
 import {newRooms} from './new-rooms.js';
 import {tombLayout} from './tomb-layout.js';
 import {powerLayout} from './power-layout.js';
@@ -16,7 +17,8 @@ export const scenarios={
 };
 for(const [id,r] of Object.entries(newRooms))scenarios[id]={...r,stationNames:r.stations,sx:id==='ocean'?1.18:1.1,sz:id==='ocean'?1.05:1.2,mirror:1,props:[]};
 export const scenarioIds=Object.keys(scenarios);
-export function scenarioLayout(id='lab'){
+export function scenarioLayout(id='lab'){return furnishLayout(rawScenarioLayout(id));}
+function rawScenarioLayout(id='lab'){
  const theme=scenarios[id];if(!theme)throw Error('Unknown escape room.');
  if(id==='space')return spaceLayout(theme,stations);
  if(id==='bio')return bioLayout(theme,stations);

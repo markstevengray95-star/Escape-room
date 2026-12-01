@@ -44,7 +44,7 @@ export function microscopeApparatus(run,clinical=false){
 }
 export function startWorldMicroscope(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit}){
  const run=createMicroscopeRun(q);if(!run)return null;
- const view=microscopeApparatus(run,q.id==='aqa-bio-0');view.group.position.set(station.x,1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const view=microscopeApparatus(run,q.id==='aqa-bio-0');view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-microscope';hud.setAttribute('aria-label','Microscope controls');hud.innerHTML='<strong>MICROSCOPE · LIVE APPARATUS</strong><p id="wm-step"></p><p id="wm-readings"></p><button id="wm-insert">Insert prepared slide</button><label for="wm-focus">Fine focus adjustment</label><input id="wm-focus" type="range" min="0" max="100" value="15"><output id="wm-value">15%</output><button id="wm-record">Record sharp image</button><button id="wm-measure">Read calibrated image scale</button><button id="wm-analyse" class="primary">Analyse evidence</button><p id="wm-feedback" role="status"></p><div class="wm-exits"><button id="wm-guided">Guided alternative</button><button id="wm-close">Leave apparatus</button></div>';
  document.body.append(hud);const el=id=>hud.querySelector('#wm-'+id);let closed=false;

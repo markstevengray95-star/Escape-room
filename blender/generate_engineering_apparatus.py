@@ -32,6 +32,7 @@ def create(p,materials):
         radius=min(.003,p["radius"]/4,p["height"]/4)
     o.name=p["name"];o.data.materials.append(materials[p["mat"]])
     bevel=o.modifiers.new("Manufactured bevel","BEVEL");bevel.width=radius;bevel.segments=3
+    if hasattr(o.data,"use_auto_smooth"):o.data.use_auto_smooth=True
     o.modifiers.new("Weighted normals","WEIGHTED_NORMAL")
     bpy.ops.object.modifier_apply(modifier=bevel.name)
     bpy.ops.object.modifier_apply(modifier="Weighted normals")
