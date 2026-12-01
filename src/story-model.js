@@ -119,8 +119,8 @@ export const storyEnabled=v=>mysteryEnabled(v)&&Object.hasOwn(rows,v.scenario);
 export function storyRecords(v){return storyEnabled(v)?rows[v.scenario].map(([title,text],i)=>({id:'story-'+kinds[i],kind:kinds[i],title,text,roomIndex:[0,1,5][i],prerequisite:[null,'power','archive'][i]})):[];}
 const positions=new WeakMap();
 export function storySites(layout){if(positions.has(layout))return positions.get(layout);const records=storyRecords({scenario:layout.id,mystery:true}),boxes=[...layout.collisionBoxes({door:true,archiveGate:true}),...gearCaches(layout).map(c=>({x:c.x,z:c.z,w:.72,d:.48}))],bench=assemblyCollision(layout);if(bench)boxes.push(bench);const clear=(x,z,r=.32)=>!boxes.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r);const result=[];
- for(const record of records){const room=layout.rooms[record.roomIndex],w=room.w??8*layout.sx,inside=room.z<0?1:-1,z=(room.z<0?-1:1)*(layout.depth/2-.27);let site=null;
- for(const offset of [-.35,.35,-.25,.25,-.12,.12,0]){const x=room.x+w*offset;if(Math.abs(x)>.5*layout.width-.55||layout.roomAt(x,z)!==room.name)continue;const az=z+inside*1.15;if(!clear(x,az)||!clear(x,z+inside*.62,.22)||layout.roomAt(x,az)!==room.name)continue;if(layout.furniture.some(b=>Math.abs(x-b.x)<b.w/2+.48&&Math.abs(z-b.z)<b.d/2+.45))continue;site={...record,x,z,inside};break;}
+ for(const record of records){const room=layout.rooms[record.roomIndex],w=room.w??8*layout.sx,inside=room.z<0?1:-1,z=(room.z<0?-1:1)*(layout.depth/2-.62);let site=null;
+ for(const offset of [-.35,.35,-.25,.25,-.12,.12,0]){const x=room.x+w*offset;if(Math.abs(x)>.5*layout.width-.55||layout.roomAt(x,z)!==room.name)continue;const az=z+inside*1.15;if(!clear(x,az)||!clear(x,z+inside*.62,.22)||!clear(x,z,.08)||layout.roomAt(x,az)!==room.name)continue;if(layout.furniture.some(b=>Math.abs(x-b.x)<b.w/2+.48&&Math.abs(z-b.z)<b.d/2+.45))continue;site={...record,x,z,inside};break;}
  if(site)result.push(site);
  }
  positions.set(layout,result);return result;}
