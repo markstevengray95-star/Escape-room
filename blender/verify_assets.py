@@ -36,6 +36,9 @@ def main():
     if "--climate" in sys.argv:
         ROOT=ROOT.parent/"climate"
         EXPECTED={"sample-rack","heater-module","viewport","research-console"}
+    if "--hero-finish" in sys.argv:
+        ROOT=ROOT.parent/"hero-finish"
+        EXPECTED={"lab-imaging","lab-spectrometer","space-manifold","space-navigation","bio-reactor","bio-culture","chem-chromatography","chem-titration","blackout-transformer","blackout-turbine","tomb-artifact","tomb-survey","ocean-sonar","ocean-pressure","climate-cores","climate-weather"}
     manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
     assert manifest["version"]==1, "Unexpected manifest version"
     assert set(manifest["assets"])==EXPECTED, "Missing or unexpected models"
@@ -52,6 +55,9 @@ def main():
         assert doc.get("meshes") and doc.get("scenes"), name+" no geometry"
         assert not any("uri" in b for b in doc.get("buffers",[])), name+" external buffers"
         assert not any("uri" in i for i in doc.get("images",[])), name+" external images"
+        if "--hero-finish" in sys.argv:
+            assert len(data)<=1_500_000, name+" exceeds detail budget"
+            assert len(doc["meshes"])<=7, name+" exceeds material batch budget"
         print(name, len(data), "bytes;",len(doc["meshes"]),"meshes")
     print("PASS: all",len(EXPECTED),"Blender models verified")
 if __name__=="__main__": main()
