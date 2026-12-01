@@ -14,3 +14,24 @@ export function socialPose({time=0,seed=0,opening=0,speaking=false,near=false,re
  const concerned=emotion==='concerned',positive=emotion==='positive';
  return {blink,mouth:1+(speaking?clamp(Number.isFinite(opening)?opening:0,0,1)*2.3:0),brow:concerned?.085:positive?.025:0,headX:attentive?Math.sin(t*2.1)*(.02+gesture*.025):0,headY:attentive?Math.sin(t*1.1)*.025:Math.sin(t*.55)*.07,headZ:attentive?Math.sin(t*.8)*.025:0,gesture,breath:Math.sin(t*2.4)*.004,smile:positive?1:0};
 }
+
+// Sagittal-plane two-bone IK: positive knee flexion; forward is +Z.
+export function solveLeg(z,down,upper=.36,lower=.405){
+ const distance=Math.hypot(z,down),reach=clamp(distance,Math.abs(upper-lower)+1e-6,upper+lower);
+ const knee=Math.acos(clamp((reach*reach-upper*upper-lower*lower)/(2*upper*lower),-1,1));
+ const hip=-Math.atan2(z,down)-Math.atan2(lower*Math.sin(knee),upper+lower*Math.cos(knee));
+ return {hip,knee,ankle:-hip-knee};
+}
+// Stance travels backwards relative to the body; swing clears the floor.
+export function groundedGait(phase,blend){
+ const b=clamp(blend,0,1),bodyY=-.045*b;
+ const legs=[0,Math.PI].map(offset=>{
+  const cycle=((phase+offset)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)/(2*Math.PI);
+  const stance=cycle<.55,t=stance?cycle/.55:(cycle-.55)/.45;
+  const eased=t*t*(3-2*t);
+  const z=.20*b*(stance?1-2*t:-1+2*eased);
+  const lift=stance?0:.085*b*Math.sin(Math.PI*t)**2;
+  return {...solveLeg(z,.765+bodyY-lift),z,lift,stance};
+ });
+ return {bodyY,legs};
+}

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {loadBlenderAsset,disposeAsset} from './blender-assets.js';
-import {characterSeed,gaitPose,socialPose} from './character-motion.js';
+import {characterSeed,gaitPose,socialPose,groundedGait} from './character-motion.js';
+import {skinnedLimb} from './character-skin.js';
 const colors=[0x377e91,0x806baa,0x4f987c,0xb28048,0x657caa,0xa25d67];
 export function teammateColor(id){let hash=0;for(const c of String(id))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;return colors[hash%colors.length];}
 const material=(color,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness:.68,metalness});
@@ -8,7 +9,7 @@ function mesh(parent,geometry,color,x,y,z){const o=new THREE.Mesh(geometry,mater
 const box=(p,w,h,d,x,y,z,c)=>mesh(p,new THREE.BoxGeometry(w,h,d),c,x,y,z);
 const capsule=(p,r,l,x,y,z,c)=>mesh(p,new THREE.CapsuleGeometry(r,l,4,10),c,x,y,z);
 const sphere=(p,r,x,y,z,c)=>mesh(p,new THREE.SphereGeometry(r,14,10),c,x,y,z);
-function joint(parent,x,y,z){const p=new THREE.Group();p.position.set(x,y,z);parent.add(p);return p;}
+function joint(parent,x,y,z,bone=false){const p=bone?new THREE.Bone():new THREE.Group();p.position.set(x,y,z);parent.add(p);return p;}
 const suitFor=(scenario,id)=>scenario==='tomb'?0xa18a6b:scenario==='blackout'?0xb49b58:scenario==='space'?0x8eabb7:teammateColor(id);
 function replace(parent,name,size,offset,valid,fallback){
  loadBlenderAsset(name,...size,'characters').then(root=>{if(!root)return;if(!valid()){disposeAsset(root);return;}for(const child of fallback)child.visible=false;root.position.add(new THREE.Vector3(...offset));parent.add(root);}).catch(()=>{});
@@ -76,15 +77,24 @@ export function createCharacter(id,scenario,valid,human=null){
 
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const shoulder=joint(body,side*.27,1.33,0),elbow=joint(shoulder,0,-.27,0);
+  const shoulder=joint(body,side*.27,1.33,0,!!human),elbow=joint(shoulder,0,-.27,0,!!human);
   const upper=[capsule(shoulder,.079,.16,0,-.115,0,suit),box(shoulder,.15,.035,.15,0,-.235,0,accent)];
   const lower=[capsule(elbow,.068,.15,0,-.11,0,human?suit:dark),sphere(elbow,.066,0,-.245,.025,human?.skin??0x96aeb3)];
   if(human){lower[1].scale.set(.70,1,.55);for(let f=0;f<4;f++)capsule(elbow,.013,.047,(f-1.5)*.024,-.29,.026,human.skin);const thumb=capsule(elbow,.018,.035,-side*.045,-.25,.038,human.skin);thumb.rotation.z=-side*.42;box(elbow,.135,.034,.13,0,-.19,0,0xced8d9);}
   arms.push({shoulder,elbow});
-  const hip=joint(body,side*.105,.86,0),knee=joint(hip,0,-.36,0);
+  const hip=joint(body,side*.105,.86,0,!!human),knee=joint(hip,0,-.36,0,!!human);
   const thigh=[capsule(hip,.085,.20,0,-.15,0,dark)];
   const shin=[capsule(knee,.075,.18,0,-.15,0,dark),box(knee,.16,.12,.28,0,-.435,.055,0x313c40)];
-  legs.push({hip,knee});
+  let ankle=null;
+  if(human){
+   // Rigid hands and shoes remain attached to the weighted sleeve/trouser rig.
+   const sleeve=skinnedLimb(shoulder,elbow,[[.035,.038,.042],[0,.077,.077],[-.065,.080,.074],[-.15,.070,.068],[-.215,.067,.065],[-.25,.064,.063],[-.27,.065,.064],[-.30,.065,.063],[-.34,.066,.062],[-.42,.058,.055],[-.46,.054,.05]],.27,suit);
+   const trouser=skinnedLimb(hip,knee,[[.035,.076,.078],[0,.088,.091],[-.10,.085,.083],[-.23,.072,.071],[-.31,.067,.067],[-.36,.065,.066],[-.41,.067,.067],[-.51,.071,.073],[-.65,.059,.061],[-.755,.052,.054]],.36,dark);
+   // Old rigid meshes still act as invisible raycast proxies.
+   for(const part of [...upper,lower[0],...thigh,shin[0]])part.material.visible=false;
+   ankle=joint(knee,0,-.405,0,true);ankle.add(shin[1]);shin[1].position.set(0,-.03,.055);
+  }
+  legs.push({hip,knee,ankle});
   // Separate model segments preserve elbow and knee pivots for animation.
   if(!human){replace(shoulder,'upper-arm',[.18,.29,.19],[0,-.29,0],valid,upper);
   replace(elbow,'forearm',[.17,.30,.19],[0,-.30,0],valid,lower);
@@ -103,9 +113,9 @@ export function animateCharacter(a,dt,motion){
  const mix=1-Math.exp(-step*12),desired=motion?Math.min(1,speed/(a.face?.65:2)):0;
  a.walkBlend=motion?THREE.MathUtils.lerp(a.walkBlend,desired,mix):0;
  a.phase=(a.phase+step*(a.face?speed*6.8:speed*3.4))%(Math.PI*2);
- const pose=gaitPose(a.phase,a.walkBlend);
- for(let i=0;i<2;i++){const l=pose.limbs[i];a.arms[i].shoulder.rotation.x=l.shoulder;a.arms[i].elbow.rotation.x=l.elbow;a.legs[i].hip.rotation.x=l.hip;a.legs[i].knee.rotation.x=l.knee;}
- a.body.position.y=pose.bob;a.body.rotation.z=pose.roll;a.torso.rotation.y=pose.twist;
+ const pose=gaitPose(a.phase,a.walkBlend),ground=a.face?groundedGait(a.phase,a.walkBlend):null;
+ for(let i=0;i<2;i++){const l=pose.limbs[i];a.arms[i].shoulder.rotation.x=l.shoulder;a.arms[i].elbow.rotation.x=l.elbow;a.legs[i].hip.rotation.x=ground?ground.legs[i].hip:l.hip;a.legs[i].knee.rotation.x=ground?ground.legs[i].knee:l.knee;if(a.legs[i].ankle)a.legs[i].ankle.rotation.x=ground.legs[i].ankle;}
+ a.body.position.y=ground?ground.bodyY:pose.bob;a.body.rotation.z=ground?0:pose.roll;a.torso.rotation.y=pose.twist;
  const delta=Math.atan2(Math.sin(a.targetYaw-a.group.rotation.y),Math.cos(a.targetYaw-a.group.rotation.y));a.group.rotation.y+=delta*(motion?mix:1);
  // NPC targets are already small per-frame steps; network avatars retain interpolation.
  if(a.face||!motion)a.group.position.copy(a.target);else a.group.position.lerp(a.target,mix);
