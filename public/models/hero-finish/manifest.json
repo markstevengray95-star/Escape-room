@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "assets": {
+    "lab-imaging": {
+      "file": "lab-imaging.glb",
+      "bytes": 238324,
+      "sha256": "5b73dcbdf5ac6649f79ff3f68fd8971ab71e39c848aba2e03bfa9e146b4c318a"
+    },
+    "lab-spectrometer": {
+      "file": "lab-spectrometer.glb",
+      "bytes": 246088,
+      "sha256": "acdc90b76b32f6533b19689ddf6b2157f8aef930aac75a86c73b31971e392182"
+    },
+    "space-manifold": {
+      "file": "space-manifold.glb",
+      "bytes": 359480,
+      "sha256": "18f0423fa63088da35b5488f22c0c459bd7ea42a05dbe9ec7d675fd6cbe62678"
+    },
+    "space-navigation": {
+      "file": "space-navigation.glb",
+      "bytes": 168612,
+      "sha256": "2a82cda700ea0270bff1a2e768bae54745a481606b89206058eb78543148be50"
+    },
+    "bio-reactor": {
+      "file": "bio-reactor.glb",
+      "bytes": 279772,
+      "sha256": "50b815d8dfe5223873fe616179bfd79b25fd8c381f34fd426b5e3006ddfddd29"
+    },
+    "bio-culture": {
+      "file": "bio-culture.glb",
+      "bytes": 230760,
+      "sha256": "544a5858ffea5b170c906742d685d8210dfeee2117d8ead9ecbff9688b9a0a79"
+    },
+    "chem-chromatography": {
+      "file": "chem-chromatography.glb",
+      "bytes": 450712,
+      "sha256": "3b3d6e06595d17f37b848e6109e8093bb5878d6be0158347563866f8b9a9f2fc"
+    },
+    "chem-titration": {
+      "file": "chem-titration.glb",
+      "bytes": 228064,
+      "sha256": "b6edb6166fa8e0c2b9dd9b1e0b4dddbb99ffb03327953cc99314ebbe034c8cbb"
+    },
+    "blackout-transformer": {
+      "file": "blackout-transformer.glb",
+      "bytes": 515452,
+      "sha256": "beb0d4c454d0615b7d8ac49374c53797e42851a15e3f94ae31850b42343060a6"
+    },
+    "blackout-turbine": {
+      "file": "blackout-turbine.glb",
+      "bytes": 178120,
+      "sha256": "b6a0581b220b3e11be12886c1aa92b0a59e6a7f8e6e52b34b5bb5e1f3c2825f9"
+    },
+    "tomb-artifact": {
+      "file": "tomb-artifact.glb",
+      "bytes": 200020,
+      "sha256": "33edbf8c90b7a60464e2dfd8fd6ac20ec386e08189b6b7c4a3963dd9954e76dc"
+    },
+    "tomb-survey": {
+      "file": "tomb-survey.glb",
+      "bytes": 163168,
+      "sha256": "7d2a73256fa549fb3030bf4345d548a7ed4637f28eef04ba51024dc18866e14e"
+    },
+    "ocean-sonar": {
+      "file": "ocean-sonar.glb",
+      "bytes": 319932,
+      "sha256": "7e3442240e80bae39500785aea35ee1459029f58ce66025e338591f42bd3af95"
+    },
+    "ocean-pressure": {
+      "file": "ocean-pressure.glb",
+      "bytes": 205024,
+      "sha256": "e464050c551f6e0be08879814d3594fa8c5ffd31820b3d0b839d597490d7758d"
+    },
+    "climate-cores": {
+      "file": "climate-cores.glb",
+      "bytes": 399992,
+      "sha256": "a35020eea2212c259dc0202859bdb14a280862383d1967b86d465d226e400c40"
+    },
+    "climate-weather": {
+      "file": "climate-weather.glb",
+      "bytes": 326364,
+      "sha256": "f6d337834b280c91d063a5b388f62d44d887425026a6e3d55bb2a416753b6adb"
+    }
+  }
+}
