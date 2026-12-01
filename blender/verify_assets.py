@@ -30,6 +30,9 @@ def main():
     if "--characters" in sys.argv:
         ROOT=ROOT.parent/"characters"
         EXPECTED={"torso","helmet","upper-arm","forearm","thigh","boot-leg","glove"}
+    if "--humans" in sys.argv:
+        ROOT=ROOT.parent/"humans"
+        EXPECTED={"human-head","human-coat"}
     if "--ocean" in sys.argv:
         ROOT=ROOT.parent/"ocean"
         EXPECTED={"sample-rack","pump-module","viewport","research-console"}

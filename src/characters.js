@@ -13,6 +13,19 @@ const suitFor=(scenario,id)=>scenario==='tomb'?0xa18a6b:scenario==='blackout'?0x
 function replace(parent,name,size,offset,valid,fallback){
  loadBlenderAsset(name,...size,'characters').then(root=>{if(!root)return;if(!valid()){disposeAsset(root);return;}for(const child of fallback)child.visible=false;root.position.add(new THREE.Vector3(...offset));parent.add(root);}).catch(()=>{});
 }
+// Keep original meshes as non-rendering raycast targets so NPC interaction works
+// after asynchronous upgrades. Authored meshes share the existing joint origin.
+function upgradeHuman(parent,name,bounds,valid,fallback,tints){
+ loadBlenderAsset(name,...bounds,'humans',true).then(root=>{
+  if(!root)return;
+  if(!valid()){disposeAsset(root);return;}
+  root.traverse(o=>{if(o.isMesh)for(const mat of Array.isArray(o.material)?o.material:[o.material]){
+   for(const [key,value] of Object.entries(tints))if(mat.name.startsWith(key))mat.color.setHex(value);
+  }});
+  for(const child of fallback)child.material.visible=false;
+  parent.add(root);
+ }).catch(()=>{});
+}
 export function createCharacter(id,scenario,valid,human=null){
  const group=new THREE.Group(),body=joint(group,0,0,0),suit=human?.coat??suitFor(scenario,id),dark=0x26343d,accent=teammateColor(id);
  const torso=joint(body,0,.91,0);
@@ -23,15 +36,15 @@ export function createCharacter(id,scenario,valid,human=null){
   const skin=human.skin,hair=human.hair,eyes=[],brows=[],corners=[],seed=characterSeed(human.name);
   const oval=(p,r,x,y,z,col,scale)=>{const o=sphere(p,r,x,y,z,col);o.scale.set(...scale);return o;};
   // Rounded cranial, jaw and cheek forms, with separate expressive features.
-  oval(head,.145,0,.145,-.009,skin,[.94,1.13,.89]);
-  oval(head,.108,0,.066,.019,skin,[1,.71,.97]);
-  oval(head,.065,0,.037,.048,skin,[1,.43,.85]);
+  const headSurface=[oval(head,.145,0,.145,-.009,skin,[.94,1.13,.89]),
+   oval(head,.108,0,.066,.019,skin,[1,.71,.97]),
+   oval(head,.065,0,.037,.048,skin,[1,.43,.85])];
   oval(head,.147,0,.218,-.027,hair,[1,.63,.96]);
   oval(head,.115,0,.145,-.066,hair,[1.12,.95,.63]);
   for(const side of [-1,1]){
    oval(head,.034,side*.133,.12,-.012,skin,[.55,1.15,.78]);
    oval(head,.016,side*.137,.12,.003,0x996e57,[.36,1,.63]);
-   oval(head,.057,side*.070,.095,.086,skin,[1,.66,.82]);
+   headSurface.push(oval(head,.057,side*.070,.095,.086,skin,[1,.66,.82]));
    const eye=joint(head,side*.052,.141,.112);
    oval(eye,.025,0,0,0,0x443c38,[1,.54,.52]);
    oval(eye,.022,0,0,.005,0xe9e4dc,[1,.48,.45]);
@@ -48,14 +61,17 @@ export function createCharacter(id,scenario,valid,human=null){
   const mouth=oval(head,.031,0,.063,.119,0x633f38,[1,.18,.26]);
   oval(head,.033,0,.055,.117,skin,[1,.18,.32]);
   face={mouth,eyes,brows,corners,seed,mouthBase:mouth.scale.y};
+  upgradeHuman(head,'human-head',[.32,.34,.34],valid,headSurface,{NPC_SKIN:skin});
   capsule(body,.065,.065,0,1.405,0,skin);
-  box(torso,.30,.39,.032,0,.27,.198,0x344f5a);
+  const coatParts=[...torsoParts,box(torso,.30,.39,.032,0,.27,.198,0x344f5a)];
   for(const side of [-1,1]){
-   const lapel=box(torso,.083,.33,.035,side*.105,.33,.215,suit);lapel.rotation.z=side*.20;
-   box(torso,.12,.095,.025,side*.113,.15,.210,suit);
+   const lapel=box(torso,.083,.33,.035,side*.105,.33,.215,suit);lapel.rotation.z=side*.20;coatParts.push(lapel);
+   coatParts.push(box(torso,.12,.095,.025,side*.113,.15,.210,suit));
   }
-  box(torso,.09,.055,.035,-.12,.38,.244,0xd9e8e8);
-  for(let i=0;i<3;i++)sphere(torso,.009,0,.19+i*.065,.224,0x74848a);
+  coatParts.push(box(torso,.09,.055,.035,-.12,.38,.244,0xd9e8e8));
+  for(let i=0;i<3;i++)coatParts.push(sphere(torso,.009,0,.19+i*.065,.224,0x74848a));
+  upgradeHuman(torso,'human-coat',[.52,.62,.40],valid,coatParts,{NPC_COAT:suit,NPC_SHIRT:0x344f5a});
+
  }
 
  const arms=[],legs=[];

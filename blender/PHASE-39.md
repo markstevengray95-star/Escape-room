@@ -5,3 +5,9 @@ First implementation: more detailed procedural facial geometry (jaw, cheeks, eye
 These are stylised original procedural Three.js humans, not photorealistic Blender characters. Existing Blender suit assets are retained for teammates. Remaining work: original sculpted/skinned Blender human models, authored locomotion and expression clips, visual inspection, live voice and browser regression tests, and production deployment verification. No external model or face licenses are introduced.
 
 Tests: `test/character-motion.test.js` exercises pure animation targets and accessibility behavior; run `npm test`, `npm run build`, and existing browser smoke scripts before release.
+
+## Second implementation — optional Blender human surfaces
+
+Original continuous craniofacial and tailored coat surfaces, with sculpted cheek and eye-socket contours, subtle fabric folds and badge/fastener details. Models use authored metre-scale rig coordinates rather than automatic recentering; the runtime retains eye, lip, eyebrow, hair and limb animation. Per-character skin and coat colours are applied at load time. Existing meshes remain as invisible interaction targets and missing assets retain the visible procedural fallback. Stale scene loads are disposed.
+
+Run **Generate Human Assets.bat** on Windows and commit `public/models/humans/` after verification, or download the generated artifact from the Human character assets workflow and copy its files into that directory. The workflow validates generation without committing binaries automatically. The full skeletal skinning, authored facial blendshapes and photorealistic textures are still outstanding; visual QA requires the generated models.
