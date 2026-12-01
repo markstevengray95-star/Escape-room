@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -11,6 +12,7 @@ try{
  await page.locator('#home-settings').click();await page.locator('#quality').selectOption('low');await page.locator('#settings-done').click();
  await page.locator('#solo-mode').click();assert.equal(await page.locator('[data-solo]').count(),8);await page.locator('#solo-practical').click();await page.locator('#start').click();await page.locator('#overlay').waitFor({state:'hidden'});
  await page.waitForFunction(()=>document.querySelector('#asset-status').textContent.startsWith('Blender models:'),{},{timeout:30000});
+ if(existsSync('public/models/hero-finish/manifest.json'))await page.waitForFunction(()=>document.querySelector('#asset-status').dataset.heroLoaded==='2',null,{timeout:30000});
  await page.keyboard.down('w');await page.waitForTimeout(500);await page.keyboard.up('w');await page.waitForTimeout(300);
  assert.equal(await page.locator('#inventory-button').isVisible(),true);
  await page.locator('#crisis-hud').waitFor({state:'visible'});assert.match(await page.locator('#crisis-name').textContent(),/Containment/);await page.locator('#notebook').click();assert.match(await page.locator('#panel').textContent(),/Mission systems/);await page.locator('#close').click();
