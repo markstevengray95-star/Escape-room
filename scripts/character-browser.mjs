@@ -31,13 +31,16 @@ try{
    for(const a of actors)a.group.traverse(o=>{if(o.isSkinnedMesh){const p=o.getVertexPosition(0,new THREE.Vector3()).applyMatrix4(o.matrixWorld);finite&&=[p.x,p.y,p.z].every(Number.isFinite)&&p.y>-.3&&p.y<2.1;}});
    frame(60,true);
    const neutral=actors.every(a=>a.face.mouth.morphTargetInfluences.every(w=>w===0)&&a.face.gestureBlend===0);
+   const finishDetails=actors.every(a=>{const counts={};a.group.traverse(o=>{counts[o.name]=(counts[o.name]||0)+1;});return counts.NPC_waist===1&&counts.NPC_shoulder===2&&counts.NPC_shoe===2;});
+   window.captureSpeaking=()=>{for(let n=61;n<90;n++)frame(n);camera.position.set(0,1.48,3.05);camera.lookAt(0,1.30,.35);renderer.render(scene,camera);};
    window.cleanupCharacters=()=>{for(const a of actors){scene.remove(a.group);disposeAsset(a.group);}renderer.render(scene,camera);const remaining=renderer.info.memory.geometries;disposeAsset(floor);renderer.dispose();return remaining;};
-   return {states,finite,interactions,neutral,maxCalls,maxTriangles};
+   return {states,finite,interactions,neutral,finishDetails,maxCalls,maxTriangles};
   });
   assert.ok(stats.states.every(s=>s.headLoaded&&s.garment===(fallback?'coat':'rigged')),JSON.stringify(stats));
-  assert.ok(stats.finite&&stats.neutral&&stats.interactions.every(Boolean),JSON.stringify(stats));
+  assert.ok(stats.finite&&stats.neutral&&stats.finishDetails&&stats.interactions.every(Boolean),JSON.stringify(stats));
   assert.ok(stats.maxCalls<250&&stats.maxTriangles<150000,JSON.stringify(stats));
   await page.screenshot({path:'test-artifacts/characters/'+(fallback?'fallback':'rigged')+'.png'});
+  await page.evaluate(()=>window.captureSpeaking());await page.screenshot({path:'test-artifacts/characters/'+(fallback?'fallback':'rigged')+'-conversation.png'});
   const remaining=await page.evaluate(()=>window.cleanupCharacters());assert.ok(remaining<=2,'Character geometries retained: '+remaining);
   assert.deepEqual(errors,[]);console.log(fallback?'Fallback':'Rigged',JSON.stringify(stats));await page.close();
  }

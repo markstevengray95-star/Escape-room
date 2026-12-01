@@ -93,6 +93,11 @@ export function createCharacter(id,scenario,valid,human=null){
 
  }
 
+ // Fill the natural garment transitions that are visible between separately
+ // skinned meshes. These small pieces follow the relevant skeletal joints.
+ if(rig){
+  const waist=sphere(rig.pelvis,.10,0,.025,0,dark);waist.name='NPC_waist';waist.scale.set(1.85,.85,1.05);applyCharacterSurface(waist,'fabric');
+ }
  const arms=[],legs=[];
  for(const side of [-1,1]){
   const index=side<0?0:1,arm=rig?.arms[index];
@@ -100,6 +105,8 @@ export function createCharacter(id,scenario,valid,human=null){
   const upper=[capsule(shoulder,.079,.16,0,-.115,0,suit),box(shoulder,.15,.035,.15,0,-.235,0,accent)];
   const lower=[capsule(elbow,.068,.15,0,-.11,0,human?suit:dark),sphere(elbow,.066,0,-.245,.025,human?.skin??0x96aeb3)];
   if(human){
+   const shoulderCap=sphere(shoulder,.087,-side*.018,.005,0,suit);shoulderCap.name='NPC_shoulder';shoulderCap.scale.set(1.05,1.05,.94);applyCharacterSurface(shoulderCap,'fabric');
+   const yoke=sphere(torso,.095,side*.178,.401,0,suit);yoke.scale.set(1.02,.70,1.06);applyCharacterSurface(yoke,'fabric');
    const wrist=arm.wrist;wrist.add(lower[1]);lower[1].position.set(0,-.045,.025);
    lower[1].scale.set(.70,1,.55);applyCharacterSurface(lower[1],'skin');
    for(let f=0;f<4;f++)applyCharacterSurface(capsule(wrist,.013,.047,(f-1.5)*.024,-.09,.026,human.skin),'skin');
@@ -119,7 +126,12 @@ export function createCharacter(id,scenario,valid,human=null){
    runtimeGarments.push(sleeve,trouser);
    // The weighted meshes replace these rigid visual parts.
    for(const part of [...upper,lower[0],...thigh,shin[0]])removeVisual(part);
-   ankle=leg.ankle;ankle.add(shin[1]);shin[1].position.set(0,-.03,.055);applyCharacterSurface(shin[1],'rubber');
+   ankle=leg.ankle;removeVisual(shin[1]);
+   // Rounded heel, instep and toe; sole stays at ground level in rest pose.
+   const shoe=sphere(ankle,.10,0,-.034,.057,0x303a3f);shoe.name='NPC_shoe';shoe.scale.set(.77,.51,1.34);applyCharacterSurface(shoe,'rubber');
+   const sole=sphere(ankle,.10,0,-.078,.057,0x1c2529);sole.scale.set(.80,.17,1.40);applyCharacterSurface(sole,'rubber');
+   const heel=sphere(ankle,.068,0,-.006,-.019,0x303a3f);heel.scale.set(1.02,.72,.85);applyCharacterSurface(heel,'rubber');
+   const cuff=sphere(elbow,.060,0,-.188,0,suit);cuff.scale.set(1,.28,1);applyCharacterSurface(cuff,'fabric');
   }
   legs.push({hip,knee,ankle});
   // Separate model segments preserve elbow and knee pivots for animation.
@@ -143,7 +155,7 @@ export function createCharacter(id,scenario,valid,human=null){
   });
  }
  // Retain the team identification even after imported suit geometry arrives.
- box(torso,.09,.085,.04,-.14,.35,.188,accent);
+ if(!human)box(torso,.09,.085,.04,-.14,.35,.188,accent);
  return {group,body,arms,legs,head,face,torso,rig,interactionMeshes,ready:Promise.all([headReady,garmentReady]).then(([headLoaded,garment])=>({headLoaded:!!headLoaded,garment})),phase:0,walkBlend:0,target:new THREE.Vector3(),targetYaw:0};
 }
 export function animateCharacter(a,dt,motion){
