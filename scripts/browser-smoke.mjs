@@ -14,6 +14,7 @@ try{
  await page.keyboard.down('w');await page.waitForTimeout(500);await page.keyboard.up('w');await page.waitForTimeout(300);
  assert.equal(await page.locator('#inventory-button').isVisible(),true);
  await page.locator('#crisis-hud').waitFor({state:'visible'});assert.match(await page.locator('#crisis-name').textContent(),/Containment/);await page.locator('#notebook').click();assert.match(await page.locator('#panel').textContent(),/Mission systems/);await page.locator('#close').click();
+ await page.locator('#game-settings').click();await page.locator('#quality').selectOption('high');await page.locator('#settings-done').click();await page.waitForTimeout(600);await page.locator('#game-settings').click();await page.locator('#quality').selectOption('low');await page.locator('#settings-done').click();
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(500);
  assert.equal(await page.locator('#world').isVisible(),true);
  assert.deepEqual(errors,[]);
