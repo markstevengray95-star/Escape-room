@@ -3,6 +3,8 @@ import {loadBlenderAsset,disposeAsset} from './blender-assets.js';
 import {characterSeed,gaitPose,socialPose,groundedGait} from './character-motion.js';
 import {skinnedLimb} from './character-skin.js';
 import {applyCharacterSurface} from './character-materials.js';
+import {appearanceFor,faceControls} from './character-face.js';
+import {attachMouthMorphs,setMouthMorphs} from './character-morph.js';
 const colors=[0x377e91,0x806baa,0x4f987c,0xb28048,0x657caa,0xa25d67];
 export function teammateColor(id){let hash=0;for(const c of String(id))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;return colors[hash%colors.length];}
 const material=(color,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness:.68,metalness});
@@ -35,14 +37,19 @@ export function createCharacter(id,scenario,valid,human=null){
  const head=joint(body,0,1.45,0);
  let face=null;const headParts=human?[]:[sphere(head,.16,0,.12,0,0xb5c2c5),sphere(head,.166,0,.15,0,0x71858a),box(head,.26,.105,.07,0,.12,.151,0x1b303c),box(head,.24,.025,.025,0,.16,.191,0x789da7)];
  if(human){
-  const skin=human.skin,hair=human.hair,eyes=[],brows=[],corners=[],seed=characterSeed(human.name);
+  const skin=human.skin,hair=human.hair,eyes=[],brows=[],corners=[],pupils=[],seed=characterSeed(human.name),look=appearanceFor(human.name);
+  head.scale.set(look.width,look.height,look.depth);
   const oval=(p,r,x,y,z,col,scale)=>{const o=sphere(p,r,x,y,z,col);o.scale.set(...scale);if(col===skin)applyCharacterSurface(o,'skin');else if(col===hair)applyCharacterSurface(o,'hair');return o;};
   // Rounded cranial, jaw and cheek forms, with separate expressive features.
   const headSurface=[oval(head,.145,0,.145,-.009,skin,[.94,1.13,.89]),
    oval(head,.108,0,.066,.019,skin,[1,.71,.97]),
    oval(head,.065,0,.037,.048,skin,[1,.43,.85])];
-  oval(head,.147,0,.218,-.027,hair,[1,.63,.96]);
-  oval(head,.115,0,.145,-.066,hair,[1.12,.95,.63]);
+  const hairHeight={cropped:.46,'side-part':.65,swept:.79,rounded:.76}[look.hairstyle];
+  oval(head,.147,0,.218,-.027,hair,[1,hairHeight,.96]);
+  oval(head,.115,0,.145,-.066,hair,[1.12,look.hairstyle==='cropped'?.73:.95,.63]);
+  if(look.hairstyle==='side-part'||look.hairstyle==='swept'){
+   const sweep=oval(head,.107,look.hairstyle==='swept'?.024:-.026,.238,.034,hair,[1,.42,.68]);sweep.rotation.z=look.hairstyle==='swept'?.25:-.22;
+  }
   for(const side of [-1,1]){
    oval(head,.034,side*.133,.12,-.012,skin,[.55,1.15,.78]);
    oval(head,.016,side*.137,.12,.003,0x996e57,[.36,1,.63]);
@@ -50,19 +57,24 @@ export function createCharacter(id,scenario,valid,human=null){
    const eye=joint(head,side*.052,.141,.112);
    oval(eye,.025,0,0,0,0x443c38,[1,.54,.52]);
    oval(eye,.022,0,0,.005,0xe9e4dc,[1,.48,.45]);
-   oval(eye,.011,0,0,.015,seed>.5?0x625343:0x40352d,[.85,1,.44]);
-   oval(eye,.006,0,0,.020,0x222024,[1,1,.5]);
-   oval(eye,.0028,-.003,.003,.023,0xffffff,[1,1,.5]);
+   const pupil=joint(eye,0,0,0);pupils.push(pupil);
+   oval(pupil,.011,0,0,.015,look.iris,[.85,1,.44]);
+   oval(pupil,.006,0,0,.020,0x222024,[1,1,.5]);
+   oval(pupil,.0028,-.003,.003,.023,0xffffff,[1,1,.5]);
    eyes.push(eye);
    const brow=oval(head,.029,side*.052,.170,.120,hair,[1,.22,.29]);brows.push(brow);
-   const lock=oval(head,.052,side*.103,.194,-.005,hair,[.60,1.04,.85]);lock.rotation.z=side*.18;
+   const lock=oval(head,.052,side*.103,.194,-.005,hair,[.60,look.hairstyle==='cropped'?.60:1.04,.85]);lock.rotation.z=side*.18;
    const corner=oval(head,.012,side*.028,.063,.120,0x704b42,[.66,.39,.45]);corners.push(corner);
   }
   oval(head,.028,0,.115,.124,skin,[.68,1.13,.85]);
   oval(head,.022,0,.100,.143,skin,[1,.70,.70]);
-  const mouth=oval(head,.031,0,.063,.119,0x633f38,[1,.18,.26]);
-  oval(head,.033,0,.055,.117,skin,[1,.18,.32]);
-  face={mouth,eyes,brows,corners,seed,mouthBase:mouth.scale.y};
+  const mouth=attachMouthMorphs(oval(head,.031,0,.063,.119,0x633f38,[1,.18,.26]));
+  const lowerLip=oval(head,.033,0,.055,.117,skin,[1,.18,.32]);
+  if(look.glasses){
+   for(const side of [-1,1]){const rim=mesh(head,new THREE.TorusGeometry(.029,.003,6,24),0x37454b,side*.052,.141,.151);rim.scale.y=.77;const arm=box(head,.008,.007,.105,side*.083,.146,.095,0x37454b);arm.rotation.y=side*.12;}
+   box(head,.045,.006,.008,0,.144,.151,0x37454b);
+  }
+  face={mouth,eyes,brows,corners,pupils,lowerLip,seed,mouthBase:mouth.scale.y,gestureBlend:0};
   upgradeHuman(head,'human-head',[.32,.34,.34],valid,headSurface,{NPC_SKIN:skin});
   applyCharacterSurface(capsule(body,.065,.065,0,1.405,0,skin),'skin');
   const coatParts=[...torsoParts,box(torso,.30,.39,.032,0,.27,.198,0x344f5a)];
@@ -149,11 +161,15 @@ export function animateConversation(a,dt,now,opening,speaking,reduced=false,near
  if(!a.face)return;
  const p=socialPose({time:now/1000,seed:a.face.seed,opening,speaking,near,reduced,emotion}),mix=reduced?1:1-Math.exp(-Math.max(0,dt)*14);
  const smooth=(obj,key,target)=>{obj[key]=THREE.MathUtils.lerp(obj[key],target,mix);};
- smooth(a.face.mouth.scale,'y',a.face.mouthBase*p.mouth);
+ const f=faceControls({time:now/1000,seed:a.face.seed,opening,speaking,near,reduced,emotion});
+ setMouthMorphs(a.face.mouth,f,mix);
+ smooth(a.face.lowerLip.position,'y',.055-f.jaw*.009);
+ for(const pupil of a.face.pupils){smooth(pupil.position,'x',f.gazeX);smooth(pupil.position,'y',f.gazeY);}
  for(const eye of a.face.eyes)eye.scale.y=p.blink;
- for(let i=0;i<2;i++){const dir=i===0?-1:1;smooth(a.face.brows[i].rotation,'z',dir*p.brow);smooth(a.face.corners[i].position,'y',.063+p.smile*.006);}
+ for(let i=0;i<2;i++){const dir=i===0?-1:1;smooth(a.face.brows[i].rotation,'z',dir*p.brow);smooth(a.face.brows[i].position,'y',.170+f.brow*.012);smooth(a.face.corners[i].position,'y',.063+p.smile*.006);}
  smooth(a.head.rotation,'x',p.headX);smooth(a.head.rotation,'y',p.headY);smooth(a.head.rotation,'z',p.headZ);
  smooth(a.torso.scale,'y',1+p.breath);
  // Blend conversational gestures with the idle pose, never interrupt a walking cycle.
- if(speaking&&!reduced){const arm=a.arms[a.face.seed>.5?0:1];arm.shoulder.rotation.x-=.14+p.gesture*.29;arm.elbow.rotation.x-=.18+p.gesture*.46;}
+ smooth(a.face,'gestureBlend',reduced?0:speaking?1:0);
+ const arm=a.arms[a.face.seed>.5?0:1];arm.shoulder.rotation.x-=a.face.gestureBlend*(.14+f.gesture*.29);arm.elbow.rotation.x-=a.face.gestureBlend*(.18+f.gesture*.46);
 }
