@@ -67,6 +67,14 @@ jobs:
           name: experiment-visual-review
           path: test-artifacts/experiments/
           if-no-files-found: ignore
+      - name: Phase 41 apparatus visual baseline
+        run: node scripts/apparatus-baseline-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase41-apparatus-baseline
+          path: test-artifacts/phase41-baseline/
+          if-no-files-found: ignore
       - name: Interactive apparatus browser test
         run: node scripts/instrument-browser.mjs
 

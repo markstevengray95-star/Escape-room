@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {apparatusDesigns,classicDesigns,roomDesigns,visualBudgets} from '../src/apparatus-designs.js';
+import {physicalTasks} from '../src/physical-model.js';
+import {stations} from '../src/puzzles.js';import {scenarioIds} from '../src/scenarios.js';
+test('every physical question has a unique equipment design, layout and bounded metric envelope',()=>{assert.deepEqual(Object.keys(apparatusDesigns).sort(),Object.keys(physicalTasks).sort());const rows=Object.values(apparatusDesigns);assert.equal(new Set(rows.map(r=>r.asset)).size,24);assert.equal(new Set(rows.map(r=>r.layout)).size,24);assert.equal(new Set(rows.map(r=>r.display)).size,24);for(const r of rows){assert.ok(r.components.length>=5);assert.ok(r.envelope.every(n=>Number.isFinite(n)&&n>0&&n<=2.5));assert.ok(r.composition.length>20);}});
+test('classic and eight room designs retain all existing identifiers',()=>{assert.deepEqual(Object.keys(classicDesigns).sort(),[...stations.map(s=>s.id),'power'].sort());assert.deepEqual(Object.keys(roomDesigns).sort(),[...scenarioIds].sort());assert.equal(Object.values(roomDesigns).filter(r=>r.baseline==='shared scaled grid').length,3);assert.equal(visualBudgets.assetBytes,4000000);});
