@@ -37,6 +37,8 @@ jobs:
           path: test-artifacts/characters/
           if-no-files-found: ignore
 
+      - name: In-room microscope browser test
+        run: node scripts/world-microscope-browser.mjs
       - name: Interactive apparatus browser test
         run: node scripts/instrument-browser.mjs
 
