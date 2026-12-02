@@ -8,6 +8,22 @@ out=root/"public"/"voice"
 out.mkdir(parents=True,exist_ok=True)
 rows=json.loads(subprocess.check_output(["node","scripts/export-voice-lines.mjs"],cwd=root,text=True))
 model=Kokoro(os.environ["KOKORO_MODEL"],os.environ["KOKORO_VOICES"])
+# Some Kokoro/ONNX releases disagree about the speed input dtype. Match
+# the downloaded model's declared tensor metadata, never change token values.
+class TypedSession:
+    def __init__(self, session):
+        self.session=session
+        self.dtypes={"tensor(float)":np.float32,"tensor(double)":np.float64,
+                     "tensor(int32)":np.int32,"tensor(int64)":np.int64}
+    def __getattr__(self,name):
+        return getattr(self.session,name)
+    def run(self, outputs, inputs, *args, **kwargs):
+        types={item.name:self.dtypes.get(item.type) for item in self.session.get_inputs()}
+        typed={name:np.asarray(value,dtype=types[name]) if types.get(name) else value
+               for name,value in inputs.items()}
+        return self.session.run(outputs,typed,*args,**kwargs)
+model.sess=TypedSession(model.sess)
+
 manifest={"version":1,"provider":"Kokoro-82M","scenarios":{},"envelopes":{}}
 for row in rows:
     dest=out/row["file"]

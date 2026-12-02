@@ -1,3 +1,4 @@
+import {repairStep} from './physical-repair-model.js';
 import {linkedAction} from './linked-evidence.js';
 import {environmentAction} from './environment-interaction-model.js';
 import {storyAction} from './story-model.js';
@@ -23,6 +24,7 @@ export function transition(s,action,value,variant={current:3,suffix:'14',archive
  const gear=gearAction(s,variant,action,value);if(gear)return gear;const missingGear=gearRequirement(s,variant,action);if(missingGear)return reject(missingGear);
  if(['choose-route','verify-route'].includes(action))return branchTransition(s,variant,action,value);
  if(action==='diagnose')return mysteryTransition(s,variant,value);
+ if(action==='repair-step')return repairStep(s,variant,value);
  if(action==='stabilise')return repairTransition(s,variant,value);
  if(variant.exploration){const extra=explorationAction(s,action);if(extra)return extra;const missing=needed(s,action);if(missing.length)return reject('Find '+missing.map(k=>items[k].name).join(', ')+' first.');}
  if(stations.some(p=>p.id===action)){if(['graph','variables'].includes(action)&&!s.archiveGate)return reject('Unlock the analysis lab first.');if(action==='spectrum'&&!s.door)return reject('Unlock the control room first.');if(s.solved.includes(action))return reject('Investigation already completed.');if(!required(variant).includes(action))return reject('This station is not assigned.');const question=variant.questions?.[action];const r=question?(question.physical?(validatePhysical(question,value)||{ok:false,message:'Investigation unavailable.'}):((typeof value?.choice==='string'&&value.choice===question.correct||variant.adaptive===true&&recallMatches(question,value?.recall))?{ok:true,message:question.explanation}:{ok:false,message:'Not quite. Reconsider the evidence and try again.'})):validateStation(action,value,variant);const evidence=r.ok?verifiedRecord(question):null,patch={solved:[...s.solved,action],...(evidence?{scientificEvidence:{...s.scientificEvidence,[action]:evidence}}:{})};if(variant.adaptive===true&&question){const learning=learningRecord(s,action,r.ok),next={...s,learning};return r.ok?{state:{...next,...patch},ok:true,message:r.message}:{state:next,ok:false,message:r.message+(learningMode(next)==='guided'?' Hint: '+learningHint(question):'')};}return r.ok?accept(patch,r.message):reject(r.message);}
