@@ -80,6 +80,14 @@ jobs:
           name: experiment-visual-review
           path: test-artifacts/experiments/
           if-no-files-found: ignore
+      - name: Phase 43 immersive gameplay integration
+        run: node scripts/phase43-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase43-ui-review
+          path: test-artifacts/phase43/
+          if-no-files-found: ignore
       - name: Phase 41 apparatus visual baseline
         run: node scripts/apparatus-baseline-browser.mjs
       - uses: actions/upload-artifact@v4

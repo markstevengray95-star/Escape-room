@@ -30,3 +30,10 @@ export function appendDiscovery(feed,event,player,seq){
  if(!event)return feed||[];
  return [...(feed||[]),{...event,player:player.name,seq}].slice(-12);
 }
+
+// Reward new discoveries, not toggling cabinets or replaying records. A repair
+// counts once when restored, rather than once per fitting step.
+export function contributionEligible(action,discovery){
+ if(action.startsWith('env-')||action==='repair-step'||action==='linked-review')return !!discovery;
+ return action!=='drawer'&&!action.startsWith('case-')&&!action.startsWith('story-');
+}
