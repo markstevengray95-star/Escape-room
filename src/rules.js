@@ -1,3 +1,4 @@
+import {environmentAction} from './environment-interaction-model.js';
 import {storyAction} from './story-model.js';
 import {learningRecord,learningMode,learningHint,recallMatches} from './adaptive-learning.js';
 import {gearAction,gearRequirement} from './gear-model.js';
@@ -15,6 +16,7 @@ export function transition(s,action,value,variant={current:3,suffix:'14',archive
  const reject=message=>({state:s,ok:false,message});
  const accept=(patch,message)=>({state:{...s,...patch},ok:true,message});
  if(s.escaped) return reject('Already escaped.');
+ const environmental=environmentAction(s,variant,action);if(environmental)return environmental;
  const story=storyAction(s,variant,action);if(story)return story;
  const gear=gearAction(s,variant,action,value);if(gear)return gear;const missingGear=gearRequirement(s,variant,action);if(missingGear)return reject(missingGear);
  if(['choose-route','verify-route'].includes(action))return branchTransition(s,variant,action,value);
