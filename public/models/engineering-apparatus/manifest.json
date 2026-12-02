@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "assets": {
+    "solar-array-mount": {
+      "file": "solar-array-mount.glb",
+      "bytes": 46808,
+      "sha256": "4581bd11779e55e08f75bdcfd0e95141f2417f4cd93b87f715cb190cfab359e8"
+    },
+    "motor-dynamometer": {
+      "file": "motor-dynamometer.glb",
+      "bytes": 328604,
+      "sha256": "4276122c9e973f82ca7209fd717cd3b4b730755def4b394d7ae53dc68957e18e"
+    },
+    "marine-pump-skid": {
+      "file": "marine-pump-skid.glb",
+      "bytes": 424864,
+      "sha256": "1ead5f5773ebf297a0a3feac12cfdc282c7d1a377ff31771b58dacb0b0e808ad"
+    },
+    "polar-heater-cabinet": {
+      "file": "polar-heater-cabinet.glb",
+      "bytes": 89488,
+      "sha256": "3eb9f621ad592badfbe40cf2f6942e0615c5a2d5122a214cca35389d3586ec7c"
+    },
+    "thruster-test-frame": {
+      "file": "thruster-test-frame.glb",
+      "bytes": 265948,
+      "sha256": "b789968c9c031bbbfd990bf96d6099ba3a8f12aee8657dc50fe3d951bab3954b"
+    },
+    "infrared-analyser-rack": {
+      "file": "infrared-analyser-rack.glb",
+      "bytes": 147584,
+      "sha256": "7618d664bf900583ac061db92bf42927d00314cb74ab7d42fb97e1df845e479f"
+    }
+  }
+}
