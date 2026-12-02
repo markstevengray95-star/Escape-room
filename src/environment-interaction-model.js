@@ -1,3 +1,4 @@
+import {replayIndex} from './replay-model.js';
 import {gearCaches,assemblyCollision} from './gear-model.js';
 import {storySites} from './story-model.js';
 // Optional environmental records offer reasoning prompts, never answer codes.
@@ -15,22 +16,23 @@ const records={
 export const environmentEnabled=v=>v?.equipment===true||v?.mystery===true;
 export function environmentRecords(v){if(!environmentEnabled(v)||!records[v.scenario])return [];return records[v.scenario].map(([name,title,text],i)=>({id:'env-cabinet-'+i,recordId:'env-record-'+i,name,title,text,roomIndex:[0,1,5][i],kind:i===1?'hatch':'cabinet'}));}
 const cache=new WeakMap();
-export function environmentSites(layout){
+function environmentCandidates(layout){
  if(cache.has(layout))return cache.get(layout);
  const candidates=environmentRecords({scenario:layout.id,equipment:true}),result=[];
  const boxes=[...layout.collisionBoxes({door:true,archiveGate:true}),...gearCaches(layout).map(c=>({x:c.x,z:c.z,w:.72,d:.48})),...storySites(layout).map(c=>({x:c.x,z:c.z,w:.90,d:.55}))],bench=assemblyCollision(layout);if(bench)boxes.push(bench);
  const clear=(x,z,margin)=>!boxes.some(b=>Math.abs(x-b.x)<b.w/2+margin&&Math.abs(z-b.z)<b.d/2+margin);
- for(const record of candidates){const room=layout.rooms[record.roomIndex], [a,b,c,d]=room.bounds;let site=null;
-  for(const side of [1,-1]){if(site)break;for(const ratio of [.50,.32,.68,.20,.80]){const x=side>0?a+.29:b-.29,z=c+(d-c)*ratio;
+ for(const record of candidates){const room=layout.rooms[record.roomIndex], [a,b,c,d]=room.bounds;const sites=[];
+  for(const side of [1,-1]){for(const ratio of [.50,.32,.68,.20,.80]){const x=side>0?a+.29:b-.29,z=c+(d-c)*ratio;
    if(z<c+.6||z>d-.6||!clear(x+side*.86,z,.32)||!clear(x+side*.39,z,.17)||!clear(x,z,.09))continue;
    if(layout.roomAt(x+side*.86,z)!==room.name||Object.values(layout.objects).some(([ox,oz])=>Math.hypot(x-ox,z-oz)<1.1))continue;
-   site={...record,x,z,side};break;
+   sites.push({...record,x,z,side});
   }}
-  if(site)result.push(site);
+  if(sites.length)result.push(sites);
  }
  cache.set(layout,result);return result;
 }
-export function environmentLocation(id,layout){const p=environmentSites(layout).find(p=>p.id===id||p.recordId===id);return p?[p.x,p.z]:null;}
+export function environmentSites(layout,seed=0){return environmentCandidates(layout).map((sites,i)=>sites[replayIndex(seed,11+i,sites.length)]);}
+export function environmentLocation(id,layout,seed=0){const p=environmentSites(layout,seed).find(p=>p.id===id||p.recordId===id);return p?[p.x,p.z]:null;}
 export function environmentAction(s,v,id){
  if(!id.startsWith('env-'))return null;
  const p=environmentRecords(v).find(p=>p.id===id||p.recordId===id),fail=message=>({ok:false,state:s,message});

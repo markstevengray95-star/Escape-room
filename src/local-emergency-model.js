@@ -1,3 +1,4 @@
+import {replayFaultScale} from './replay-model.js';
 import {repairSystems,repairEnabled} from './repairs.js';
 // Each location represents a simulated mission system, not an additional puzzle.
 // Labels describe fictional faults without suggesting real emergency procedures.
@@ -20,7 +21,7 @@ export function faultSnapshot(s={},v={},scenario='lab',{stage=0,intensity=1,enab
   const progress=system.total?system.completed/system.total:1;
   // Initial visible fault; partial evidence reduces the affected system's
   // intensity. A verified restoration eliminates its local effects.
-  const severity=restored||outcome==='stopped'?0:clamp((.27+.55*clamp(stage/4,0,1))*(1-.82*progress)*clamp(intensity,0,1),0,1);
+  const severity=restored||outcome==='stopped'?0:clamp((.27+.55*clamp(stage/4,0,1))*(1-.82*progress)*clamp(intensity,0,1)*replayFaultScale(v.replaySeed,system.id),0,1);
   return {id:system.id,label:profile[i],name:system.name,status:restored?'restored':system.ready?'ready':'fault',completed:system.completed,total:system.total,severity:Math.round(severity*1000)/1000};
  });
 }

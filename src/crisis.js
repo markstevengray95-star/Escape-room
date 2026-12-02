@@ -1,3 +1,4 @@
+import {replayFocus} from './replay-model.js';
 import {faultSnapshot} from './local-emergency-model.js';
 import {intensityProfiles,difficultyStage,guidanceIntervals} from './difficulty.js';
 import {repairEnabled,repairSystems} from './repairs.js';
@@ -24,5 +25,5 @@ export function crisisSnapshot({scenario='lab',remaining=1800,duration=1800,stat
  const systems=repairEnabled(variant)?repairSystems(state,{...variant,scenario}):[];const restored=systems.filter(g=>g.online).length;
  const integrity=outcome==='restored'?100:outcome==='failed'?0:clamp(Math.round(100-profile.decay*(1-fraction)+45*progress+restored*3+Math.min(2,(state.bonuses||[]).length)*5),1,100);
  const faults=faultSnapshot(state,variant,scenario,{stage,intensity:profile.scale,enabled:enabled!==false,outcome});
- return {faults,systems,restored,intensity:profile.scale,guidance:Object.hasOwn(guidanceIntervals,guidance)?guidance:'standard',enabled:enabled!==false,name:d.name,system:d.system,stage,label:outcome==='restored'?'Stabilised':outcome==='failed'?'Mission failed':outcome==='stopped'?'Session ended':labels[stage],integrity,progress:Math.round(progress*100),outcome,paused:phase==='paused',message:outcome==='restored'?d.success:outcome==='failed'?d.failure:outcome==='stopped'?'Your teacher ended the simulation.':d.warnings[stage]};
+ return {faults,systems,restored,focus:enabled!==false?replayFocus(variant.replaySeed):null,intensity:profile.scale,guidance:Object.hasOwn(guidanceIntervals,guidance)?guidance:'standard',enabled:enabled!==false,name:d.name,system:d.system,stage,label:outcome==='restored'?'Stabilised':outcome==='failed'?'Mission failed':outcome==='stopped'?'Session ended':labels[stage],integrity,progress:Math.round(progress*100),outcome,paused:phase==='paused',message:outcome==='restored'?d.success:outcome==='failed'?d.failure:outcome==='stopped'?'Your teacher ended the simulation.':d.warnings[stage]};
 }
