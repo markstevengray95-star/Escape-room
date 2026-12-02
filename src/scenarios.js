@@ -1,3 +1,4 @@
+import {laboratoryLayout,oceanLayout,climateLayout} from './research-layouts.js';
 import {furnishLayout} from './station-layouts.js';
 import {newRooms} from './new-rooms.js';
 import {tombLayout} from './tomb-layout.js';
@@ -5,7 +6,6 @@ import {powerLayout} from './power-layout.js';
 import {chemLayout} from './chem-layout.js';
 import {bioLayout} from './bio-layout.js';
 import {spaceLayout} from './space-layout.js';
-import {rooms,walls,gates,furniture,objects,spawn,roomAt,stationBox} from './layout.js';
 import {stations} from './puzzles.js';
 export const scenarios={
  lab:{title:'Laboratory Lockdown',description:'Investigate the locked research facility, restore power and recover the archive code.',names:['Biology','Physics','Control','Chemistry','Stores','Analysis'],wall:0x667c86,floor:0x35464b,light:0xcdefff,accent:0x68b8ac,sx:1,sz:1,mirror:1,props:[],stationNames:[],note:'Laboratory note',archive:'Archive computer',exit:'Final exit terminal',door:'Control room keypad',gate:'Analysis security gate'},
@@ -25,15 +25,8 @@ function rawScenarioLayout(id='lab'){
  if(id==='chem')return chemLayout(theme,stations);
  if(id==='blackout')return powerLayout(theme,stations);
  if(id==='tomb')return tombLayout(theme,stations);
- const sx=theme.sx,sz=theme.sz,mx=theme.mirror;const point=(x,z)=>[x*sx*mx,z*sz];
- const box=b=>({...b,x:b.x*sx*mx,z:b.z*sz,w:b.w*sx,d:b.d*sz});
- const rs=rooms.map((r,i)=>({...r,name:theme.names[i],x:r.x*sx*mx,z:r.z*sz,color:id==='lab'?r.color:newColor(theme.wall,i)}));
- const ws=walls.map(box),gs=gates.map(g=>({...box(g),name:g.id==='door'?theme.door:theme.gate}));
- const fs=[...furniture.map(box),...theme.props.map(([x,z,w,d])=>box({x,z,w,d,prop:true}))];
- const os=Object.fromEntries(Object.entries(objects).map(([k,[x,z]])=>[k,point(x,z)]));
- const ss=stations.map((p,i)=>({...p,x:p.x*sx*mx,z:p.z*sz,name:theme.stationNames[i]||p.name}));
- const [x,z]=point(spawn.x,spawn.z),start={x,z,yaw:spawn.yaw*mx};
- const fixed=[...ws,...fs,{x:os.drawer[0],z:os.drawer[1]+.45,w:1.15,d:.75}];
- return {id,theme,rooms:rs,walls:ws,gates:gs,furniture:fs,objects:os,stations:ss,spawn:start,width:24*sx,depth:20*sz,sx,sz,collisionBoxes:state=>[...fixed,...ss.map(stationBox),...gs.filter(g=>!state[g.id])],roomAt:(x,z)=>{if(Math.abs(z)<2*sz)return id==='space'?'Access passage':'Central corridor';return rs.find(r=>Math.abs(r.x-x)<4*sx&&Math.abs(r.z-z)<4*sz)?.name||'Facility';}};
+ if(id==='lab')return laboratoryLayout(theme,stations);
+ if(id==='ocean')return oceanLayout(theme,stations);
+ if(id==='climate')return climateLayout(theme,stations);
+ throw Error('Unknown escape room.');
 }
-function newColor(c,i){const delta=(i%3-1)*10;const channel=n=>Math.max(0,Math.min(255,n+delta));return (channel((c>>16)&255)<<16)|(channel((c>>8)&255)<<8)|channel(c&255);}
