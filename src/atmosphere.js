@@ -1,3 +1,4 @@
+import {architectureMaterial,architecturePixels,ARCHITECTURE_TEXTURE_SIZE} from './architecture-material-model.js';
 import {lightProfile,roomLightSettings} from './room-lighting.js';
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -7,12 +8,13 @@ const sources=new Map();
 function noise(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 function createSource(kind,channel){
  const key=kind+':'+channel;if(sources.has(key))return sources.get(key);
- const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=ARCHITECTURE_TEXTURE_SIZE;const ctx=canvas.getContext('2d');
+ const base=ctx.createImageData(canvas.width,canvas.height);base.data.set(architecturePixels(kind,channel));ctx.putImageData(base,0,0);ctx.scale(canvas.width/256,canvas.height/256);
  const r=noise(1337+patterns.indexOf(kind)*121),height=channel==='height';
- ctx.fillStyle=height?'#aaa':'#d7d7d7';ctx.fillRect(0,0,256,256);
+ // The base maps have matching periodic relief and mineral/metal grain.
  // Deterministic fine grain; height and colour share the same positions.
  for(let i=0;i<3400;i++){const x=r()*256,y=r()*256,v=r(),s=1+r()*2;ctx.fillStyle=v>.5?'rgba(255,255,255,.09)':'rgba(0,0,0,.09)';ctx.fillRect(x,y,s,1);}
- if(channel==='roughness'){ctx.fillStyle=kind==='stone'||kind==='concrete'?'#ededed':kind==='deck'||kind==='hull'?'#a5a5a5':'#bcbcbc';ctx.fillRect(0,0,256,256);for(let i=0;i<950;i++){const x=r()*256,y=r()*256;ctx.fillStyle=i%2?'rgba(255,255,255,.14)':'rgba(0,0,0,.12)';ctx.fillRect(x,y,1+r()*7,1+r()*2);}sources.set(key,canvas);return canvas;}
+ if(channel==='roughness'){for(let i=0;i<950;i++){const x=r()*256,y=r()*256;ctx.fillStyle=i%2?'rgba(255,255,255,.14)':'rgba(0,0,0,.12)';ctx.fillRect(x,y,1+r()*7,1+r()*2);}sources.set(key,canvas);return canvas;}
  if(kind==='deck'||kind==='hull'||kind==='panel'){for(let i=0;i<120;i++){const x=r()*256,y=r()*256;ctx.fillStyle=height?'rgba(0,0,0,.035)':'rgba(20,20,20,.07)';ctx.fillRect(x,y,1+r()*16,.65);}}else if(kind==='stone'||kind==='concrete'){for(let i=0;i<560;i++){const x=r()*256,y=r()*256,rad=.5+r()*2.5;ctx.fillStyle=i%2?'rgba(255,255,255,.10)':'rgba(0,0,0,.14)';ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();}}
  const seam=(x,y,w,h)=>{ctx.fillStyle=height?'#414141':'#777777';ctx.fillRect(x,y,w,h);ctx.fillStyle=height?'#c5c5c5':'#ededed';if(w<h)ctx.fillRect(x+w,y,1,h);else ctx.fillRect(x,y+h,w,1);};
  const rivet=(x,y)=>{ctx.fillStyle=height?'#ddd':'#9c9c9c';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#eeeeee';ctx.fillRect(x-1,y-1,1,1);};
@@ -30,11 +32,17 @@ export function makeAtmosphere(renderer,scene,hemi,key){
  let id='lab',quality='standard',surfaces=[],roomLights=[],environment=null,powered=false,stress=0,task=null;const normal=new THREE.Color(),warning=new THREE.Color(),fog=new THREE.Color();
  const maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  function reflect(){if(environment)return environment.texture;try{const source=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(renderer);try{environment=pmrem.fromScene(source,.05);}finally{source.dispose();pmrem.dispose();}return environment.texture;}catch(err){console.warn('Reflection fallback',err.message);return null;}}
- function configure(){const t=visualTheme(id),detail=graphicsDetail(quality);renderer.toneMappingExposure=t.exposure;hemi.color.setHex(t.ambient);hemi.groundColor.setHex(t.ground);hemi.intensity=t.hemi;key.color.setHex(t.light);key.intensity=t.key;key.position.set(...lightProfile(id).key);scene.fog.color.setHex(t.fog);scene.fog.near=t.near;scene.fog.far=t.far;scene.background.setHex(t.fog);scene.environment=detail.reflection?reflect():null;scene.environmentIntensity=quality==='high'?.78:.52;for(const entry of surfaces){entry.mat.bumpMap=detail.bump?entry.bump:null;entry.mat.roughnessMap=detail.details?entry.rough:null;entry.mat.needsUpdate=true;}}
+ function configure(){const t=visualTheme(id),detail=graphicsDetail(quality);renderer.toneMappingExposure=t.exposure;hemi.color.setHex(t.ambient);hemi.groundColor.setHex(t.ground);hemi.intensity=t.hemi;key.color.setHex(t.light);key.intensity=t.key;key.position.set(...lightProfile(id).key);scene.fog.color.setHex(t.fog);scene.fog.near=t.near;scene.fog.far=t.far;scene.background.setHex(t.fog);scene.environment=detail.reflection?reflect():null;scene.environmentIntensity=quality==='high'?.78:.52;for(const entry of surfaces){if(detail.bump&&!entry.bump)entry.bump=texture(entry.kind,'height',entry.x,entry.y,maxAniso);if(detail.details&&!entry.rough)entry.rough=texture(entry.kind,'roughness',entry.x,entry.y,maxAniso);entry.mat.bumpMap=detail.bump?entry.bump:null;entry.mat.roughnessMap=detail.details?entry.rough:null;entry.mat.needsUpdate=true;}}
  return {
- begin(next,q){for(const entry of surfaces){entry.bump.dispose();entry.rough.dispose();}surfaces=[];roomLights=[];task=null;id=next;quality=q;powered=false;stress=0;configure();},
+ begin(next,q){for(const entry of surfaces){entry.bump?.dispose();entry.rough?.dispose();}surfaces=[];roomLights=[];task=null;id=next;quality=q;powered=false;stress=0;configure();},
  quality(q){quality=q;configure();},
- surface(mesh,type,w,h){const t=visualTheme(id),kind=t[type]||'panel',scale=type==='floor'?(kind==='deck'?.9:1.6):type==='wall'?1.7:2;const mat=mesh.material;const x=w/scale,y=h/scale;mat.map=texture(kind,'color',x,y,maxAniso);const bump=texture(kind,'height',x,y,maxAniso),rough=texture(kind,'roughness',x,y,maxAniso);mat.roughnessMap=graphicsDetail(quality).details?rough:null;mat.bumpMap=graphicsDetail(quality).bump?bump:null;mat.bumpScale=kind==='stone'?.055:kind==='concrete'?.030:.012;mat.roughness=kind==='stone'||kind==='concrete'?.94:kind==='deck'?.55:.78;mat.metalness=type==='wall'||type==='floor'?t.metal:0;mat.needsUpdate=true;surfaces.push({mat,bump,rough});},
+ surface(mesh,type,w,h){
+  const t=visualTheme(id),kind=t[type]||'panel',p=architectureMaterial(kind,type),detail=graphicsDetail(quality),mat=mesh.material,x=w/p.scale,y=h/p.scale;
+  mat.map=texture(kind,'color',x,y,maxAniso);
+  const bump=detail.bump?texture(kind,'height',x,y,maxAniso):null,rough=detail.details?texture(kind,'roughness',x,y,maxAniso):null;
+  mat.roughnessMap=rough;mat.bumpMap=bump;mat.bumpScale=p.bump;mat.roughness=p.roughness;mat.metalness=p.metalness;mat.needsUpdate=true;
+  surfaces.push({mat,kind,x,y,bump,rough});
+ },
  room(room){const index=roomLights.length,s=roomLightSettings(id,index,false);const light=new THREE.PointLight(s.color,lightLevel(id,false)*s.gain,Math.max(8,Math.max(room.w||8,room.d||8)*.92),2);light.position.set(room.x,2.73,room.z);scene.add(light);roomLights.push({light,index});return light;},
  focus(station,player){if(!station){if(task)task.intensity=0;return;}if(!task){task=new THREE.SpotLight(lightProfile(id).task,0,4.2,.58,.62,2);task.castShadow=false;scene.add(task,task.target);}const dx=player.x-station.x,dz=player.z-station.z,n=Math.hypot(dx,dz)||1;task.position.set(station.x+dx/n*.72,2.55,station.z+dz/n*.72);task.target.position.set(station.x,(station.surface??1.10)+.20,station.z);task.intensity=quality==='low'?7:12;},
  power(on){powered=!!on;},
