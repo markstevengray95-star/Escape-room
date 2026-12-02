@@ -14,7 +14,7 @@ export function microscopeApparatus(run,clinical=false){
  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(dx,.10,-.12),new THREE.Vector3(dx,.23,-.155),new THREE.Vector3(dx,.43,-.14),new THREE.Vector3(dx,.52,-.05),new THREE.Vector3(dx,.52,.035)]);
  mesh(new THREE.TubeGeometry(curve,24,.047,12,false),white,0,0,0,undefined,finish.ceramic);
  const stage=box(.27,.028,.24,dark,dx,.242,.06,'insert',finish.plastic);
- const stageGlass=box(.19,.009,.07,0x9ed8d8,dx,.26,.06,'insert',{...finish.glass,opacity:.32}).name='slide-stage-glass';
+ const stageGlass=box(.19,.009,.07,0x9ed8d8,dx,.26,.06,'insert',{...finish.glass,opacity:.32});stageGlass.name='slide-stage-glass';
  const lamp=cyl(.043,.017,0xf5d892,dx,.155,.06,undefined,{emissive:0xecc56a,emissiveIntensity:0});
  cyl(.05,.037,0x72838c,dx,.19,.06,undefined,finish.steel);
  cyl(.069,.037,dark,dx,.395,.055,undefined,finish.plastic);
