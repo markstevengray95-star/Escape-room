@@ -1,3 +1,4 @@
+import {drawEnergyInstrument} from './energy-instrument-displays.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
 import {mountEngineeringShell} from './engineering-shell.js';
@@ -35,6 +36,7 @@ export function dataApparatus(run){
  function refresh(){const s=run.state(),key=JSON.stringify(s);if(key===last)return;last=key;
   if(moving){if(s.velocity)moving.position.x=-.22+.44*(s.time/s.maxTime)**2;else moving.rotation.x=s.time*.8;}
   if(initial.device==='Heater')group.traverse(o=>{if(o.isMesh&&o.material.emissive?.getHex()===0xa64220)o.material.emissiveIntensity=s.running?.8:0;});
+  if(!s.velocity&&drawEnergyInstrument(ctx,s)){tex.needsUpdate=true;return;}
   ctx.fillStyle=initial.device==='Heater'?'#312e24':initial.device==='Pump'?'#102f36':initial.device==='Solar supply'?'#122337':'#142a34';ctx.fillRect(0,0,640,420);ctx.fillStyle='#d8ece7';ctx.textAlign='center';ctx.font='bold 25px sans-serif';ctx.fillText(s.device.toUpperCase()+' · DATA LOGGER',320,34);
   const x0=88,y0=320,w=510,h=218,yMax=s.velocity?4+2*s.maxTime:(s.power||1)*s.maxTime;
   ctx.strokeStyle='#4b6a75';ctx.lineWidth=1;ctx.font='16px sans-serif';
