@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "assets": {
+    "electromagnet-gantry": {
+      "file": "electromagnet-gantry.glb",
+      "bytes": 212224,
+      "sha256": "a031d75259e0a0fbf64e8fea519fc94d70571f54576bacd7ac9e36fc9a5345ee"
+    },
+    "series-circuit-board": {
+      "file": "series-circuit-board.glb",
+      "bytes": 173020,
+      "sha256": "56c177bcdee79108e687108cd1aa1083fa64173ff95729acdd57c9507340dcc9"
+    },
+    "density-lab-base": {
+      "file": "density-lab-base.glb",
+      "bytes": 156020,
+      "sha256": "fdc4956f9df300a44121a01559e2cf5e4a165d0d77eae074f77145e241b1715e"
+    },
+    "density-stone-base": {
+      "file": "density-stone-base.glb",
+      "bytes": 156028,
+      "sha256": "59ea8adf28701585519130358194a69ca0880b073fd2cdef5ea3f0f461c1f353"
+    },
+    "density-marine-base": {
+      "file": "density-marine-base.glb",
+      "bytes": 156052,
+      "sha256": "7a5598c5708d319405c179b6934d4423d11cfc0dba966b6c2711b73563167942"
+    },
+    "density-polar-base": {
+      "file": "density-polar-base.glb",
+      "bytes": 156024,
+      "sha256": "304dd72aff037a1dea42988b590f1140acecbcb4ecfad2fb1d409b8bb6cb4b67"
+    },
+    "refraction-ray-board": {
+      "file": "refraction-ray-board.glb",
+      "bytes": 172236,
+      "sha256": "083c70a4236fea430ccf78479e9b1f72635921d10400898d01224d3ab4186828"
+    },
+    "work-force-track": {
+      "file": "work-force-track.glb",
+      "bytes": 264952,
+      "sha256": "39c166185298acda89977a2342f6e0d95c8f717f120507d58312b20bf4865453"
+    },
+    "motion-photogate-track": {
+      "file": "motion-photogate-track.glb",
+      "bytes": 343896,
+      "sha256": "d66f109df65ddda668a532d8f5f5ed8f37cf83e1bcdeade171c5e16b4138daad"
+    }
+  }
+}

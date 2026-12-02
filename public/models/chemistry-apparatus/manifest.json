@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "assets": {
+    "acid-indicator-rack": {
+      "file": "acid-indicator-rack.glb",
+      "bytes": 166660,
+      "sha256": "3ee2204aa8116a40918ba43a8e77e42e7474107e2175804ce8c5ee0bc63c42db"
+    },
+    "alkali-indicator-bench": {
+      "file": "alkali-indicator-bench.glb",
+      "bytes": 183528,
+      "sha256": "1704e6521e62cf6e34bea8dadd9cf739b8c1c194a95f1e6088bf85c4264c7015"
+    },
+    "marine-indicator-tray": {
+      "file": "marine-indicator-tray.glb",
+      "bytes": 199496,
+      "sha256": "4432aa034ace92b2f2e8919c706dd77f17929155688dc562b4fe06cdba7e9c26"
+    },
+    "reaction-rate-stand": {
+      "file": "reaction-rate-stand.glb",
+      "bytes": 283280,
+      "sha256": "2a974b931c5e437b06ca833f81b7445d0dcb8640593896b7d63ab1ce35b8653d"
+    },
+    "chromatography-chamber": {
+      "file": "chromatography-chamber.glb",
+      "bytes": 181204,
+      "sha256": "edbe54c702c263ff48ab0c4707dba078587d3cccdac9f263dc4febad2f8c3204"
+    }
+  }
+}

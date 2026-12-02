@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "assets": {
+    "compound-microscope": {
+      "file": "compound-microscope.glb",
+      "bytes": 177472,
+      "sha256": "313b889c87f2c586b4917a8d5b18053b28c8859feb0de7e55b85e4c90b66d909"
+    },
+    "cell-imaging-microscope": {
+      "file": "cell-imaging-microscope.glb",
+      "bytes": 177548,
+      "sha256": "7e6593118adf51e836e03b3263ac2d50e3b999636736a28acc5c41ff4ea5bd3f"
+    },
+    "enzyme-water-bath": {
+      "file": "enzyme-water-bath.glb",
+      "bytes": 207320,
+      "sha256": "c0f5f06e924f72f94cf60170cf5bb964c35e934b502a689d9f347ccfde7bf387"
+    },
+    "osmosis-weighing": {
+      "file": "osmosis-weighing.glb",
+      "bytes": 171880,
+      "sha256": "781978d73badc90d894a940f0ed526cc2c2fb63a3423a8d6ce9e5bd70d1bfd08"
+    }
+  }
+}
