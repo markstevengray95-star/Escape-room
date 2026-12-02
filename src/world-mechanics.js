@@ -1,3 +1,4 @@
+import {mountPhysicsShell} from './physics-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
@@ -6,10 +7,11 @@ import {mountEngineeringShell} from './engineering-shell.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';
 import {createMechanicsRun} from './world-mechanics-model.js';
 function workTrackApparatus(run){
+ const passive=[];
  const group=new THREE.Group(),parts=new Map(),{mesh,box,cyl,screen,label}=instrumentKit(group,parts);
- box(.63,.036,.42,0x87735b,0,.018,0,undefined,{roughness:.96});
- box(.59,.025,.17,0x998e78,0,.052,.035,undefined,{roughness:.87});
- for(const z of [-.055,.125]){box(.60,.018,.018,0x758389,0,.075,z,undefined,finish.steel);for(let i=0;i<6;i++)box(.012,.006,.024,0x4f5755,-.25+i*.10,.087,z);}
+ passive.push(box(.63,.036,.42,0x87735b,0,.018,0,undefined,{roughness:.96}));
+ passive.push(box(.59,.025,.17,0x998e78,0,.052,.035,undefined,{roughness:.87}));
+ for(const z of [-.055,.125]){passive.push(box(.60,.018,.018,0x758389,0,.075,z,undefined,finish.steel));for(let i=0;i<6;i++)passive.push(box(.012,.006,.024,0x4f5755,-.25+i*.10,.087,z));}
  const stone=box(.082,.078,.085,0xb39a72,-.245,.112,.035,'distance',{roughness:.94});
  const rope=mesh(new THREE.CylinderGeometry(.004,.004,1,10),0xc6ad7a,0,.113,.035,'pullAlong',{roughness:.86});rope.rotation.z=Math.PI/2;
  const gauge=box(.125,.064,.070,0x495d63,.227,.115,.035,'force',finish.plastic);
@@ -26,7 +28,7 @@ function workTrackApparatus(run){
   stone.position.x=-.245+s.distance*.078;const left=stone.position.x+.043,right=.15;rope.visible=arrow.visible=s.direction==='along';rope.position.x=(left+right)/2;rope.scale.y=Math.max(.001,Math.abs(right-left));arrow.position.x=Math.min(.25,stone.position.x+.10);hook.visible=s.direction==='along';
   const c=readout.ctx;c.fillStyle='#bdcbb0';c.fillRect(0,0,512,256);c.textAlign='center';c.fillStyle='#253b31';c.font='bold 95px monospace';c.fillText(s.forceReading===null?'— N':s.forceReading+' N',256,159);readout.texture.needsUpdate=true;
   const d=distance.ctx;d.fillStyle='#e8e0ca';d.fillRect(0,0,512,256);d.fillStyle='#35484b';d.font='bold 54px monospace';d.textAlign='center';d.fillText(s.distance.toFixed(1)+' m',256,127);d.font='30px sans-serif';d.fillText('DISPLACEMENT',256,205);distance.texture.needsUpdate=true;
- }refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
+ }refresh();const shell=mountPhysicsShell(group,'work-force-track',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function mechanicsApparatus(run){
  if(!run.state().thrust)return workTrackApparatus(run);

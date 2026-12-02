@@ -1,3 +1,4 @@
+import {mountPhysicsShell} from './physics-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import {instrumentMaterial} from './instrument-materials.js';
@@ -6,11 +7,11 @@ import {disposeAsset} from './blender-assets.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';
 import {createOpticsRun,radians} from './world-optics-model.js';
 export function opticsApparatus(run){
- const group=new THREE.Group(),parts=new Map();const kit=instrumentKit(group,parts);
+ const group=new THREE.Group(),parts=new Map();const kit=instrumentKit(group,parts),passive=[];
  const add=(geo,color,x,y,z,a,extra={})=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.56,...extra}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);if(a)parts.set(m,a);return m;};
  const box=(w,h,d,c,x,y,z,a,e)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
- kit.box(.64,.034,.52,0x766b5b,0,.017,0,undefined,finish.ceramic);
- kit.box(.62,.018,.49,0xf1ead9,0,.071,0,undefined,finish.ceramic);
+ passive.push(kit.box(.64,.034,.52,0x766b5b,0,.017,0,undefined,finish.ceramic));
+ passive.push(kit.box(.62,.018,.49,0xf1ead9,0,.071,0,undefined,finish.ceramic));
  const glass=kit.box(.30,.065,.16,0xc1e0e4,0,.121,-.015,'glass',{...finish.glass,opacity:.38});glass.renderOrder=1;
  const holder=box(.15,.022,.12,0x718690,.25,.10,.18,'glass');
  const laser=kit.box(.085,.055,.075,0x35454a,0,.13,.22,'angle',finish.plastic);
@@ -20,12 +21,12 @@ export function opticsApparatus(run){
  const marks=[];for(let a=-80;a<=80;a+=10){const rad=radians(a);marks.push(new THREE.Vector3(.11*Math.sin(rad),.1,.065+.11*Math.cos(rad)),new THREE.Vector3(.125*Math.sin(rad),.1,.065+.125*Math.cos(rad)));}
  group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(marks),new THREE.LineBasicMaterial({color:0x506971})));
  const c=document.createElement('canvas');c.width=512;c.height=384;const ctx=c.getContext('2d'),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
- const display=new THREE.Mesh(new THREE.PlaneGeometry(.39,.293),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));display.position.set(.0,.285,-.205);display.rotation.x=-.55;group.add(display);parts.set(display,'record');const backing=kit.box(.41,.31,.018,0x6b7777,0,.28,-.22,undefined,finish.plastic);backing.rotation.x=-.55;kit.box(.15,.12,.10,0x65777b,0,.13,-.23,undefined,finish.steel);
+ const display=new THREE.Mesh(new THREE.PlaneGeometry(.39,.293),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));display.position.set(.0,.285,-.205);display.rotation.x=-.55;group.add(display);parts.set(display,'record');const backing=kit.box(.41,.31,.018,0x6b7777,0,.28,-.22,undefined,finish.plastic);backing.rotation.x=-.55;passive.push(kit.box(.15,.12,.10,0x65777b,0,.13,-.23,undefined,finish.steel));
  const segment=(line,a,b)=>{const p=line.geometry.attributes.position;p.setXYZ(0,...a);p.setXYZ(1,...b);p.needsUpdate=true;line.geometry.computeBoundingSphere();};
  let last='';
  function refresh(){const s=run.state(),key=JSON.stringify(s);if(key===last)return;last=key;
-  const i=radians(s.ray.incident),r=radians(s.ray.refracted),entry=[0,.160,.065],inLength=.18,exit=[s.ray.exitX,.160,-.095],start=[-Math.sin(i)*inLength,.160,.065+Math.cos(i)*inLength];
-  const end=[exit[0]+Math.sin(i)*.14,.160,exit[2]-Math.cos(i)*.14];
+  const i=radians(s.ray.incident),r=radians(s.ray.refracted),entry=[0,.139,.065],inLength=.18,exit=[s.ray.exitX,.139,-.095],start=[-Math.sin(i)*inLength,.139,.065+Math.cos(i)*inLength];
+  const end=[exit[0]+Math.sin(i)*.14,.139,exit[2]-Math.cos(i)*.14];
   laser.position.set(start[0],.13,start[2]);laser.rotation.y=-i;
   glass.position.set(s.inserted?0:.23,.121,s.inserted?-.015:.18);
   // Clip the schematic path to the board at extreme angles rather than drawing outside it.
@@ -44,7 +45,7 @@ export function opticsApparatus(run){
   ctx.fillStyle='#34484e';ctx.font='17px sans-serif';ctx.textAlign='left';ctx.fillText('AIR',30,110);ctx.fillText(s.inserted?'GLASS n = 1.50':'AIR (block removed)',30,153);ctx.fillText('AIR',30,261);
   ctx.textAlign='center';ctx.font='bold 21px monospace';ctx.fillStyle='#34484e';ctx.fillText('i '+s.angle+'°   r '+s.ray.refracted.toFixed(1)+'°',256,324);ctx.font='18px sans-serif';ctx.fillText(s.inserted?'Emergent angle '+s.ray.emergent+'°':'Straight ray · no glass',256,355);tex.needsUpdate=true;
  }
- refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
+ refresh();const shell=mountPhysicsShell(group,'refraction-ray-board',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldOptics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createOpticsRun(q);if(!run)return null;const view=apparatusMotion(opticsApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);

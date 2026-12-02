@@ -33,6 +33,7 @@ jobs:
           if [ -f public/models/engineering-apparatus/manifest.json ]; then python blender/verify_assets.py --engineering-apparatus; fi
           if [ -f public/models/biology-apparatus/manifest.json ]; then python blender/verify_assets.py --biology-apparatus; fi
           if [ -f public/models/chemistry-apparatus/manifest.json ]; then python blender/verify_assets.py --chemistry-apparatus; fi
+          if [ -f public/models/physics-apparatus/manifest.json ]; then python blender/verify_assets.py --physics-apparatus; fi
       - name: Install browser test runner
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.51.1

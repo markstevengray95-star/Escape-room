@@ -1,0 +1,1623 @@
+{
+  "version": 1,
+  "palette": {
+    "steel": [
+      10399669,
+      0.78,
+      0.3
+    ],
+    "dark": [
+      4412509,
+      0.65,
+      0.4
+    ],
+    "base": [
+      6583163,
+      0.65,
+      0.42
+    ],
+    "rail": [
+      11715530,
+      0.78,
+      0.28
+    ],
+    "board": [
+      3561548,
+      0,
+      0.52
+    ],
+    "wood": [
+      11970433,
+      0,
+      0.69
+    ],
+    "lab": [
+      12043716,
+      0,
+      0.38
+    ],
+    "stone": [
+      9732712,
+      0,
+      0.9
+    ],
+    "ice": [
+      12767958,
+      0,
+      0.37
+    ],
+    "marine": [
+      7311770,
+      0.66,
+      0.4
+    ],
+    "optics": [
+      7760731,
+      0,
+      0.7
+    ],
+    "paper": [
+      15854297,
+      0,
+      0.75
+    ],
+    "track": [
+      10063480,
+      0,
+      0.87
+    ],
+    "trackbase": [
+      8876891,
+      0,
+      0.93
+    ],
+    "poly": [
+      4741729,
+      0,
+      0.56
+    ],
+    "brass": [
+      12755812,
+      0.72,
+      0.34
+    ]
+  },
+  "shells": {
+    "electromagnet-gantry": [
+      {
+        "name": "Gantry base",
+        "shape": "box",
+        "at": [
+          0,
+          0.018,
+          0
+        ],
+        "size": [
+          0.61,
+          0.036,
+          0.49
+        ],
+        "mat": "base"
+      },
+      {
+        "name": "Gantry foot",
+        "shape": "box",
+        "at": [
+          -0.27,
+          0.048,
+          -0.075
+        ],
+        "size": [
+          0.11,
+          0.025,
+          0.17
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Upright",
+        "shape": "box",
+        "at": [
+          -0.27,
+          0.29,
+          -0.075
+        ],
+        "size": [
+          0.029,
+          0.46,
+          0.038
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.27,
+          0.065,
+          -0.13
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.27,
+          0.065,
+          -0.02
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Rear gusset",
+        "shape": "box",
+        "at": [
+          -0.27,
+          0.099,
+          -0.115
+        ],
+        "size": [
+          0.055,
+          0.08,
+          0.03
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Gantry foot",
+        "shape": "box",
+        "at": [
+          0.09,
+          0.048,
+          -0.075
+        ],
+        "size": [
+          0.11,
+          0.025,
+          0.17
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Upright",
+        "shape": "box",
+        "at": [
+          0.09,
+          0.29,
+          -0.075
+        ],
+        "size": [
+          0.029,
+          0.46,
+          0.038
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.09,
+          0.065,
+          -0.13
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.09,
+          0.065,
+          -0.02
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Rear gusset",
+        "shape": "box",
+        "at": [
+          0.09,
+          0.099,
+          -0.115
+        ],
+        "size": [
+          0.055,
+          0.08,
+          0.03
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Cross member",
+        "shape": "box",
+        "at": [
+          -0.09,
+          0.525,
+          -0.075
+        ],
+        "size": [
+          0.4,
+          0.038,
+          0.07
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Paperclip collection tray",
+        "shape": "box",
+        "at": [
+          -0.095,
+          0.052,
+          0.05
+        ],
+        "size": [
+          0.35,
+          0.019,
+          0.22
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "PSU faceplate",
+        "shape": "box",
+        "at": [
+          0.205,
+          0.145,
+          0.019
+        ],
+        "size": [
+          0.17,
+          0.15,
+          0.009
+        ],
+        "mat": "dark"
+      }
+    ],
+    "series-circuit-board": [
+      {
+        "name": "Insulated base",
+        "shape": "box",
+        "at": [
+          0,
+          0.025,
+          0
+        ],
+        "size": [
+          0.63,
+          0.045,
+          0.49
+        ],
+        "mat": "wood"
+      },
+      {
+        "name": "Circuit panel",
+        "shape": "box",
+        "at": [
+          0,
+          0.06,
+          -0.06
+        ],
+        "size": [
+          0.58,
+          0.024,
+          0.33
+        ],
+        "mat": "board"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.278,
+          0.075,
+          -0.209
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "brass",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.278,
+          0.075,
+          0.089
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "brass",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.278,
+          0.075,
+          -0.209
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "brass",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.278,
+          0.075,
+          0.089
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "brass",
+        "axis": "y"
+      },
+      {
+        "name": "Panel edge guard",
+        "shape": "box",
+        "at": [
+          -0.277,
+          0.075,
+          -0.06
+        ],
+        "size": [
+          0.012,
+          0.016,
+          0.3
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Panel edge guard",
+        "shape": "box",
+        "at": [
+          0.277,
+          0.075,
+          -0.06
+        ],
+        "size": [
+          0.012,
+          0.016,
+          0.3
+        ],
+        "mat": "dark"
+      }
+    ],
+    "density-lab-base": [
+      {
+        "name": "Measurement plinth",
+        "shape": "box",
+        "at": [
+          0,
+          0.019,
+          0
+        ],
+        "size": [
+          0.63,
+          0.038,
+          0.48
+        ],
+        "mat": "lab"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.04,
+          -0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.04,
+          0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.04,
+          -0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.04,
+          0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Rear reinforcing edge",
+        "shape": "box",
+        "at": [
+          0,
+          0.036,
+          -0.229
+        ],
+        "size": [
+          0.6,
+          0.015,
+          0.015
+        ],
+        "mat": "lab"
+      }
+    ],
+    "density-stone-base": [
+      {
+        "name": "Measurement plinth",
+        "shape": "box",
+        "at": [
+          0,
+          0.019,
+          0
+        ],
+        "size": [
+          0.63,
+          0.038,
+          0.48
+        ],
+        "mat": "stone"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.04,
+          -0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.04,
+          0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.04,
+          -0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.04,
+          0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Rear reinforcing edge",
+        "shape": "box",
+        "at": [
+          0,
+          0.036,
+          -0.229
+        ],
+        "size": [
+          0.6,
+          0.015,
+          0.015
+        ],
+        "mat": "stone"
+      }
+    ],
+    "density-marine-base": [
+      {
+        "name": "Measurement plinth",
+        "shape": "box",
+        "at": [
+          0,
+          0.019,
+          0
+        ],
+        "size": [
+          0.63,
+          0.038,
+          0.48
+        ],
+        "mat": "marine"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.04,
+          -0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.04,
+          0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.04,
+          -0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.04,
+          0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Rear reinforcing edge",
+        "shape": "box",
+        "at": [
+          0,
+          0.036,
+          -0.229
+        ],
+        "size": [
+          0.6,
+          0.015,
+          0.015
+        ],
+        "mat": "marine"
+      }
+    ],
+    "density-polar-base": [
+      {
+        "name": "Measurement plinth",
+        "shape": "box",
+        "at": [
+          0,
+          0.019,
+          0
+        ],
+        "size": [
+          0.63,
+          0.038,
+          0.48
+        ],
+        "mat": "ice"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.04,
+          -0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.04,
+          0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.04,
+          -0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.04,
+          0.211
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Rear reinforcing edge",
+        "shape": "box",
+        "at": [
+          0,
+          0.036,
+          -0.229
+        ],
+        "size": [
+          0.6,
+          0.015,
+          0.015
+        ],
+        "mat": "ice"
+      }
+    ],
+    "refraction-ray-board": [
+      {
+        "name": "Optical board base",
+        "shape": "box",
+        "at": [
+          0,
+          0.017,
+          0
+        ],
+        "size": [
+          0.64,
+          0.034,
+          0.52
+        ],
+        "mat": "optics"
+      },
+      {
+        "name": "Optical work surface",
+        "shape": "box",
+        "at": [
+          0,
+          0.071,
+          0
+        ],
+        "size": [
+          0.62,
+          0.018,
+          0.49
+        ],
+        "mat": "paper"
+      },
+      {
+        "name": "Rear display pedestal",
+        "shape": "box",
+        "at": [
+          0,
+          0.13,
+          -0.23
+        ],
+        "size": [
+          0.15,
+          0.12,
+          0.1
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.081,
+          -0.215
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.081,
+          0.215
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.081,
+          -0.215
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.081,
+          0.215
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Left scale rail",
+        "shape": "box",
+        "at": [
+          -0.303,
+          0.083,
+          0
+        ],
+        "size": [
+          0.008,
+          0.008,
+          0.44
+        ],
+        "mat": "steel"
+      }
+    ],
+    "work-force-track": [
+      {
+        "name": "Track foundation",
+        "shape": "box",
+        "at": [
+          0,
+          0.018,
+          0
+        ],
+        "size": [
+          0.63,
+          0.036,
+          0.42
+        ],
+        "mat": "trackbase"
+      },
+      {
+        "name": "Load travel bed",
+        "shape": "box",
+        "at": [
+          0,
+          0.052,
+          0.035
+        ],
+        "size": [
+          0.59,
+          0.025,
+          0.17
+        ],
+        "mat": "track"
+      },
+      {
+        "name": "Guide rail",
+        "shape": "box",
+        "at": [
+          0,
+          0.075,
+          -0.055
+        ],
+        "size": [
+          0.6,
+          0.018,
+          0.018
+        ],
+        "mat": "rail"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          -0.25,
+          0.087,
+          -0.055
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          -0.15,
+          0.087,
+          -0.055
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          -0.04999999999999999,
+          0.087,
+          -0.055
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          0.050000000000000044,
+          0.087,
+          -0.055
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          0.15000000000000002,
+          0.087,
+          -0.055
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          0.25,
+          0.087,
+          -0.055
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Guide rail",
+        "shape": "box",
+        "at": [
+          0,
+          0.075,
+          0.125
+        ],
+        "size": [
+          0.6,
+          0.018,
+          0.018
+        ],
+        "mat": "rail"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          -0.25,
+          0.087,
+          0.125
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          -0.15,
+          0.087,
+          0.125
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          -0.04999999999999999,
+          0.087,
+          0.125
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          0.050000000000000044,
+          0.087,
+          0.125
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          0.15000000000000002,
+          0.087,
+          0.125
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Rail fixing",
+        "shape": "box",
+        "at": [
+          0.25,
+          0.087,
+          0.125
+        ],
+        "size": [
+          0.012,
+          0.006,
+          0.024
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.038,
+          -0.17
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.29,
+          0.038,
+          0.17
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.038,
+          -0.17
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.29,
+          0.038,
+          0.17
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      }
+    ],
+    "motion-photogate-track": [
+      {
+        "name": "Track foundation",
+        "shape": "box",
+        "at": [
+          0,
+          0.018,
+          0
+        ],
+        "size": [
+          0.64,
+          0.036,
+          0.48
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Track bed",
+        "shape": "box",
+        "at": [
+          0,
+          0.065,
+          0.07
+        ],
+        "size": [
+          0.59,
+          0.026,
+          0.18
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Machined guide rail",
+        "shape": "box",
+        "at": [
+          0,
+          0.09,
+          0
+        ],
+        "size": [
+          0.59,
+          0.02,
+          0.018
+        ],
+        "mat": "rail"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          -0.27,
+          0.102,
+          0
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          -0.18000000000000002,
+          0.102,
+          0
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          -0.09000000000000002,
+          0.102,
+          0
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          0,
+          0.102,
+          0
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          0.08999999999999997,
+          0.102,
+          0
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          0.17999999999999994,
+          0.102,
+          0
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          0.27,
+          0.102,
+          0
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Machined guide rail",
+        "shape": "box",
+        "at": [
+          0,
+          0.09,
+          0.14
+        ],
+        "size": [
+          0.59,
+          0.02,
+          0.018
+        ],
+        "mat": "rail"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          -0.27,
+          0.102,
+          0.14
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          -0.18000000000000002,
+          0.102,
+          0.14
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          -0.09000000000000002,
+          0.102,
+          0.14
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          0,
+          0.102,
+          0.14
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          0.08999999999999997,
+          0.102,
+          0.14
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          0.17999999999999994,
+          0.102,
+          0.14
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Track mounting clamp",
+        "shape": "box",
+        "at": [
+          0.27,
+          0.102,
+          0.14
+        ],
+        "size": [
+          0.012,
+          0.008,
+          0.026
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Photogate front upright",
+        "shape": "box",
+        "at": [
+          -0.2,
+          0.147,
+          -0.017
+        ],
+        "size": [
+          0.016,
+          0.12,
+          0.025
+        ],
+        "mat": "poly"
+      },
+      {
+        "name": "Photogate rear upright",
+        "shape": "box",
+        "at": [
+          -0.2,
+          0.147,
+          0.157
+        ],
+        "size": [
+          0.016,
+          0.12,
+          0.025
+        ],
+        "mat": "poly"
+      },
+      {
+        "name": "Photogate crossbar",
+        "shape": "box",
+        "at": [
+          -0.2,
+          0.21,
+          0.07
+        ],
+        "size": [
+          0.016,
+          0.016,
+          0.19
+        ],
+        "mat": "poly"
+      },
+      {
+        "name": "Emitter casing",
+        "shape": "box",
+        "at": [
+          -0.2,
+          0.162,
+          0.003
+        ],
+        "size": [
+          0.02,
+          0.025,
+          0.018
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Detector casing",
+        "shape": "box",
+        "at": [
+          -0.2,
+          0.162,
+          0.137
+        ],
+        "size": [
+          0.02,
+          0.025,
+          0.018
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Photogate front upright",
+        "shape": "box",
+        "at": [
+          0.2,
+          0.147,
+          -0.017
+        ],
+        "size": [
+          0.016,
+          0.12,
+          0.025
+        ],
+        "mat": "poly"
+      },
+      {
+        "name": "Photogate rear upright",
+        "shape": "box",
+        "at": [
+          0.2,
+          0.147,
+          0.157
+        ],
+        "size": [
+          0.016,
+          0.12,
+          0.025
+        ],
+        "mat": "poly"
+      },
+      {
+        "name": "Photogate crossbar",
+        "shape": "box",
+        "at": [
+          0.2,
+          0.21,
+          0.07
+        ],
+        "size": [
+          0.016,
+          0.016,
+          0.19
+        ],
+        "mat": "poly"
+      },
+      {
+        "name": "Emitter casing",
+        "shape": "box",
+        "at": [
+          0.2,
+          0.162,
+          0.003
+        ],
+        "size": [
+          0.02,
+          0.025,
+          0.018
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Detector casing",
+        "shape": "box",
+        "at": [
+          0.2,
+          0.162,
+          0.137
+        ],
+        "size": [
+          0.02,
+          0.025,
+          0.018
+        ],
+        "mat": "dark"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.3,
+          0.038,
+          -0.21
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          -0.3,
+          0.038,
+          0.21
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.3,
+          0.038,
+          -0.21
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      },
+      {
+        "name": "Flush mounting screw",
+        "shape": "cylinder",
+        "at": [
+          0.3,
+          0.038,
+          0.21
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "dark",
+        "axis": "y"
+      }
+    ]
+  }
+}

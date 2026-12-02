@@ -1,3 +1,4 @@
+import {mountPhysicsShell} from './physics-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import {instrumentMaterial} from './instrument-materials.js';
@@ -6,11 +7,11 @@ import {disposeAsset} from './blender-assets.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';
 import {createDensityRun} from './world-density-model.js';
 export function densityApparatus(run,theme='lab'){
- const group=new THREE.Group(),parts=new Map();const kit=instrumentKit(group,parts);const stone=theme==='tomb',ice=theme==='climate',marine=theme==='ocean';
+ const group=new THREE.Group(),parts=new Map();const kit=instrumentKit(group,parts);const passive=[];const stone=theme==='tomb',ice=theme==='climate',marine=theme==='ocean';
  const add=(geo,c,x,y,z,action,extra={})=>{const m=new THREE.Mesh(geo,instrumentMaterial(c,extra));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);if(action)parts.set(m,action);return m;};
  const box=(w,h,d,c,x,y,z,a,e)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
  const cyl=(r,h,c,x,y,z,a,e)=>add(new THREE.CylinderGeometry(r,r,h,28),c,x,y,z,a,e);
- kit.box(.63,.038,.48,stone?0x948268:ice?0xc2d2d6:marine?0x6f919a:0xb7c5c4,0,.019,0,undefined,finish.ceramic);
+ passive.push(kit.box(.63,.038,.48,stone?0x948268:ice?0xc2d2d6:marine?0x6f919a:0xb7c5c4,0,.019,0,undefined,finish.ceramic));
  kit.box(.24,.09,.24,stone?0x9b9989:0xd3d9d4,-.19,.09,.045,'tare',finish.ceramic);
  kit.box(.21,.022,.20,0xaabcc3,-.19,.15,.045,'balance',finish.steel);
  box(.06,.022,.05,0x86d8b8,-.27,.15,.165,'tare');
@@ -44,7 +45,7 @@ export function densityApparatus(run,theme='lab'){
   const ctx=mass.ctx;ctx.fillStyle='#b7c7aa';ctx.fillRect(0,0,512,256);ctx.fillStyle='#25372d';ctx.font='bold 100px monospace';ctx.textAlign='center';ctx.fillText(s.massReading===null?'— g':fmt(s.massReading)+' g',256,164);mass.texture.needsUpdate=true;
   const c=volume.ctx;c.fillStyle='#e7e5d7';c.fillRect(0,0,512,256);c.fillStyle='#32494c';c.textAlign='center';c.font='bold 37px sans-serif';c.fillText(displace?'MENISCUS READING':'CALIBRATED VOLUME',256,61);c.font='bold 58px monospace';c.fillText(displace?(s.eye==='above'&&s.step===2?'PARALLAX':fmt(s.waterReading)+' cm³'):(s.calibratedReading===null?'— cm³':fmt(s.calibratedReading)+' cm³'),256,149);c.font='30px sans-serif';c.fillText(displace?'Read at eye level':'Place sample in scanner',256,220);volume.texture.needsUpdate=true;
  }
- refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
+ refresh();const shell=mountPhysicsShell(group,stone?'density-stone-base':ice?'density-polar-base':marine?'density-marine-base':'density-lab-base',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldDensity(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createDensityRun(q);if(!run)return null;const view=apparatusMotion(densityApparatus(run,q.id.split('-')[1]),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);

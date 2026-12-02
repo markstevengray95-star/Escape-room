@@ -1,3 +1,4 @@
+import {mountPhysicsShell} from './physics-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import {instrumentMaterial} from './instrument-materials.js';
@@ -8,15 +9,15 @@ import {mountEngineeringShell} from './engineering-shell.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';
 import {createDataRun} from './world-data-model.js';
 export function dataApparatus(run){
- const group=new THREE.Group(),parts=new Map();const kit=instrumentKit(group,parts);
+ const group=new THREE.Group(),parts=new Map();const kit=instrumentKit(group,parts),passive=[];
  const add=(geo,color,x,y,z,a,extra={})=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.56,...extra}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);if(a)parts.set(m,a);return m;};
  const box=(w,h,d,c,x,y,z,a,e)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
  const cyl=(r,h,c,x,y,z,a,e)=>add(new THREE.CylinderGeometry(r,r,h,24),c,x,y,z,a,e);
- const initial=run.state();const shellId=({'Solar supply':'solar-array-mount',Motor:'motor-dynamometer',Pump:'marine-pump-skid',Heater:'polar-heater-cabinet'})[initial.device];const shell=shellId?mountEngineeringShell(group,shellId):null;if(initial.velocity)kit.box(.64,.036,.48,0x9eacb3,0,.018,0,undefined,finish.steel);;
+ const initial=run.state();const shellId=({'Solar supply':'solar-array-mount',Motor:'motor-dynamometer',Pump:'marine-pump-skid',Heater:'polar-heater-cabinet'})[initial.device];const shell=shellId?mountEngineeringShell(group,shellId):null;if(initial.velocity)passive.push(kit.box(.64,.036,.48,0x9eacb3,0,.018,0,undefined,finish.steel));;
  let moving=null,rotor=null,spin=0;
  if(initial.velocity){
-  kit.box(.59,.026,.18,0x667a83,0,.065,.07,undefined,finish.steel);for(const z of [0,.14]){kit.box(.59,.020,.018,0xb2c3ca,0,.09,z,undefined,finish.steel);for(let i=0;i<7;i++)kit.box(.012,.008,.026,0x455963,-.27+i*.09,.102,z);}
-  moving=new THREE.Group();group.add(moving);moving.position.set(-.22,.14,.07);const cart=kit.box(.08,.055,.11,0x9cb7ba,0,0,0,'advance',finish.ceramic);moving.add(cart);for(const x of [-.027,.027])for(const z of [-.05,.05]){const wheel=kit.cyl(.018,.014,0x2b393f,x,-.029,z,'advance',finish.rubber);wheel.rotation.x=Math.PI/2;moving.add(wheel);}for(const x of [-.20,.20]){kit.box(.016,.12,.025,0x485a61,x,.147,-.017,undefined,finish.plastic);kit.box(.016,.12,.025,0x485a61,x,.147,.157,undefined,finish.plastic);kit.box(.016,.016,.19,0x485a61,x,.21,.07,undefined,finish.plastic);}const ruler=kit.screen(.57,.045,0,.056,.205,undefined,{tilt:-Math.PI/2});const rc=ruler.ctx;rc.fillStyle='#e4dfce';rc.fillRect(0,0,512,256);rc.strokeStyle='#42565b';for(let i=0;i<=20;i++){rc.beginPath();rc.moveTo(12+i*24,20);rc.lineTo(12+i*24,i%5===0?160:90);rc.stroke();}ruler.texture.needsUpdate=true;
+  passive.push(kit.box(.59,.026,.18,0x667a83,0,.065,.07,undefined,finish.steel));for(const z of [0,.14]){passive.push(kit.box(.59,.020,.018,0xb2c3ca,0,.09,z,undefined,finish.steel));for(let i=0;i<7;i++)passive.push(kit.box(.012,.008,.026,0x455963,-.27+i*.09,.102,z));}
+  moving=new THREE.Group();group.add(moving);moving.position.set(-.22,.14,.07);const cart=kit.box(.08,.055,.11,0x9cb7ba,0,0,0,'advance',finish.ceramic);moving.add(cart);for(const x of [-.027,.027])for(const z of [-.05,.05]){const wheel=kit.cyl(.018,.014,0x2b393f,x,-.029,z,'advance',finish.rubber);wheel.rotation.x=Math.PI/2;moving.add(wheel);}for(const x of [-.20,.20]){passive.push(kit.box(.016,.12,.025,0x485a61,x,.147,-.017,undefined,finish.plastic));passive.push(kit.box(.016,.12,.025,0x485a61,x,.147,.157,undefined,finish.plastic));passive.push(kit.box(.016,.016,.19,0x485a61,x,.21,.07,undefined,finish.plastic));}const ruler=kit.screen(.57,.045,0,.056,.205,undefined,{tilt:-Math.PI/2});const rc=ruler.ctx;rc.fillStyle='#e4dfce';rc.fillRect(0,0,512,256);rc.strokeStyle='#42565b';for(let i=0;i<=20;i++){rc.beginPath();rc.moveTo(12+i*24,20);rc.lineTo(12+i*24,i%5===0?160:90);rc.stroke();}ruler.texture.needsUpdate=true;
  }else if(initial.device==='Solar supply'){
   const array=new THREE.Group();array.position.set(-.115,.235,-.025);array.rotation.x=-.36;group.add(array);
   const panel=kit.box(.40,.022,.29,0x223b55,0,0,0,'start',finish.steel);array.add(panel);
@@ -50,7 +51,7 @@ export function dataApparatus(run){
   if(s.points.length){ctx.strokeStyle='#9ce5cf';ctx.lineWidth=4;ctx.beginPath();s.points.forEach(([t,v],i)=>{const x=x0+t/s.maxTime*w,y=y0-v/yMax*h;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();for(const [t,v] of s.points){ctx.fillStyle='#9ce5cf';ctx.beginPath();ctx.arc(x0+t/s.maxTime*w,y0-v/yMax*h,2.8,0,Math.PI*2);ctx.fill();}}
   ctx.font='bold 22px monospace';ctx.fillStyle='#9ce5cf';ctx.fillText('t = '+s.time+' s    '+(s.velocity?(s.value===null?'—':s.value)+' m/s':(s.power===null?'—':s.power)+' W'),320,404);tex.needsUpdate=true;
  }
- refresh();return {group,parts,refresh,animate(dt,reduced){if(!rotor)return;if(reduced){spin=0;rotor.rotation.x=0;return;}if(run.state().running){spin=(spin+Math.max(0,dt)*12)%(Math.PI*2);rotor.rotation.x=spin;}},dispose(){shell?.close();group.removeFromParent();disposeAsset(group);}};
+ refresh();const trackShell=initial.velocity?mountPhysicsShell(group,'motion-photogate-track',passive):null;return {group,parts,refresh,animate(dt,reduced){if(!rotor)return;if(reduced){spin=0;rotor.rotation.x=0;return;}if(run.state().running){spin=(spin+Math.max(0,dt)*12)%(Math.PI*2);rotor.rotation.x=spin;}},dispose(){trackShell?.close();shell?.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldData(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createDataRun(q);if(!run)return null;const view=apparatusMotion(dataApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
