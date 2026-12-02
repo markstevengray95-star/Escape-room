@@ -1,0 +1,759 @@
+{
+  "version": 1,
+  "palette": {
+    "enamel": [
+      13949135,
+      0,
+      0.34
+    ],
+    "alkali": [
+      12695973,
+      0,
+      0.34
+    ],
+    "marine": [
+      8559520,
+      0.78,
+      0.32
+    ],
+    "steel": [
+      10465972,
+      0.76,
+      0.3
+    ],
+    "rack": [
+      7176579,
+      0.08,
+      0.53
+    ],
+    "shelf": [
+      11839373,
+      0,
+      0.38
+    ],
+    "support": [
+      7699574,
+      0.65,
+      0.39
+    ],
+    "rate": [
+      12107188,
+      0,
+      0.34
+    ],
+    "darksteel": [
+      5664116,
+      0.68,
+      0.42
+    ],
+    "polished": [
+      10858417,
+      0.78,
+      0.26
+    ],
+    "clamp": [
+      6847875,
+      0.68,
+      0.39
+    ],
+    "chrom": [
+      13748661,
+      0,
+      0.34
+    ],
+    "chromsteel": [
+      7966097,
+      0.74,
+      0.32
+    ],
+    "rubber": [
+      3490633,
+      0,
+      0.88
+    ]
+  },
+  "shells": {
+    "acid-indicator-rack": [
+      {
+        "name": "Enamel base",
+        "shape": "box",
+        "at": [
+          0,
+          0.018,
+          0
+        ],
+        "size": [
+          0.62,
+          0.035,
+          0.51
+        ],
+        "mat": "enamel"
+      },
+      {
+        "name": "Moulded reagent rack",
+        "shape": "box",
+        "at": [
+          -0.14,
+          0.05,
+          -0.155
+        ],
+        "size": [
+          0.29,
+          0.029,
+          0.16
+        ],
+        "mat": "rack"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.275,
+          0.038,
+          -0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.275,
+          0.038,
+          0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          0.275,
+          0.038,
+          -0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          0.275,
+          0.038,
+          0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Rack reinforcement",
+        "shape": "box",
+        "at": [
+          -0.14,
+          0.054,
+          -0.228
+        ],
+        "size": [
+          0.28,
+          0.033,
+          0.008
+        ],
+        "mat": "steel"
+      }
+    ],
+    "alkali-indicator-bench": [
+      {
+        "name": "Chemical resistant base",
+        "shape": "box",
+        "at": [
+          0,
+          0.018,
+          0
+        ],
+        "size": [
+          0.62,
+          0.035,
+          0.51
+        ],
+        "mat": "alkali"
+      },
+      {
+        "name": "Raised reagent shelf",
+        "shape": "box",
+        "at": [
+          0,
+          0.185,
+          -0.16
+        ],
+        "size": [
+          0.56,
+          0.035,
+          0.16
+        ],
+        "mat": "shelf"
+      },
+      {
+        "name": "Folded steel shelf leg",
+        "shape": "box",
+        "at": [
+          -0.25,
+          0.1,
+          -0.16
+        ],
+        "size": [
+          0.035,
+          0.16,
+          0.16
+        ],
+        "mat": "support"
+      },
+      {
+        "name": "Folded steel shelf leg",
+        "shape": "box",
+        "at": [
+          0.25,
+          0.1,
+          -0.16
+        ],
+        "size": [
+          0.035,
+          0.16,
+          0.16
+        ],
+        "mat": "support"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.275,
+          0.038,
+          -0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.275,
+          0.038,
+          0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          0.275,
+          0.038,
+          -0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          0.275,
+          0.038,
+          0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Shelf rear lip",
+        "shape": "box",
+        "at": [
+          0,
+          0.216,
+          -0.232
+        ],
+        "size": [
+          0.54,
+          0.026,
+          0.009
+        ],
+        "mat": "support"
+      }
+    ],
+    "marine-indicator-tray": [
+      {
+        "name": "Corrosion resistant sample tray",
+        "shape": "box",
+        "at": [
+          0,
+          0.018,
+          0
+        ],
+        "size": [
+          0.62,
+          0.035,
+          0.51
+        ],
+        "mat": "marine"
+      },
+      {
+        "name": "Raised side rim",
+        "shape": "box",
+        "at": [
+          -0.3,
+          0.052,
+          0
+        ],
+        "size": [
+          0.016,
+          0.055,
+          0.49
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Raised side rim",
+        "shape": "box",
+        "at": [
+          0.3,
+          0.052,
+          0
+        ],
+        "size": [
+          0.016,
+          0.055,
+          0.49
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Raised end rim",
+        "shape": "box",
+        "at": [
+          0,
+          0.052,
+          -0.24
+        ],
+        "size": [
+          0.59,
+          0.055,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Raised end rim",
+        "shape": "box",
+        "at": [
+          0,
+          0.052,
+          0.24
+        ],
+        "size": [
+          0.59,
+          0.055,
+          0.015
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.275,
+          0.038,
+          -0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.275,
+          0.038,
+          0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          0.275,
+          0.038,
+          -0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          0.275,
+          0.038,
+          0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Drainage seam",
+        "shape": "box",
+        "at": [
+          -0.275,
+          0.038,
+          0
+        ],
+        "size": [
+          0.006,
+          0.003,
+          0.35
+        ],
+        "mat": "darksteel"
+      },
+      {
+        "name": "Drainage seam",
+        "shape": "box",
+        "at": [
+          0.275,
+          0.038,
+          0
+        ],
+        "size": [
+          0.006,
+          0.003,
+          0.35
+        ],
+        "mat": "darksteel"
+      }
+    ],
+    "reaction-rate-stand": [
+      {
+        "name": "Reaction stand base",
+        "shape": "box",
+        "at": [
+          0,
+          0.017,
+          0
+        ],
+        "size": [
+          0.63,
+          0.034,
+          0.51
+        ],
+        "mat": "rate"
+      },
+      {
+        "name": "Cast retort base",
+        "shape": "box",
+        "at": [
+          -0.23,
+          0.056,
+          -0.06
+        ],
+        "size": [
+          0.16,
+          0.033,
+          0.2
+        ],
+        "mat": "darksteel"
+      },
+      {
+        "name": "Retort stand upright",
+        "shape": "cylinder",
+        "at": [
+          -0.23,
+          0.346,
+          -0.09
+        ],
+        "radius": 0.012,
+        "height": 0.56,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Clamp arm",
+        "shape": "cylinder",
+        "at": [
+          -0.137,
+          0.375,
+          -0.09
+        ],
+        "radius": 0.009,
+        "height": 0.2,
+        "mat": "polished",
+        "axis": "x"
+      },
+      {
+        "name": "Clamp boss",
+        "shape": "box",
+        "at": [
+          -0.23,
+          0.375,
+          -0.09
+        ],
+        "size": [
+          0.043,
+          0.047,
+          0.058
+        ],
+        "mat": "clamp"
+      },
+      {
+        "name": "Clamp screw head",
+        "shape": "cylinder",
+        "at": [
+          -0.23,
+          0.375,
+          -0.056
+        ],
+        "radius": 0.014,
+        "height": 0.012,
+        "mat": "darksteel",
+        "axis": "z"
+      },
+      {
+        "name": "Stand collar",
+        "shape": "cylinder",
+        "at": [
+          -0.23,
+          0.089,
+          -0.09
+        ],
+        "radius": 0.022,
+        "height": 0.028,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.275,
+          0.036,
+          -0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.275,
+          0.036,
+          0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          0.275,
+          0.036,
+          -0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Recessed worktop fastener",
+        "shape": "cylinder",
+        "at": [
+          0.275,
+          0.036,
+          0.205
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      }
+    ],
+    "chromatography-chamber": [
+      {
+        "name": "Preparation base",
+        "shape": "box",
+        "at": [
+          0,
+          0.016,
+          0
+        ],
+        "size": [
+          0.58,
+          0.032,
+          0.48
+        ],
+        "mat": "chrom"
+      },
+      {
+        "name": "Chamber mounting platform",
+        "shape": "box",
+        "at": [
+          0.09,
+          0.044,
+          -0.035
+        ],
+        "size": [
+          0.33,
+          0.025,
+          0.32
+        ],
+        "mat": "chromsteel"
+      },
+      {
+        "name": "Paper suspension crossbar",
+        "shape": "box",
+        "at": [
+          0.09,
+          0.472,
+          -0.035
+        ],
+        "size": [
+          0.22,
+          0.018,
+          0.025
+        ],
+        "mat": "polished"
+      },
+      {
+        "name": "Suspension clip",
+        "shape": "box",
+        "at": [
+          0.09,
+          0.436,
+          -0.02
+        ],
+        "size": [
+          0.036,
+          0.047,
+          0.022
+        ],
+        "mat": "clamp"
+      },
+      {
+        "name": "Platform screw",
+        "shape": "cylinder",
+        "at": [
+          -0.04,
+          0.059,
+          -0.165
+        ],
+        "radius": 0.007,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Platform screw",
+        "shape": "cylinder",
+        "at": [
+          -0.04,
+          0.059,
+          0.095
+        ],
+        "radius": 0.007,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Platform screw",
+        "shape": "cylinder",
+        "at": [
+          0.22,
+          0.059,
+          -0.165
+        ],
+        "radius": 0.007,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Platform screw",
+        "shape": "cylinder",
+        "at": [
+          0.22,
+          0.059,
+          0.095
+        ],
+        "radius": 0.007,
+        "height": 0.005,
+        "mat": "polished",
+        "axis": "y"
+      },
+      {
+        "name": "Non-slip mount",
+        "shape": "box",
+        "at": [
+          -0.05,
+          0.037,
+          -0.035
+        ],
+        "size": [
+          0.015,
+          0.008,
+          0.26
+        ],
+        "mat": "rubber"
+      },
+      {
+        "name": "Non-slip mount",
+        "shape": "box",
+        "at": [
+          0.23,
+          0.037,
+          -0.035
+        ],
+        "size": [
+          0.015,
+          0.008,
+          0.26
+        ],
+        "mat": "rubber"
+      }
+    ]
+  }
+}

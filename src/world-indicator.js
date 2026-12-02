@@ -1,3 +1,4 @@
+import {mountChemistryShell} from './chemistry-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
@@ -8,11 +9,12 @@ const bands=[0xd33b37,0xe35030,0xe68b38,0xe6bb43,0xd0ce52,0x9fbd55,0x65aa65,0x38
 export function indicatorApparatus(run,theme='lab'){
  const group=new THREE.Group(),parts=new Map(),{mesh,box,cyl,ring,vessel,screen,label}=instrumentKit(group,parts);
  // Wet bench, reagent shelf and marine sampling tray have deliberately different silhouettes.
+ const passive=[];
  const marine=theme==='ocean',alkali=theme==='chem',sx=marine?.07:alkali?-.075:0,sz=marine?-.015:.06,wx=marine?-.215:.225,wz=marine?.10:.105;
- box(.62,.035,.51,marine?0x829ba0:alkali?0xc1b9a5:0xd4d8cf,0,.018,0,undefined,marine?finish.steel:finish.ceramic);
- if(marine){for(const x of [-.30,.30])box(.016,.055,.49,0x9fb2b4,x,.052,0,undefined,finish.steel);for(const z of [-.24,.24])box(.59,.055,.015,0x9fb2b4,0,.052,z,undefined,finish.steel);}
- else if(alkali){box(.56,.035,.16,0xb4a78d,0,.185,-.16,undefined,finish.ceramic);for(const x of [-.25,.25])box(.035,.16,.16,0x757c76,x,.10,-.16,undefined,finish.steel);}
- else{box(.29,.029,.16,0x6d8183,-.14,.05,-.155,undefined,finish.plastic);}
+ passive.push(box(.62,.035,.51,marine?0x829ba0:alkali?0xc1b9a5:0xd4d8cf,0,.018,0,undefined,marine?finish.steel:finish.ceramic));
+ if(marine){for(const x of [-.30,.30])passive.push(box(.016,.055,.49,0x9fb2b4,x,.052,0,undefined,finish.steel));for(const z of [-.24,.24])passive.push(box(.59,.055,.015,0x9fb2b4,0,.052,z,undefined,finish.steel));}
+ else if(alkali){passive.push(box(.56,.035,.16,0xb4a78d,0,.185,-.16,undefined,finish.ceramic));for(const x of [-.25,.25])passive.push(box(.035,.16,.16,0x757c76,x,.10,-.16,undefined,finish.steel));}
+ else{passive.push(box(.29,.029,.16,0x6d8183,-.14,.05,-.155,undefined,finish.plastic));}
  const sampleBase=marine?.052:.038;
  box(.145,.045,.15,0x53676c,sx,sampleBase+.022,sz,'prepare',finish.plastic);
  // Open glass test tube, removable dropper and separate waste container.
@@ -44,7 +46,7 @@ export function indicatorApparatus(run,theme='lab'){
  for(let i=0;i<14;i++){ctx.fillStyle='#'+bands[i].toString(16).padStart(6,'0');ctx.fillRect(18+i*34,59,32,66);ctx.font='20px sans-serif';ctx.fillStyle='#293c40';ctx.fillText(String(i+1),34+i*34,151);}
  if(s.ph!==null){ctx.strokeStyle='#25393d';ctx.lineWidth=4;ctx.strokeRect(17+(s.ph-1)*34,55,34,74);}
  ctx.fillStyle='#293c40';ctx.font='bold 29px sans-serif';ctx.fillText(s.contaminated?'RESET SAMPLE':s.ph===null?'COMPARE SAMPLE COLOUR':'OBSERVED pH '+s.ph,256,215);tex.needsUpdate=true;}
- refresh();return {group,parts,refresh,animate(dt,reduced){if(reduced||pulse<=0){falling.visible=false;bulb.scale.y=1.35;pulse=0;return;}pulse=Math.max(0,pulse-Math.max(0,dt));const t=1-pulse/.42;const s=run.state();const sample=s.destination==='Sample tube';falling.visible=pulse>0;falling.position.set(sample?sx:wx,(sample?y+h+.12:sampleBase+.17)-.10*t,sample?sz:wz);falling.material.color.setHex(s.reagent==='water'?0x99bcca:0x936b45);bulb.scale.y=1.35-.23*Math.sin(t*Math.PI);},dispose(){group.removeFromParent();disposeAsset(group);}};
+ refresh();const shell=mountChemistryShell(group,marine?'marine-indicator-tray':alkali?'alkali-indicator-bench':'acid-indicator-rack',passive);return {group,parts,refresh,animate(dt,reduced){if(reduced||pulse<=0){falling.visible=false;bulb.scale.y=1.35;pulse=0;return;}pulse=Math.max(0,pulse-Math.max(0,dt));const t=1-pulse/.42;const s=run.state();const sample=s.destination==='Sample tube';falling.visible=pulse>0;falling.position.set(sample?sx:wx,(sample?y+h+.12:sampleBase+.17)-.10*t,sample?sz:wz);falling.material.color.setHex(s.reagent==='water'?0x99bcca:0x936b45);bulb.scale.y=1.35-.23*Math.sin(t*Math.PI);},dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldIndicator(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createIndicatorRun(q);if(!run)return null;

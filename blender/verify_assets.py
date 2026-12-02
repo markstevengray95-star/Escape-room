@@ -51,6 +51,9 @@ def main():
     if "--biology-apparatus" in sys.argv:
         ROOT=ROOT.parent/"biology-apparatus"
         EXPECTED=set(json.loads((ROOT.parents[2]/"src"/"biology-shells.json").read_text())["shells"])
+    if "--chemistry-apparatus" in sys.argv:
+        ROOT=ROOT.parent/"chemistry-apparatus"
+        EXPECTED=set(json.loads((ROOT.parents[2]/"src"/"chemistry-shells.json").read_text())["shells"])
     manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
     assert manifest["version"]==1, "Unexpected manifest version"
     assert set(manifest["assets"])==EXPECTED, "Missing or unexpected models"

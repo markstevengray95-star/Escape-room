@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const spec=JSON.parse(readFileSync(new URL('../src/chemistry-shells.json',import.meta.url),'utf8'));
+test('five distinct chemistry casings have bounded authored coordinates',()=>{assert.equal(Object.keys(spec.shells).length,5);for(const [id,rows] of Object.entries(spec.shells)){assert.ok(rows.length>=6,id);for(const p of rows){assert.ok(spec.palette[p.mat]);assert.ok(p.at.every(Number.isFinite));assert.ok(Math.abs(p.at[0])<=.36&&Math.abs(p.at[2])<=.325);if(p.shape==='box')assert.ok(p.size.every(v=>v>0));else assert.ok(p.radius>0&&p.height>0);}}});

@@ -1,0 +1,71 @@
+name: Build and publish Phase 42 apparatus packs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/biology-shells.json'
+      - 'src/chemistry-shells.json'
+      - 'blender/generate_biology_apparatus.py'
+      - 'blender/generate_chemistry_apparatus.py'
+      - '.github/workflows/publish-apparatus.yml'
+permissions:
+  contents: read
+concurrency:
+  group: phase42-apparatus-publish
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+      - name: Generate and verify both packs
+        run: |
+          for pack in biology chemistry; do
+            blender -b -t 2 --python-exit-code 1 --python "blender/generate_${pack}_apparatus.py"
+            python blender/verify_assets.py --"${pack}"-apparatus
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase42-verified-apparatus-packs
+          path: |
+            public/models/biology-apparatus/
+            public/models/chemistry-apparatus/
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: generate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: phase42-verified-apparatus-packs
+          path: public/models/
+      - name: Verify and publish only generated model packs
+        run: |
+          set -euo pipefail
+          python blender/verify_assets.py --biology-apparatus
+          python blender/verify_assets.py --chemistry-apparatus
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "Main has advanced; refusing to publish stale assets."
+            exit 1
+          fi
+          git add public/models/biology-apparatus/ public/models/chemistry-apparatus/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Install verified Phase 42 biology and chemistry Blender apparatus packs"
+          git push origin HEAD:main

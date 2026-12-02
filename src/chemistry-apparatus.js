@@ -1,22 +1,24 @@
+import {mountChemistryShell} from './chemistry-shell.js';
 import * as THREE from 'three';
 import {instrumentKit,finish} from './biology-visual-kit.js';
 import {disposeAsset} from './blender-assets.js';
 export function chemistryApparatus(run){
  const group=new THREE.Group(),parts=new Map(),{mesh,box,cyl,ring,vessel,screen,label}=instrumentKit(group,parts),rate=run.state().kind==='rate';
+ const passive=[];
  let liquid,baseline,front,spots=[],bubbles=[],readout,secondary;
  if(rate){
   // Asymmetrical clamped conical flask, water bath and a separate timing instrument.
-  box(.63,.034,.51,0xb8bdb4,0,.017,0,undefined,finish.ceramic);
+  passive.push(box(.63,.034,.51,0xb8bdb4,0,.017,0,undefined,finish.ceramic));
   box(.30,.08,.27,0xc3c9c4,-.035,.076,.015,'fix',finish.ceramic);
   vessel(-.035,.015,.123,.125,.117,'run',0xb2c9d3);
   const outer=[[0,0],[.071,0],[.077,.005],[.075,.025],[.028,.155],[.024,.19],[.024,.245],[.027,.247],[.027,.253],[.021,.253],[.019,.19],[.023,.154],[.069,.025],[.068,.009],[0,.009]];
   const flask=mesh(new THREE.LatheGeometry(outer.map(([x,y])=>new THREE.Vector2(x,y)),40),0xd1e6e6,-.035,.155,.015,'run',finish.glass);flask.renderOrder=4;
   liquid=mesh(new THREE.LatheGeometry([[0,0],[.066,0],[.069,.016],[.047,.079],[0,.079]].map(([x,y])=>new THREE.Vector2(x,y)),32),0xb5cbd0,-.035,.164,.015,'run',{transparent:true,opacity:.82,roughness:.2,depthWrite:false});liquid.renderOrder=3;
   for(let i=0;i<9;i++)bubbles.push(mesh(new THREE.SphereGeometry(.005,8,6),0xdce9db,-.035+(i%3-1)*.017,.185+Math.floor(i/3)*.02,.018+(i%2)*.012));
-  box(.16,.033,.20,0x566d74,-.23,.056,-.06,undefined,finish.steel);
-  cyl(.012,.56,0xa5afb1,-.23,.346,-.09,undefined,finish.steel);
-  const arm=cyl(.009,.20,0xa5afb1,-.137,.375,-.09,undefined,finish.steel);arm.rotation.z=Math.PI/2;
-  box(.043,.047,.058,0x687d83,-.23,.375,-.09,undefined,finish.steel);
+  passive.push(box(.16,.033,.20,0x566d74,-.23,.056,-.06,undefined,finish.steel));
+  passive.push(cyl(.012,.56,0xa5afb1,-.23,.346,-.09,undefined,finish.steel));
+  const arm=cyl(.009,.20,0xa5afb1,-.137,.375,-.09,undefined,finish.steel);arm.rotation.z=Math.PI/2;passive.push(arm);
+  passive.push(box(.043,.047,.058,0x687d83,-.23,.375,-.09,undefined,finish.steel));
   const clamp=ring(.029,.006,0x788d92,-.035,.378,.015,'run',finish.steel);
   cyl(.006,.29,0xc5dedf,.055,.333,.055,'temperature',finish.glass);cyl(.002,.18,0xbd6545,.055,.307,.055,'temperature');
   for(let i=0;i<6;i++)box(.009,.0015,.002,0x536168,.061,.24+i*.031,.061);
@@ -28,12 +30,12 @@ export function chemistryApparatus(run){
   for(let i=0;i<2;i++){vessel(.225,-.17+i*.085,.024,.073,.10,i?'change':'fix',0xc3c8ad);}
  }else{
   // Tall developing chamber with suspension clip and no generic monitor.
-  box(.58,.032,.48,0xd1c9b5,0,.016,0,undefined,finish.ceramic);
+  passive.push(box(.58,.032,.48,0xd1c9b5,0,.016,0,undefined,finish.ceramic));
   const x=.09,z=-.035,r=.142,h=.43,y=.055;
   const profile=[[0,0],[r-.004,0],[r,.005],[r,h],[r-.004,h],[r-.004,.007],[0,.007]];
   const glass=mesh(new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x,y)),40),0xd5e9e8,x,y,z,'level',finish.glass);glass.renderOrder=4;
   ring(r,.004,0xc9d9d7,x,y+h,z,'level',{...finish.glass,opacity:.8});
-  box(.33,.025,.32,0x798d91,x,.044,z,undefined,finish.steel);
+  passive.push(box(.33,.025,.32,0x798d91,x,.044,z,undefined,finish.steel));
   liquid=cyl(r-.007,1,0x93c4d3,x,y+.007,z,'level',{transparent:true,opacity:.52,depthWrite:false});liquid.renderOrder=2;
   // Physical ruler uses the same 5 mm/10 mm relation as the model.
   const scale=screen(.055,.125,x+r-.023,y+.064,z+.118,'level');const c=scale.ctx;c.fillStyle='#f0e9d7';c.fillRect(0,0,512,256);c.strokeStyle='#384b50';c.fillStyle='#384b50';c.lineWidth=5;c.font='36px sans-serif';for(let mm=0;mm<=30;mm+=5){const yy=235-mm*7;c.beginPath();c.moveTo(18,yy);c.lineTo(215,yy);c.stroke();c.fillText(String(mm),242,yy+9);}scale.texture.needsUpdate=true;
@@ -41,7 +43,7 @@ export function chemistryApparatus(run){
   baseline=box(.145,.003,.002,0x565b56,x,y+.046,z+.019,'pencil');
   front=box(.145,.002,.002,0x7ba7b1,x,y+.315,z+.019);
   for(let i=0;i<3;i++){const spot=mesh(new THREE.SphereGeometry(.012,14,8),[0x795694,0xc8874e,0x348695][i],x,y+.046,z+.019,'spot');spot.scale.set(1,.7,.12);spots.push(spot);}
-  box(.22,.018,.025,0x778b90,x,y+h-.013,z,undefined,finish.steel);box(.036,.047,.022,0x56686c,x,y+h-.049,z+.015,undefined,finish.steel);
+  passive.push(box(.22,.018,.025,0x778b90,x,y+h-.013,z,undefined,finish.steel));passive.push(box(.036,.047,.022,0x56686c,x,y+h-.049,z+.015,undefined,finish.steel));
   cyl(r+.007,.018,0x929e9e,x,y+h+.009,z,'run',finish.steel);
   // Separate preparation area with pencil and small capped ink bottle.
   box(.17,.014,.24,0xf5f0e4,-.207,.047,.075,'pencil',finish.ceramic);
@@ -63,5 +65,5 @@ export function chemistryApparatus(run){
   c.fillStyle='#f2ecdf';c.fillRect(0,0,512,256);c.fillStyle='#35494c';c.textAlign='center';c.font='bold 36px sans-serif';c.fillText('SAMPLE RECORD',256,51);c.font='32px sans-serif';c.fillText('Solvent: '+s.level+' mm',256,124);c.font='27px sans-serif';c.fillText(s.developed?'Three dye spots':s.level>=10?'Below baseline required':'Prepare paper',256,196);
  }
  readout.texture.needsUpdate=true;}
- refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
+ refresh();const shell=mountChemistryShell(group,rate?'reaction-rate-stand':'chromatography-chamber',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }

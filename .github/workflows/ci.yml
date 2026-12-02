@@ -1,7 +1,16 @@
 name: Browser build
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_run:
+    workflows: ['Build and publish Phase 42 apparatus packs']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
 jobs:
   validate:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +32,7 @@ jobs:
           if [ -f public/models/hero-finish/manifest.json ]; then python blender/verify_assets.py --hero-finish; fi
           if [ -f public/models/engineering-apparatus/manifest.json ]; then python blender/verify_assets.py --engineering-apparatus; fi
           if [ -f public/models/biology-apparatus/manifest.json ]; then python blender/verify_assets.py --biology-apparatus; fi
+          if [ -f public/models/chemistry-apparatus/manifest.json ]; then python blender/verify_assets.py --chemistry-apparatus; fi
       - name: Install browser test runner
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.51.1
