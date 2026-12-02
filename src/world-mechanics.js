@@ -1,3 +1,4 @@
+import {apparatusSound} from './apparatus-audio.js';
 import {mountPhysicsShell} from './physics-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
@@ -46,7 +47,7 @@ export function mechanicsApparatus(run){
   for(const [view,value] of [[m,s.massReading===null?'— kg':s.massReading+' kg'],[f,s.forceReading===null?'— N':s.forceReading+' N']]){const c=view.ctx;c.fillStyle='#20313d';c.fillRect(0,0,512,256);c.fillStyle='#b4e3de';c.font='bold 92px monospace';c.textAlign='center';c.fillText(value,256,160);view.texture.needsUpdate=true;}
  }refresh();return {group,parts,refresh,animate(dt,reduced){if(!flame.visible||reduced){flame.scale.set(1,1,1);return;}phase+=Math.max(0,dt)*22;flame.scale.set(1+.07*Math.sin(phase),1+.09*Math.sin(phase*1.7),1+.05*Math.cos(phase));},dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldMechanics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+export function startWorldMechanics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false,onSound=()=>{}}){
  const run=createMechanicsRun(q);if(!run)return null;const view=apparatusMotion(mechanicsApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-mechanics';hud.className='world-experiment';hud.setAttribute('aria-label','Mechanics experiment controls');
@@ -55,8 +56,8 @@ export function startWorldMechanics(q,{scene,station,player,register,unregister,
  function refresh(){const s=run.state();view.refresh();el('title').textContent=s.thrust?'THRUSTER · LIVE APPARATUS':'WORK DONE · LIVE APPARATUS';el('step').textContent='Step '+Math.min(s.step+1,s.total)+' / '+s.total+(s.complete?' · complete':'');el('readings').textContent=s.readings.join(' · ')||'No readings collected yet.';el('meter').textContent=s.thrust?'Mass: '+(s.massReading??'—')+' kg · Force: '+(s.forceReading??'—')+' N':'Force: '+(s.forceReading??'—')+' N · Distance: '+s.distance.toFixed(1)+' m';
   el('zero').hidden=s.step!==0;el('attachment').hidden=!s.thrust||s.step>1;el('mass').hidden=!s.thrust||s.step!==1;el('fire').hidden=!s.thrust||s.step!==2;el('pull').hidden=s.thrust||s.step>1;el('force').hidden=s.thrust||s.step!==1;el('distance-group').hidden=s.thrust||s.step!==2;el('distance').value=s.distance;el('distance-value').textContent=s.distance.toFixed(1)+' m';el('record').hidden=s.step!==2;el('record').textContent=s.thrust?'Record resultant force':'Record distance';el('analyse').hidden=!s.complete;
  }
- function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
- function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
+ function act(action,value){if(closed)return;const before=run.state();el('feedback').textContent=run.act(action,value);refresh();onSound(apparatusSound(q,action,before,run.state()));}
+ function close(){if(closed)return;closed=true;onSound({cue:null,loop:null});for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  const actions={zero:['zero'],attach:['attach'],detach:['detach'],mass:['mass'],fire:['fire'],along:['pull','along'],sideways:['pull','sideways'],release:['pull','none'],force:['force'],record:['record'],reset:['reset']};
  for(const [id,args] of Object.entries(actions))el(id).onclick=()=>act(...args);
  el('distance').oninput=()=>act('distance',Number(el('distance').value));el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;

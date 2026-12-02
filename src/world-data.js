@@ -1,3 +1,4 @@
+import {apparatusSound} from './apparatus-audio.js';
 import {mountPhysicsShell} from './physics-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
@@ -53,15 +54,15 @@ export function dataApparatus(run){
  }
  refresh();const trackShell=initial.velocity?mountPhysicsShell(group,'motion-photogate-track',passive):null;return {group,parts,refresh,animate(dt,reduced){if(!rotor)return;if(reduced){spin=0;rotor.rotation.x=0;return;}if(run.state().running){spin=(spin+Math.max(0,dt)*12)%(Math.PI*2);rotor.rotation.x=spin;}},dispose(){trackShell?.close();shell?.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldData(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+export function startWorldData(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false,onSound=()=>{}}){
  const run=createDataRun(q);if(!run)return null;const view=apparatusMotion(dataApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-data';hud.className='world-experiment';hud.setAttribute('aria-label','Data logger controls');
  hud.innerHTML='<strong id="wl-title"></strong><p id="wl-step"></p><p id="wl-readings"></p><p id="wl-meter"></p><button id="wl-zero">Reset recorder</button><button id="wl-start">Start device / recording</button><div id="wl-time-group"><label for="wl-time">Simulated elapsed time (s)</label><input id="wl-time" type="range" min="0" value="0" step="1"><output id="wl-time-value">0 s</output><button id="wl-advance">Advance 1 second</button></div><button id="wl-record">Record final reading</button><button id="wl-reset">Clear investigation</button><button id="wl-analyse" class="primary">Analyse evidence</button><p id="wl-feedback" role="status"></p><div class="wm-exits"><button id="wl-guided">Guided alternative</button><button id="wl-close">Leave apparatus</button></div>';
  document.body.append(hud);const el=id=>hud.querySelector('#wl-'+id);let closed=false;
  function refresh(){const s=run.state();view.refresh();el('title').textContent=s.device.toUpperCase()+' · LIVE DATA';el('step').textContent='Step '+Math.min(s.step+1,s.total)+' / '+s.total+(s.complete?' · complete':'');el('readings').textContent=s.readings.join(' · ')||'No readings collected yet.';el('meter').textContent='Time: '+s.time+' s · '+(s.velocity?'Velocity: '+(s.value===null?'—':s.value+' m/s'):'Power: '+(s.power===null?'—':s.power+' W'));el('zero').hidden=s.step!==0;el('start').hidden=s.step!==1;el('time-group').hidden=s.step!==2;el('time').max=s.maxTime;el('time').value=s.time;el('time-value').textContent=s.time+' s (record at '+s.target+' s)';el('record').hidden=s.step!==2;el('analyse').hidden=!s.complete;}
- function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
- function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
+ function act(action,value){if(closed)return;const before=run.state();el('feedback').textContent=run.act(action,value);refresh();onSound(apparatusSound(q,action,before,run.state()));}
+ function close(){if(closed)return;closed=true;onSound({cue:null,loop:null});for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  for(const id of ['zero','start','record','reset'])el(id).onclick=()=>act(id);
  el('advance').onclick=()=>act('time',run.state().time+1);el('time').oninput=()=>act('time',Number(el('time').value));
  el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;

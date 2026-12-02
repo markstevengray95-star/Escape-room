@@ -1,3 +1,4 @@
+import {apparatusSound} from './apparatus-audio.js';
 import {mountPhysicsShell} from './physics-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
@@ -47,7 +48,7 @@ export function densityApparatus(run,theme='lab'){
  }
  refresh();const shell=mountPhysicsShell(group,stone?'density-stone-base':ice?'density-polar-base':marine?'density-marine-base':'density-lab-base',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldDensity(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+export function startWorldDensity(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false,onSound=()=>{}}){
  const run=createDensityRun(q);if(!run)return null;const view=apparatusMotion(densityApparatus(run,q.id.split('-')[1]),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-density';hud.className='world-experiment';hud.setAttribute('aria-label','Density experiment controls');
@@ -56,8 +57,8 @@ export function startWorldDensity(q,{scene,station,player,register,unregister,on
  function refresh(){const s=run.state();view.refresh();el('step').textContent='Step '+Math.min(s.step+1,s.total)+' / '+s.total+(s.complete?' · complete':'');el('readings').textContent=s.readings.join(' · ')||'No readings collected yet.';const fmt=n=>Number(n.toFixed(2));el('meter').textContent='Balance: '+(s.massReading===null?'—':s.massReading+' g')+' · Volume: '+(s.displacement?(s.eye==='above'&&s.step===2?'parallax error':fmt(s.waterReading)+' cm³'):s.calibratedReading===null?'—':s.calibratedReading+' cm³');
   el('places').hidden=s.step>1;el('tare').hidden=s.step!==0;el('mass').hidden=s.step!==1;el('eye').hidden=!s.displacement||s.step!==2;el('initial').hidden=!s.displacement||s.step!==2;el('depth-group').hidden=!s.displacement||s.step!==3||s.complete;el('final').hidden=!s.displacement||s.step!==3||s.complete;el('sensor').hidden=s.displacement||s.step!==2;el('volume').hidden=s.displacement||s.step!==2;el('depth').value=s.depth;el('depth-value').textContent=s.depth+'%';el('analyse').hidden=!s.complete;el('level').setAttribute('aria-pressed',String(s.eye==='level'));el('above').setAttribute('aria-pressed',String(s.eye==='above'));
  }
- function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
- function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
+ function act(action,value){if(closed)return;const before=run.state();el('feedback').textContent=run.act(action,value);refresh();onSound(apparatusSound(q,action,before,run.state()));}
+ function close(){if(closed)return;closed=true;onSound({cue:null,loop:null});for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  const actions={balance:['move','balance'],tray:['move','tray'],tare:['tare'],mass:['mass'],level:['eye','level'],above:['eye','above'],initial:['initial'],final:['final'],sensor:['move','sensor'],volume:['volume'],reset:['reset']};
  for(const [id,args] of Object.entries(actions))el(id).onclick=()=>act(...args);
  el('depth').oninput=()=>act('depth',Number(el('depth').value));

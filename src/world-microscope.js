@@ -1,3 +1,4 @@
+import {apparatusSound} from './apparatus-audio.js';
 import {mountBiologyShell} from './biology-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
@@ -46,15 +47,15 @@ export function microscopeApparatus(run,clinical=false){
  }
  refresh();const shell=mountBiologyShell(group,clinical?'cell-imaging-microscope':'compound-microscope',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldMicroscope(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+export function startWorldMicroscope(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false,onSound=()=>{}}){
  const run=createMicroscopeRun(q);if(!run)return null;
  const view=apparatusMotion(microscopeApparatus(run,q.id==='aqa-bio-0'),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-microscope';hud.setAttribute('aria-label','Microscope controls');hud.innerHTML='<strong>MICROSCOPE · LIVE APPARATUS</strong><p id="wm-step"></p><p id="wm-readings"></p><button id="wm-insert">Insert prepared slide</button><label for="wm-focus">Fine focus adjustment</label><input id="wm-focus" type="range" min="0" max="100" value="15"><output id="wm-value">15%</output><button id="wm-record">Record sharp image</button><button id="wm-measure">Read calibrated image scale</button><button id="wm-analyse" class="primary">Analyse evidence</button><p id="wm-feedback" role="status"></p><div class="wm-exits"><button id="wm-guided">Guided alternative</button><button id="wm-close">Leave apparatus</button></div>';
  document.body.append(hud);const el=id=>hud.querySelector('#wm-'+id);let closed=false;
  function refresh(){const s=run.state();view.refresh();el('step').textContent='Step '+Math.min(s.step+1,s.total)+' / '+s.total+(s.complete?' · complete':'');el('readings').textContent=s.readings.join(' · ')||'No readings collected yet.';el('insert').hidden=s.step!==0;el('focus').disabled=s.step!==1;el('value').textContent=s.focus+'%';el('focus').value=s.focus;el('record').hidden=s.step!==1;el('measure').hidden=s.step!==2||s.complete;el('analyse').hidden=!s.complete;}
- function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
- function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
+ function act(action,value){if(closed)return;const before=run.state();el('feedback').textContent=run.act(action,value);refresh();onSound(apparatusSound(q,action,before,run.state()));}
+ function close(){if(closed)return;closed=true;onSound({cue:null,loop:null});for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  el('insert').onclick=()=>act('insert');el('focus').oninput=()=>act('focus',Number(el('focus').value));el('record').onclick=()=>act('record');el('measure').onclick=()=>act('measure');el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
  refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(action){const s=run.state();if(action==='focus')act('focus',s.focus>=100?0:s.focus+5);else if(action==='screen')act(s.step===1?'record':'measure');else act(action);}};
 }

@@ -1,3 +1,4 @@
+import {apparatusSound} from './apparatus-audio.js';
 import {mountPhysicsShell} from './physics-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
@@ -47,15 +48,15 @@ export function opticsApparatus(run){
  }
  refresh();const shell=mountPhysicsShell(group,'refraction-ray-board',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldOptics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+export function startWorldOptics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false,onSound=()=>{}}){
  const run=createOpticsRun(q);if(!run)return null;const view=apparatusMotion(opticsApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-optics';hud.className='world-experiment';hud.setAttribute('aria-label','Optics experiment controls');
  hud.innerHTML='<strong>REFRACTION · LIVE APPARATUS</strong><p id="wo-step"></p><p id="wo-readings"></p><p id="wo-meter"></p><div id="wo-angle-group"><label for="wo-angle">Incident angle to normal (°)</label><input id="wo-angle" type="range" min="0" max="85" value="0"><output id="wo-angle-value">0°</output></div><div id="wo-glass-group" class="wm-exits"><button id="wo-insert">Insert glass block</button><button id="wo-remove">Remove glass block</button></div><button id="wo-record">Record reading</button><button id="wo-reset">Reset investigation</button><button id="wo-analyse" class="primary">Analyse evidence</button><p id="wo-feedback" role="status"></p><div class="wm-exits"><button id="wo-guided">Guided alternative</button><button id="wo-close">Leave apparatus</button></div>';
  document.body.append(hud);const el=id=>hud.querySelector('#wo-'+id);let closed=false;
  function refresh(){const s=run.state();view.refresh();el('step').textContent='Step '+Math.min(s.step+1,s.total)+' / '+s.total+(s.complete?' · complete':'');el('readings').textContent=s.readings.join(' · ')||'No readings collected yet.';el('meter').textContent='Incident: '+s.angle+'° · '+(s.inserted?'Refracted: '+s.ray.refracted.toFixed(1)+'° · Emergent: '+s.ray.emergent+'°':'Glass block removed');el('angle-group').hidden=s.step!==0;el('angle').value=s.angle;el('angle-value').textContent=s.angle+'°';el('glass-group').hidden=s.step!==1;el('insert').setAttribute('aria-pressed',String(s.inserted));el('remove').setAttribute('aria-pressed',String(!s.inserted));el('record').hidden=s.complete;el('record').textContent=s.step===0?'Record incident angle':'Record refraction observation';el('analyse').hidden=!s.complete;}
- function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
- function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
+ function act(action,value){if(closed)return;const before=run.state();el('feedback').textContent=run.act(action,value);refresh();onSound(apparatusSound(q,action,before,run.state()));}
+ function close(){if(closed)return;closed=true;onSound({cue:null,loop:null});for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  for(const id of ['insert','remove','record','reset'])el(id).onclick=()=>act(id);
  el('angle').oninput=()=>act('angle',Number(el('angle').value));el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
  refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(action){const s=run.state();if(action==='angle')act('angle',s.angle>=85?0:s.angle+5);else if(action==='glass')act(s.inserted?'remove':'insert');else act(action);}};

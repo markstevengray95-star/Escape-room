@@ -1,3 +1,4 @@
+import {apparatusSound} from './apparatus-audio.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ export function analysisApparatus(run){
   graph.texture.needsUpdate=true;const t=tag.ctx;t.fillStyle='#283e48';t.fillRect(0,0,512,256);t.fillStyle='#b1e2cd';t.font='bold 36px sans-serif';t.textAlign='center';t.fillText(s.scanned?'CO₂ DETECTED':s.port==='Sample port'?'SENSOR CONNECTED':'ATTACH CLEAN SENSOR',256,145);tag.texture.needsUpdate=true;
  }refresh();return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldAnalysis(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+export function startWorldAnalysis(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false,onSound=()=>{}}){
  const run=createAnalysisRun(q);if(!run)return null;const view=apparatusMotion(analysisApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);for(const [m,a] of view.parts)register(m,a);
  const hud=document.createElement('section');hud.id='world-analysis';hud.className='world-experiment';hud.setAttribute('aria-label','Scientific analysis controls');
  hud.innerHTML='<strong id="wa-title"></strong><p id="wa-step"></p><p id="wa-readings"></p><div id="wa-controls"></div><p id="wa-feedback" role="status"></p><button id="wa-reset">Reset investigation</button><button id="wa-analyse" class="primary">Analyse evidence</button><div class="wm-exits"><button id="wa-guided">Guided alternative</button><button id="wa-close">Leave apparatus</button></div>';
@@ -39,8 +40,8 @@ export function startWorldAnalysis(q,{scene,station,player,register,unregister,o
  for(const [id,args] of Object.entries(actionMap)){const btn=el(id);if(btn)btn.onclick=()=>act(...args);}
  for(const id of ['temperature','level']){const input=el(id);if(input)input.oninput=()=>act(id,Number(input.value));}}
  for(const id of ['temperature','level'])if(el(id)){el(id).value=s[id];el('value').textContent=s[id]+(id==='temperature'?' °C':' mm');}}
- function act(a,v){if(closed)return;el('feedback').textContent=run.act(a,v);refresh();}
- function close(){if(closed)return;closed=true;for(const m of view.parts.keys())unregister(m);view.dispose();hud.remove();onExit();}
+ function act(a,v){if(closed)return;const before=run.state();el('feedback').textContent=run.act(a,v);refresh();onSound(apparatusSound(q,a,before,run.state()));}
+ function close(){if(closed)return;closed=true;onSound({cue:null,loop:null});for(const m of view.parts.keys())unregister(m);view.dispose();hud.remove();onExit();}
  el('reset').onclick=()=>act('reset');el('analyse').onclick=()=>{if(!run.state().complete)return;const e=run.evidence();close();onComplete(e);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
  refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(a){const s=run.state();if(a==='temperature')act(a,s.temperature>=100?0:s.temperature+5);else if(a==='level')act(a,s.level>=30?0:s.level+5);else if(a==='sensor')act('port',s.port==='Sample port'?'Storage tray':'Sample port');else if(actionMap[a])act(...actionMap[a]);}};
 }

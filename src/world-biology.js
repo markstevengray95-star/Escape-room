@@ -1,3 +1,4 @@
+import {apparatusSound} from './apparatus-audio.js';
 import {mountBiologyShell} from './biology-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
@@ -58,7 +59,7 @@ export function biologyApparatus(run){
  }
  refresh();const shell=mountBiologyShell(group,enzyme?'enzyme-water-bath':'osmosis-weighing',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldBiology(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+export function startWorldBiology(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false,onSound=()=>{}}){
  const run=createBiologyRun(q);if(!run)return null;const view=apparatusMotion(biologyApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-biology';hud.className='world-experiment';hud.setAttribute('aria-label','Biology experiment controls');
@@ -68,8 +69,8 @@ export function startWorldBiology(q,{scene,station,player,register,unregister,on
   el('fix').hidden=!s.enzyme||s.step!==0;for(const id of ['change','temperature-group','run','record'])el(id).hidden=!s.enzyme||s.step===0||s.complete;el('temperature').value=s.temperature;el('temperature-value').textContent=s.temperature+' °C';
   el('places').hidden=s.enzyme||s.complete;el('balance').hidden=s.step===1;el('water').hidden=s.step!==1;el('salt').hidden=s.step!==1;el('paper').hidden=s.step!==2;el('initial').hidden=s.enzyme||s.step!==0;el('wait').hidden=s.enzyme||s.step!==1;el('blot').hidden=s.enzyme||s.step!==2;el('final').hidden=s.enzyme||s.step!==2;el('analyse').hidden=!s.complete;
  }
- function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
- function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
+ function act(action,value){if(closed)return;const before=run.state();el('feedback').textContent=run.act(action,value);refresh();onSound(apparatusSound(q,action,before,run.state()));}
+ function close(){if(closed)return;closed=true;onSound({cue:null,loop:null});for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  const actions={fix:['fix'],change:['change'],run:['run'],record:['record'],balance:['move','balance'],water:['move','water'],salt:['move','salt'],paper:['move','paper'],tray:['move','tray'],initial:['initial'],wait:['wait'],blot:['blot'],final:['final'],reset:['reset']};
  for(const [id,args] of Object.entries(actions))el(id).onclick=()=>act(...args);
  el('temperature').oninput=()=>act('temperature',Number(el('temperature').value));el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;

@@ -1,3 +1,4 @@
+import {apparatusSound} from './apparatus-audio.js';
 import {mountChemistryShell} from './chemistry-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
@@ -48,7 +49,7 @@ export function indicatorApparatus(run,theme='lab'){
  ctx.fillStyle='#293c40';ctx.font='bold 29px sans-serif';ctx.fillText(s.contaminated?'RESET SAMPLE':s.ph===null?'COMPARE SAMPLE COLOUR':'OBSERVED pH '+s.ph,256,215);tex.needsUpdate=true;}
  refresh();const shell=mountChemistryShell(group,marine?'marine-indicator-tray':alkali?'alkali-indicator-bench':'acid-indicator-rack',passive);return {group,parts,refresh,animate(dt,reduced){if(reduced||pulse<=0){falling.visible=false;bulb.scale.y=1.35;pulse=0;return;}pulse=Math.max(0,pulse-Math.max(0,dt));const t=1-pulse/.42;const s=run.state();const sample=s.destination==='Sample tube';falling.visible=pulse>0;falling.position.set(sample?sx:wx,(sample?y+h+.12:sampleBase+.17)-.10*t,sample?sz:wz);falling.material.color.setHex(s.reagent==='water'?0x99bcca:0x936b45);bulb.scale.y=1.35-.23*Math.sin(t*Math.PI);},dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldIndicator(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+export function startWorldIndicator(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false,onSound=()=>{}}){
  const run=createIndicatorRun(q);if(!run)return null;
  const view=apparatusMotion(indicatorApparatus(run,q.id.split('-')[1]),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
@@ -56,8 +57,8 @@ export function startWorldIndicator(q,{scene,station,player,register,unregister,
  hud.innerHTML='<strong>INDICATOR TEST · LIVE APPARATUS</strong><p id="wi-step"></p><p id="wi-readings"></p><button id="wi-prepare">Prepare clean sample tube</button><div id="wi-reagents" class="wm-exits"><button id="wi-universal">Universal indicator</button><button id="wi-water">Distilled water</button></div><div id="wi-destinations" class="wm-exits"><button id="wi-sample">Move to sample tube</button><button id="wi-waste">Move to waste tray</button></div><button id="wi-drop">Add a drop</button><button id="wi-record">Record pH observation</button><button id="wi-reset">Rinse and reset sample</button><button id="wi-analyse" class="primary">Analyse evidence</button><p id="wi-feedback" role="status"></p><div class="wm-exits"><button id="wi-guided">Guided alternative</button><button id="wi-close">Leave apparatus</button></div>';
  document.body.append(hud);const el=id=>hud.querySelector('#wi-'+id);let closed=false;
  function refresh(){const s=run.state();view.refresh();el('step').textContent='Step '+Math.min(s.step+1,s.total)+' / '+s.total+(s.complete?' · complete':'');el('readings').textContent=s.readings.join(' · ')||'No readings collected yet.';el('prepare').hidden=s.step!==0;for(const id of ['reagents','destinations','drop','record','reset'])el(id).hidden=s.step!==1;el('universal').setAttribute('aria-pressed',String(s.reagent==='universal'));el('water').setAttribute('aria-pressed',String(s.reagent==='water'));el('sample').setAttribute('aria-pressed',String(s.destination==='Sample tube'));el('waste').setAttribute('aria-pressed',String(s.destination==='Waste tray'));el('analyse').hidden=!s.complete;}
- function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
- function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
+ function act(action,value){if(closed)return;const before=run.state();el('feedback').textContent=run.act(action,value);refresh();onSound(apparatusSound(q,action,before,run.state()));}
+ function close(){if(closed)return;closed=true;onSound({cue:null,loop:null});for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  const actions={prepare:['prepare'],universal:['select','universal'],water:['select','water'],sample:['place','Sample tube'],waste:['place','Waste tray'],drop:['drop'],record:['record'],reset:['reset']};
  for(const [id,args] of Object.entries(actions))el(id).onclick=()=>act(...args);
  el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
