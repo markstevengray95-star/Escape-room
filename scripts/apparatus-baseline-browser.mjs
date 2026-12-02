@@ -1,5 +1,5 @@
 import {chromium} from 'playwright';import {createServer} from 'vite';import assert from 'node:assert/strict';import {mkdirSync,writeFileSync} from 'node:fs';
-import {apparatusDesigns} from '../src/apparatus-designs.js';
+import {apparatusDesigns,visualBudgets} from '../src/apparatus-designs.js';
 const vite=await createServer({server:{host:'127.0.0.1',port:4189,strictPort:true},plugins:[{name:'visual-baseline',configureServer(server){server.middlewares.use('/apparatus-baseline',(req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#152831"><script type="module">import "/src/style.css";</script></body></html>');});}}]});
 let browser;
 try{await vite.listen();browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await browser.newPage({viewport:{width:1000,height:700}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4189/apparatus-baseline');
