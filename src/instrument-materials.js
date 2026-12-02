@@ -4,6 +4,7 @@ export const SURFACE_SIZE=128;
 export const surfaceKinds=Object.freeze(['steel','ceramic','plastic','rubber','stone']);
 const textureCache=new Map();
 let quality='standard';
+export const instrumentQuality=()=>quality;
 export function surfacePixels(kind,channel='roughness'){
  const n=SURFACE_SIZE,data=new Uint8Array(n*n*4),index=surfaceKinds.indexOf(kind);
  if(index<0)throw Error('Unknown surface '+kind);

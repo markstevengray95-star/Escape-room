@@ -1,11 +1,11 @@
 import {instrumentMaterial} from './instrument-materials.js';
 import * as THREE from 'three';
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {detailBox,batchFurniture} from './instrument-geometry.js';
 const palette={lab:[0xd9ddd6,0x697a80],bio:[0xe0e6de,0x78958e],chem:[0xc1b59a,0x6c7775],space:[0x8799ac,0x46576a],blackout:[0x77838b,0x39454b],tomb:[0xae9572,0x6e5942],ocean:[0x80a1a5,0x3c6772],climate:[0xc6d6d9,0x597587]};
 export function stationFurniture(p,room){
  const group=new THREE.Group(),parts=[];group.position.set(p.x,0,p.z);
  const [top,frame]=palette[room]||palette.lab,w=p.width,d=p.depth,h=p.surface-.045,style=p.style;
- const box=(name,a,b,c,x,y,z,color,metalness=0,roughness=.55)=>{const m=new THREE.Mesh(new RoundedBoxGeometry(a,b,c,1,Math.min(.012,a/4,b/4,c/4)),instrumentMaterial(color,{metalness,roughness,...(name==='Working surface'&&room==='tomb'?{surface:'stone'}:{})}));m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);parts.push(m);return m;};
+ const box=(name,a,b,c,x,y,z,color,metalness=0,roughness=.55)=>{const m=new THREE.Mesh(detailBox(a,b,c,.012),instrumentMaterial(color,{metalness,roughness,...(name==='Working surface'&&room==='tomb'?{surface:'stone'}:{})}));m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);parts.push(m);return m;};
  const stone=room==='tomb';
  const foot=(x,z)=>{box('Foot',.10,.028,.10,x,.014,z,0x34434a,.18,.78);box('Leg',.058,h-.1,.058,x,(h-.1)/2+.028,z,frame,.45,.43);};
  const legs=()=>{for(const x of [-w/2+.075,w/2-.075])for(const z of [-d/2+.075,d/2-.075])foot(x,z);};
@@ -33,5 +33,5 @@ export function stationFurniture(p,room){
   if(stone){box('Stone plinth',w*.87,h*.90,d*.86,0,h*.48,0,frame,0,.93);box('Stone lip',w*.95,.09,d*.94,0,.075,0,top,0,.92);}
   else {legs();box('Field equipment shelf',w*.86,.04,d*.72,0,h*.35,0,frame,.18,.6);}
  }
- return {group,parts};
+ return {group,parts:batchFurniture(group,parts)};
 }

@@ -4,7 +4,7 @@ const pose=o=>({p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()});
 const apply=(o,v)=>{o.position.copy(v.p);o.quaternion.copy(v.q);o.scale.copy(v.s);};
 const same=(a,b)=>a.p.distanceToSquared(b.p)<1e-12&&a.s.distanceToSquared(b.s)<1e-12&&Math.abs(a.q.dot(b.q))>1-1e-9;
 export function apparatusMotion(view,{reduced=false,duration=.28}={}){
- const nodes=[];view.group.traverse(o=>{if(o!==view.group)nodes.push(o);});
+ const nodes=[];view.group.traverse(o=>{if(o===view.group)return;for(let p=o;p&&p!==view.group;p=p.parent)if(p.userData.staticApparatusShell)return;nodes.push(o);});
  let active=[],elapsed=0,closed=false,targets=new Map(nodes.map(o=>[o,pose(o)]));
  const refresh=view.refresh.bind(view),dispose=view.dispose.bind(view);
  function update(){
