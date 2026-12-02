@@ -162,3 +162,7 @@ Phase 42 full automated validation passed at 9935bca (177 tests, all 24 installe
 ## 43.2a: searchable environmental storage
 
 Added three scenario-specific shallow wall-mounted storage sites per environment (24 planned), enabled in equipment or mystery missions. Deterministic placement checks existing collisions, gear, story sites and approach clearance. Animated hinged doors reveal readable optional scientific records, which must be opened before collection and are saved in shared team state and notebook. Server checks proximity and room membership through the existing action validator. No mandatory puzzle, score, deadline or collision changes. Added deterministic placement and immutable transition tests. Full CI and actual storage interaction review pending.
+
+## 43.3a: linked practical evidence reviews
+
+Phase 43.1 passed full CI. Added eight optional cross-investigation dossiers for standard GCSE missions with mystery, branching or repair enabled. Each dossier links two specific assigned practical question IDs and unlocks at the second station only after both canonical records exist in shared state. Review shows the actual recorded methods and readings, including randomised quantities, requires both conclusions to be selected and verifies them on the server using the stored records. Notebook lists prerequisites and unlocked station. No new mandatory gate, score change or custom/KS3 disruption. Separate sample/run caveats prevent unsupported scientific comparisons. Added eight-scenario state/assignment tests. Final CI and gameplay review pending.
