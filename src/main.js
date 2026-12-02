@@ -14,6 +14,7 @@ import {stationFurniture} from './station-furniture.js';
 import {stationFootprint} from './station-layouts.js';
 import {storyEnabled,storySites,storyRecords} from './story-model.js';
 import {heroFurniture} from './hero-props.js';
+import {buildArchitectureModules} from './architecture-modules.js';
 import {buildEnvironmentFinish} from './environment-finish.js';
 import {setGameInert,focusDialog,trapDialogTab,guideHTML} from './menu-accessibility.js';
 import {learningMode,learningHint} from './adaptive-learning.js';
@@ -158,7 +159,7 @@ for(const room of rooms){if(['ocean','climate'].includes(layout.id)){const sea=l
   contents.visible=false;group.visible=false;environmentModels.set(r.id,{site:r,group,door,contents,led});
  }
  for(const r of storySites(layout)){const group=new THREE.Group();group.position.set(r.x,1.57,r.z);group.rotation.y=r.inside>0?0:Math.PI;scene.add(group);const paper=r.kind==='handover',parts=[];cube(.28,.24,.34,0,-.12,-.20,0x465b61,{parent:group});parts.push(cube(.78,.58,.10,0,0,0,paper?0x5d625b:0x243b45,{parent:group}));if(paper){parts.push(cube(.61,.45,.025,0,0,.066,0xd6c8a5,{parent:group}));parts.push(cube(.25,.045,.04,0,.236,.075,0x8d9897,{parent:group}));for(let i=0;i<5;i++)parts.push(cube(.40-(i%3)*.06,.013,.012,-.035,.11-i*.065,.085,0x807969,{parent:group}));}else{parts.push(cube(.64,.36,.028,0,.055,.066,0x11292c,{parent:group,glow:0x123b3c}));for(let i=0;i<4;i++)parts.push(cube(.11+i*.075,.022,.012,-.12,.15-i*.062,.089,0x71b4ae,{parent:group}));for(let i=0;i<3;i++)parts.push(cube(.065,.04,.035,-.23+i*.12,-.21,.075,0x7b9197,{parent:group}));}const led=cube(.055,.055,.035,.32,.205,.085,0xd8a35c,{parent:group,glow:0x594019});parts.push(led);parts.push(label(paper?'SHIFT RECORD':r.kind==='review'?'INCIDENT REVIEW':'EVENT RECORDER',0,.42,.071,0,.40,group));const fault=new THREE.Group();group.add(fault);for(let i=0;i<3;i++){const scratch=cube(.12+i*.04,.012,.012,.17,-.04-i*.06,.088,0x8f6551,{parent:fault});scratch.rotation.z=-.4+i*.35;}fault.visible=!paper&&r.kind==='terminal';fault.traverse(o=>{if(o.isMesh)parts.push(o);});group.visible=false;interactable(r.id,r.title,parts);storyModels.set(r.id,{group,led,fault,record:r});}
- buildEnvironmentFinish(layout,scene);buildEnvironmentScenery(layout,scene);
+ buildEnvironmentFinish(layout,scene);buildEnvironmentScenery(layout,scene);buildArchitectureModules(layout,scene,{active:()=>epoch===assetGeneration,onLoaded:assetReady});
  spawnNPCs();
 }
 const net=network(),avatars=new Map(),npcs=new Map();let roleProfile=null,roleTeammates=[],teamCoordination=null,lastLobbyHTML='',multiplayer=false,teamRevision=-1,variant={exploration:false,voltage:12,resistance:4,current:3,suffix:'14',archiveDigit:'7'},serverRemaining=DURATION,serverPhase='lobby',polling=false,connectionFailures=0,connectionLost=false,actionPending=false,lastPoll=0,teamStarted=false,lastTeam=null,missionMeta=null,lastHint=0,teacherHint='',pausedOverlay=false;

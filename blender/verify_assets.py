@@ -57,6 +57,9 @@ def main():
     if "--physics-apparatus" in sys.argv:
         ROOT=ROOT.parent/"physics-apparatus"
         EXPECTED=set(json.loads((ROOT.parents[2]/"src"/"physics-shells.json").read_text())["shells"])
+    if "--architecture-modules" in sys.argv:
+        ROOT=ROOT.parent/"architecture-modules"
+        EXPECTED=set(json.loads((ROOT.parents[2]/"src"/"architecture-modules.json").read_text())["shells"])
     manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
     assert manifest["version"]==1, "Unexpected manifest version"
     assert set(manifest["assets"])==EXPECTED, "Missing or unexpected models"
@@ -83,6 +86,9 @@ def main():
         if "--hero-finish" in sys.argv:
             assert len(data)<=1_500_000, name+" exceeds detail budget"
             assert len(doc["meshes"])<=7, name+" exceeds material batch budget"
+        if "--architecture-modules" in sys.argv:
+            assert len(data)<=900_000, name+" exceeds architecture budget"
+            assert len(doc["meshes"])<=6, name+" exceeds material budget"
         print(name, len(data), "bytes;",len(doc["meshes"]),"meshes")
     print("PASS: all",len(EXPECTED),"Blender models verified")
 if __name__=="__main__": main()
