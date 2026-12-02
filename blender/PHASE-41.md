@@ -126,3 +126,7 @@ Phase 41.11 full CI passed (46866841372). Inspected its 24-view contact sheet an
 ## 41.13a: final release verification
 
 Phase 41.12 passed 166 unit tests, production build and the apparatus/browser checks preceding the performance gate. The visual baseline captured the 24 standard views, but a missing visualBudgets import prevented the new budget assertions and low-mode pass from running. Corrected the import without relaxing the thresholds. Vercel's production alias was READY for a9ff4f498a6b5c3ec8034644813f0513d2992c6f before this correction. Final CI and deployment commit verification remain required; actual classroom laptop FPS remains a manual acceptance check.
+
+## 42.1: bench-fitted apparatus installations
+
+Phase 41.13 production was READY at 391a272346275e0d1512f46c1c41dcb8a9f0756f, with final CI still running when this follow-up began. All nine world handlers now mount their interactive rigs using bench-specific measured bounds and a reserved envelope for moving components. The visual scale is capped at 1.48 and constrained by width, depth, height and facing angle; compact benches may require a reduction instead of an enlargement. Physics/evidence remains in local simulation coordinates, no station collision changes. Engineering Blender and procedural shells share the same parent transform. Added bounds and facing tests across all 88 stations and 16 viewing angles, plus visual baseline instrumentation to report actual scale. New CI/visual review pending; this is a spatial presentation improvement, not a claim that every rig is larger.

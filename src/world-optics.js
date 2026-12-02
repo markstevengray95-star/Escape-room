@@ -1,3 +1,4 @@
+import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import {instrumentMaterial} from './instrument-materials.js';
 import * as THREE from 'three';
@@ -46,7 +47,7 @@ export function opticsApparatus(run){
  refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldOptics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
- const run=createOpticsRun(q);if(!run)return null;const view=apparatusMotion(opticsApparatus(run),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const run=createOpticsRun(q);if(!run)return null;const view=apparatusMotion(opticsApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-optics';hud.className='world-experiment';hud.setAttribute('aria-label','Optics experiment controls');
  hud.innerHTML='<strong>REFRACTION · LIVE APPARATUS</strong><p id="wo-step"></p><p id="wo-readings"></p><p id="wo-meter"></p><div id="wo-angle-group"><label for="wo-angle">Incident angle to normal (°)</label><input id="wo-angle" type="range" min="0" max="85" value="0"><output id="wo-angle-value">0°</output></div><div id="wo-glass-group" class="wm-exits"><button id="wo-insert">Insert glass block</button><button id="wo-remove">Remove glass block</button></div><button id="wo-record">Record reading</button><button id="wo-reset">Reset investigation</button><button id="wo-analyse" class="primary">Analyse evidence</button><p id="wo-feedback" role="status"></p><div class="wm-exits"><button id="wo-guided">Guided alternative</button><button id="wo-close">Leave apparatus</button></div>';

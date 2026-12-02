@@ -1,3 +1,4 @@
+import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import {instrumentMaterial} from './instrument-materials.js';
 import * as THREE from 'three';
@@ -46,7 +47,7 @@ export function densityApparatus(run,theme='lab'){
  refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldDensity(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
- const run=createDensityRun(q);if(!run)return null;const view=apparatusMotion(densityApparatus(run,q.id.split('-')[1]),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const run=createDensityRun(q);if(!run)return null;const view=apparatusMotion(densityApparatus(run,q.id.split('-')[1]),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-density';hud.className='world-experiment';hud.setAttribute('aria-label','Density experiment controls');
  hud.innerHTML='<strong>DENSITY · LIVE APPARATUS</strong><p id="wd-step"></p><p id="wd-readings"></p><p id="wd-meter"></p><div id="wd-places" class="wm-exits"><button id="wd-balance">Place on balance</button><button id="wd-tray">Move to tray</button></div><button id="wd-tare">Zero empty balance</button><button id="wd-mass">Record mass</button><div id="wd-eye" class="wm-exits"><button id="wd-level">Eye level</button><button id="wd-above">Above meniscus</button></div><button id="wd-initial">Read initial volume</button><div id="wd-depth-group"><label for="wd-depth">Immersion depth</label><input id="wd-depth" type="range" min="0" max="100" step="5" value="0"><output id="wd-depth-value">0%</output></div><button id="wd-final">Record final volume</button><button id="wd-sensor">Place at volume sensor</button><button id="wd-volume">Record calibrated volume</button><button id="wd-reset">Reset investigation</button><button id="wd-analyse" class="primary">Analyse evidence</button><p id="wd-feedback" role="status"></p><div class="wm-exits"><button id="wd-guided">Guided alternative</button><button id="wd-close">Leave apparatus</button></div>';

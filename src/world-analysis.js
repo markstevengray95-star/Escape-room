@@ -1,3 +1,4 @@
+import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
@@ -27,7 +28,7 @@ export function analysisApparatus(run){
  }refresh();return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldAnalysis(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
- const run=createAnalysisRun(q);if(!run)return null;const view=apparatusMotion(analysisApparatus(run),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);for(const [m,a] of view.parts)register(m,a);
+ const run=createAnalysisRun(q);if(!run)return null;const view=apparatusMotion(analysisApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);for(const [m,a] of view.parts)register(m,a);
  const hud=document.createElement('section');hud.id='world-analysis';hud.className='world-experiment';hud.setAttribute('aria-label','Scientific analysis controls');
  hud.innerHTML='<strong id="wa-title"></strong><p id="wa-step"></p><p id="wa-readings"></p><div id="wa-controls"></div><p id="wa-feedback" role="status"></p><button id="wa-reset">Reset investigation</button><button id="wa-analyse" class="primary">Analyse evidence</button><div class="wm-exits"><button id="wa-guided">Guided alternative</button><button id="wa-close">Leave apparatus</button></div>';
  document.body.append(hud);const el=id=>hud.querySelector('#wa-'+id);let closed=false,controlKey='';

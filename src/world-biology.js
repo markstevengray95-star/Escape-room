@@ -1,3 +1,4 @@
+import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
@@ -56,7 +57,7 @@ export function biologyApparatus(run){
  refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldBiology(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
- const run=createBiologyRun(q);if(!run)return null;const view=apparatusMotion(biologyApparatus(run),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const run=createBiologyRun(q);if(!run)return null;const view=apparatusMotion(biologyApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-biology';hud.className='world-experiment';hud.setAttribute('aria-label','Biology experiment controls');
  hud.innerHTML='<strong id="wb-title"></strong><p id="wb-step"></p><p id="wb-readings"></p><p id="wb-meter"></p><button id="wb-fix">Match enzyme, substrate and pH</button><button id="wb-change">Change control variables</button><div id="wb-temperature-group"><label for="wb-temperature">Water bath temperature (°C)</label><input id="wb-temperature" type="range" min="0" max="100" value="20"><output id="wb-temperature-value">20 °C</output></div><button id="wb-run">Test fresh enzyme sample</button><button id="wb-record">Record observation</button><div id="wb-places" class="wm-exits"><button id="wb-balance">Place on balance</button><button id="wb-water">Place in pure water</button><button id="wb-salt">Place in salt solution</button><button id="wb-paper">Move to absorbent paper</button><button id="wb-tray">Move to tray</button></div><button id="wb-initial">Record initial mass</button><button id="wb-wait">Allow simulated immersion time</button><button id="wb-blot">Blot surface water</button><button id="wb-final">Record final mass</button><button id="wb-reset">Reset investigation</button><button id="wb-analyse" class="primary">Analyse evidence</button><p id="wb-feedback" role="status"></p><div class="wm-exits"><button id="wb-guided">Guided alternative</button><button id="wb-close">Leave apparatus</button></div>';

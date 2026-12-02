@@ -1,3 +1,4 @@
+import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import {instrumentMaterial} from './instrument-materials.js';
 import {drawEnergyInstrument} from './energy-instrument-displays.js';
@@ -52,7 +53,7 @@ export function dataApparatus(run){
  refresh();return {group,parts,refresh,animate(dt,reduced){if(!rotor)return;if(reduced){spin=0;rotor.rotation.x=0;return;}if(run.state().running){spin=(spin+Math.max(0,dt)*12)%(Math.PI*2);rotor.rotation.x=spin;}},dispose(){shell?.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldData(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
- const run=createDataRun(q);if(!run)return null;const view=apparatusMotion(dataApparatus(run),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const run=createDataRun(q);if(!run)return null;const view=apparatusMotion(dataApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-data';hud.className='world-experiment';hud.setAttribute('aria-label','Data logger controls');
  hud.innerHTML='<strong id="wl-title"></strong><p id="wl-step"></p><p id="wl-readings"></p><p id="wl-meter"></p><button id="wl-zero">Reset recorder</button><button id="wl-start">Start device / recording</button><div id="wl-time-group"><label for="wl-time">Simulated elapsed time (s)</label><input id="wl-time" type="range" min="0" value="0" step="1"><output id="wl-time-value">0 s</output><button id="wl-advance">Advance 1 second</button></div><button id="wl-record">Record final reading</button><button id="wl-reset">Clear investigation</button><button id="wl-analyse" class="primary">Analyse evidence</button><p id="wl-feedback" role="status"></p><div class="wm-exits"><button id="wl-guided">Guided alternative</button><button id="wl-close">Leave apparatus</button></div>';

@@ -1,3 +1,4 @@
+import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
@@ -47,7 +48,7 @@ export function indicatorApparatus(run,theme='lab'){
 }
 export function startWorldIndicator(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createIndicatorRun(q);if(!run)return null;
- const view=apparatusMotion(indicatorApparatus(run,q.id.split('-')[1]),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const view=apparatusMotion(indicatorApparatus(run,q.id.split('-')[1]),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-indicator';hud.className='world-experiment';hud.setAttribute('aria-label','Indicator experiment controls');
  hud.innerHTML='<strong>INDICATOR TEST · LIVE APPARATUS</strong><p id="wi-step"></p><p id="wi-readings"></p><button id="wi-prepare">Prepare clean sample tube</button><div id="wi-reagents" class="wm-exits"><button id="wi-universal">Universal indicator</button><button id="wi-water">Distilled water</button></div><div id="wi-destinations" class="wm-exits"><button id="wi-sample">Move to sample tube</button><button id="wi-waste">Move to waste tray</button></div><button id="wi-drop">Add a drop</button><button id="wi-record">Record pH observation</button><button id="wi-reset">Rinse and reset sample</button><button id="wi-analyse" class="primary">Analyse evidence</button><p id="wi-feedback" role="status"></p><div class="wm-exits"><button id="wi-guided">Guided alternative</button><button id="wi-close">Leave apparatus</button></div>';

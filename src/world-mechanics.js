@@ -1,3 +1,4 @@
+import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
@@ -44,7 +45,7 @@ export function mechanicsApparatus(run){
  }refresh();return {group,parts,refresh,animate(dt,reduced){if(!flame.visible||reduced){flame.scale.set(1,1,1);return;}phase+=Math.max(0,dt)*22;flame.scale.set(1+.07*Math.sin(phase),1+.09*Math.sin(phase*1.7),1+.05*Math.cos(phase));},dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldMechanics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
- const run=createMechanicsRun(q);if(!run)return null;const view=apparatusMotion(mechanicsApparatus(run),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const run=createMechanicsRun(q);if(!run)return null;const view=apparatusMotion(mechanicsApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-mechanics';hud.className='world-experiment';hud.setAttribute('aria-label','Mechanics experiment controls');
  hud.innerHTML='<strong id="wk-title"></strong><p id="wk-step"></p><p id="wk-readings"></p><p id="wk-meter"></p><button id="wk-zero">Zero empty sensor</button><div id="wk-attachment" class="wm-exits"><button id="wk-attach">Attach cargo</button><button id="wk-detach">Detach cargo</button></div><button id="wk-mass">Record mass</button><button id="wk-fire">Run thruster test</button><div id="wk-pull" class="wm-exits"><button id="wk-along">Pull along track</button><button id="wk-sideways">Pull sideways</button><button id="wk-release">Release load</button></div><button id="wk-force">Record force</button><div id="wk-distance-group"><label for="wk-distance">Distance along track (m)</label><input id="wk-distance" type="range" min="0" max="6" step="0.1" value="0"><output id="wk-distance-value">0.0 m</output></div><button id="wk-record">Record reading</button><button id="wk-reset">Reset investigation</button><button id="wk-analyse" class="primary">Analyse evidence</button><p id="wk-feedback" role="status"></p><div class="wm-exits"><button id="wk-guided">Guided alternative</button><button id="wk-close">Leave apparatus</button></div>';
