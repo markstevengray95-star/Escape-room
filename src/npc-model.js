@@ -1,3 +1,4 @@
+import {npcContext} from './npc-context.js';
 import {gearRequirement} from './gear-model.js';
 import {branchingEnabled,gateRequirements} from './branch-model.js';
 import {mysteryEnabled} from './mystery-model.js';
@@ -34,7 +35,10 @@ export function missionHint(state={},variant={},layout){
  return 'All your evidence is ready. Use the notebook at the '+theme.exit.toLowerCase()+'.';
 }
 export const npcStatusLines=['Excellent work. You completed the mission!','We are getting close to the deadline. Stay focused and finish the remaining checks.','All the assigned investigations are complete. Good work. Check the remaining evidence and the exit.','Good work restoring the power. Keep checking the evidence and equipment.','I am here if you need a pointer. Explore the facility and check your evidence notebook.'];
-export function npcDialogue(person,topic,{state,variant,layout,crisis}){
+export function npcDialogue(person,topic,{state,variant,layout,crisis,personIndex=0}){
+ const context=npcContext({state,variant,layout,crisis,personIndex});
+ if(!context.guidance&&['science','next'].includes(topic))topic='status';
+ if(topic==='evidence'||topic==='recovery'||topic==='status')return context[topic];
  if(topic==='story')return person.story;
  if(topic==='science')return person.science;
  if(topic==='next')return missionHint(state,variant,layout);
