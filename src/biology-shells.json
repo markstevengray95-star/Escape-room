@@ -1,0 +1,738 @@
+{
+  "version": 1,
+  "palette": {
+    "enamel": [
+      15197660,
+      0,
+      0.32
+    ],
+    "clinical": [
+      14805476,
+      0,
+      0.32
+    ],
+    "base": [
+      6651272,
+      0.22,
+      0.52
+    ],
+    "clinicalbase": [
+      12768462,
+      0.18,
+      0.48
+    ],
+    "rubber": [
+      2503226,
+      0,
+      0.88
+    ],
+    "steel": [
+      10202801,
+      0.75,
+      0.3
+    ],
+    "bath": [
+      13753304,
+      0,
+      0.34
+    ],
+    "recess": [
+      6520711,
+      0.68,
+      0.35
+    ],
+    "tray": [
+      8098458,
+      0.66,
+      0.4
+    ],
+    "drybase": [
+      12372936,
+      0,
+      0.43
+    ],
+    "edge": [
+      12766926,
+      0.72,
+      0.3
+    ]
+  },
+  "shells": {
+    "compound-microscope": [
+      {
+        "name": "Instrument foundation",
+        "shape": "box",
+        "at": [
+          0,
+          0.018,
+          0
+        ],
+        "size": [
+          0.61,
+          0.036,
+          0.53
+        ],
+        "mat": "base"
+      },
+      {
+        "name": "Cast foot",
+        "shape": "box",
+        "at": [
+          -0.095,
+          0.071,
+          0
+        ],
+        "size": [
+          0.33,
+          0.065,
+          0.36
+        ],
+        "mat": "enamel"
+      },
+      {
+        "name": "Elastomer foot pad",
+        "shape": "box",
+        "at": [
+          -0.095,
+          0.038,
+          0
+        ],
+        "size": [
+          0.31,
+          0.018,
+          0.34
+        ],
+        "mat": "rubber"
+      },
+      {
+        "name": "Swept cast arm",
+        "shape": "curve",
+        "points": [
+          [
+            -0.095,
+            0.1,
+            -0.12
+          ],
+          [
+            -0.095,
+            0.23,
+            -0.155
+          ],
+          [
+            -0.095,
+            0.43,
+            -0.14
+          ],
+          [
+            -0.095,
+            0.52,
+            -0.05
+          ],
+          [
+            -0.095,
+            0.52,
+            0.035
+          ]
+        ],
+        "radius": 0.047,
+        "mat": "enamel"
+      },
+      {
+        "name": "Binocular head",
+        "shape": "box",
+        "at": [
+          -0.095,
+          0.475,
+          0.035
+        ],
+        "size": [
+          0.16,
+          0.1,
+          0.16
+        ],
+        "mat": "enamel"
+      },
+      {
+        "name": "Optical head seam",
+        "shape": "box",
+        "at": [
+          -0.16999999999999998,
+          0.475,
+          0.035
+        ],
+        "size": [
+          0.008,
+          0.068,
+          0.13
+        ],
+        "mat": "rubber"
+      },
+      {
+        "name": "Optical head seam",
+        "shape": "box",
+        "at": [
+          -0.020000000000000004,
+          0.475,
+          0.035
+        ],
+        "size": [
+          0.008,
+          0.068,
+          0.13
+        ],
+        "mat": "rubber"
+      },
+      {
+        "name": "Condenser mounting collar",
+        "shape": "cylinder",
+        "at": [
+          -0.095,
+          0.19,
+          0.06
+        ],
+        "radius": 0.05,
+        "height": 0.037,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Base fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.22,
+          0.107,
+          0.115
+        ],
+        "radius": 0.008,
+        "height": 0.007,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Base fastener",
+        "shape": "cylinder",
+        "at": [
+          0.03,
+          0.107,
+          0.115
+        ],
+        "radius": 0.008,
+        "height": 0.007,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Rear access seam",
+        "shape": "box",
+        "at": [
+          -0.095,
+          0.15,
+          -0.183
+        ],
+        "size": [
+          0.065,
+          0.06,
+          0.008
+        ],
+        "mat": "rubber"
+      }
+    ],
+    "cell-imaging-microscope": [
+      {
+        "name": "Instrument foundation",
+        "shape": "box",
+        "at": [
+          0,
+          0.018,
+          0
+        ],
+        "size": [
+          0.61,
+          0.036,
+          0.53
+        ],
+        "mat": "clinicalbase"
+      },
+      {
+        "name": "Cast foot",
+        "shape": "box",
+        "at": [
+          0.075,
+          0.071,
+          0
+        ],
+        "size": [
+          0.33,
+          0.065,
+          0.36
+        ],
+        "mat": "clinical"
+      },
+      {
+        "name": "Elastomer foot pad",
+        "shape": "box",
+        "at": [
+          0.075,
+          0.038,
+          0
+        ],
+        "size": [
+          0.31,
+          0.018,
+          0.34
+        ],
+        "mat": "rubber"
+      },
+      {
+        "name": "Swept cast arm",
+        "shape": "curve",
+        "points": [
+          [
+            0.075,
+            0.1,
+            -0.12
+          ],
+          [
+            0.075,
+            0.23,
+            -0.155
+          ],
+          [
+            0.075,
+            0.43,
+            -0.14
+          ],
+          [
+            0.075,
+            0.52,
+            -0.05
+          ],
+          [
+            0.075,
+            0.52,
+            0.035
+          ]
+        ],
+        "radius": 0.047,
+        "mat": "clinical"
+      },
+      {
+        "name": "Binocular head",
+        "shape": "box",
+        "at": [
+          0.075,
+          0.475,
+          0.035
+        ],
+        "size": [
+          0.16,
+          0.1,
+          0.16
+        ],
+        "mat": "clinical"
+      },
+      {
+        "name": "Optical head seam",
+        "shape": "box",
+        "at": [
+          0,
+          0.475,
+          0.035
+        ],
+        "size": [
+          0.008,
+          0.068,
+          0.13
+        ],
+        "mat": "rubber"
+      },
+      {
+        "name": "Optical head seam",
+        "shape": "box",
+        "at": [
+          0.15,
+          0.475,
+          0.035
+        ],
+        "size": [
+          0.008,
+          0.068,
+          0.13
+        ],
+        "mat": "rubber"
+      },
+      {
+        "name": "Condenser mounting collar",
+        "shape": "cylinder",
+        "at": [
+          0.075,
+          0.19,
+          0.06
+        ],
+        "radius": 0.05,
+        "height": 0.037,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Base fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.05,
+          0.107,
+          0.115
+        ],
+        "radius": 0.008,
+        "height": 0.007,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Base fastener",
+        "shape": "cylinder",
+        "at": [
+          0.2,
+          0.107,
+          0.115
+        ],
+        "radius": 0.008,
+        "height": 0.007,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Rear access seam",
+        "shape": "box",
+        "at": [
+          0.075,
+          0.15,
+          -0.183
+        ],
+        "size": [
+          0.065,
+          0.06,
+          0.008
+        ],
+        "mat": "rubber"
+      }
+    ],
+    "enzyme-water-bath": [
+      {
+        "name": "Bath foundation",
+        "shape": "box",
+        "at": [
+          0,
+          0.023,
+          0
+        ],
+        "size": [
+          0.6,
+          0.045,
+          0.49
+        ],
+        "mat": "bath"
+      },
+      {
+        "name": "Recessed bath floor",
+        "shape": "box",
+        "at": [
+          -0.045,
+          0.192,
+          -0.055
+        ],
+        "size": [
+          0.36,
+          0.018,
+          0.26
+        ],
+        "mat": "recess"
+      },
+      {
+        "name": "Folded bath side",
+        "shape": "box",
+        "at": [
+          -0.21,
+          0.22,
+          -0.055
+        ],
+        "size": [
+          0.025,
+          0.085,
+          0.26
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Folded bath side",
+        "shape": "box",
+        "at": [
+          0.12,
+          0.22,
+          -0.055
+        ],
+        "size": [
+          0.025,
+          0.085,
+          0.26
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Folded bath rim",
+        "shape": "box",
+        "at": [
+          -0.045,
+          0.22,
+          -0.175
+        ],
+        "size": [
+          0.33,
+          0.085,
+          0.022
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Folded bath rim",
+        "shape": "box",
+        "at": [
+          -0.045,
+          0.22,
+          0.065
+        ],
+        "size": [
+          0.33,
+          0.085,
+          0.022
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Tube rack upright",
+        "shape": "box",
+        "at": [
+          -0.14,
+          0.25,
+          -0.045
+        ],
+        "size": [
+          0.023,
+          0.14,
+          0.025
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Tube rack upright",
+        "shape": "box",
+        "at": [
+          0.05,
+          0.25,
+          -0.045
+        ],
+        "size": [
+          0.023,
+          0.14,
+          0.025
+        ],
+        "mat": "steel"
+      },
+      {
+        "name": "Rim fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.21,
+          0.265,
+          -0.175
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "edge",
+        "axis": "y"
+      },
+      {
+        "name": "Rim fastener",
+        "shape": "cylinder",
+        "at": [
+          -0.21,
+          0.265,
+          0.065
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "edge",
+        "axis": "y"
+      },
+      {
+        "name": "Rim fastener",
+        "shape": "cylinder",
+        "at": [
+          0.12,
+          0.265,
+          -0.175
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "edge",
+        "axis": "y"
+      },
+      {
+        "name": "Rim fastener",
+        "shape": "cylinder",
+        "at": [
+          0.12,
+          0.265,
+          0.065
+        ],
+        "radius": 0.006,
+        "height": 0.005,
+        "mat": "edge",
+        "axis": "y"
+      },
+      {
+        "name": "Rear cooling seam",
+        "shape": "box",
+        "at": [
+          -0.045,
+          0.115,
+          -0.218
+        ],
+        "size": [
+          0.29,
+          0.035,
+          0.008
+        ],
+        "mat": "rubber"
+      }
+    ],
+    "osmosis-weighing": [
+      {
+        "name": "Dry and wet bench foundation",
+        "shape": "box",
+        "at": [
+          0,
+          0.02,
+          0
+        ],
+        "size": [
+          0.62,
+          0.04,
+          0.52
+        ],
+        "mat": "drybase"
+      },
+      {
+        "name": "Recessed wet tray",
+        "shape": "box",
+        "at": [
+          0.15,
+          0.058,
+          -0.095
+        ],
+        "size": [
+          0.28,
+          0.025,
+          0.3
+        ],
+        "mat": "tray"
+      },
+      {
+        "name": "Folded tray side",
+        "shape": "box",
+        "at": [
+          0.015,
+          0.083,
+          -0.095
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.3
+        ],
+        "mat": "edge"
+      },
+      {
+        "name": "Folded tray side",
+        "shape": "box",
+        "at": [
+          0.285,
+          0.083,
+          -0.095
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.3
+        ],
+        "mat": "edge"
+      },
+      {
+        "name": "Base screw",
+        "shape": "cylinder",
+        "at": [
+          -0.24,
+          0.043,
+          -0.19
+        ],
+        "radius": 0.008,
+        "height": 0.006,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Base screw",
+        "shape": "cylinder",
+        "at": [
+          -0.24,
+          0.043,
+          0.19
+        ],
+        "radius": 0.008,
+        "height": 0.006,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Base screw",
+        "shape": "cylinder",
+        "at": [
+          0.24,
+          0.043,
+          -0.19
+        ],
+        "radius": 0.008,
+        "height": 0.006,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Base screw",
+        "shape": "cylinder",
+        "at": [
+          0.24,
+          0.043,
+          0.19
+        ],
+        "radius": 0.008,
+        "height": 0.006,
+        "mat": "steel",
+        "axis": "y"
+      },
+      {
+        "name": "Tray rear lip",
+        "shape": "box",
+        "at": [
+          0.15,
+          0.083,
+          -0.24
+        ],
+        "size": [
+          0.27,
+          0.04,
+          0.012
+        ],
+        "mat": "edge"
+      }
+    ]
+  }
+}

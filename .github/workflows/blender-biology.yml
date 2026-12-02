@@ -1,0 +1,29 @@
+name: Generate Phase 42 Blender biology equipment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/biology-shells.json'
+      - 'blender/generate_biology_apparatus.py'
+      - '.github/workflows/blender-biology.yml'
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+      - name: Generate and verify biology casings
+        run: |
+          blender -b -t 2 --python-exit-code 1 --python blender/generate_biology_apparatus.py
+          python blender/verify_assets.py --biology-apparatus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase42-biology-blender
+          path: public/models/biology-apparatus/
+          if-no-files-found: error

@@ -1,3 +1,4 @@
+import {mountBiologyShell} from './biology-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
@@ -6,17 +7,18 @@ import {instrumentKit,finish} from './biology-visual-kit.js';
 import {createBiologyRun} from './world-biology-model.js';
 export function biologyApparatus(run){
  const group=new THREE.Group(),parts=new Map(),{mesh,box,cyl,ring,vessel,screen,label}=instrumentKit(group,parts),enzyme=run.state().enzyme;
+ const passive=[];
  let specimen,thermometer,bubbles=[],tubeLiquid,readout,observation;
  if(enzyme){
   // Recessed water bath in a cream enamel casing, with an integral control fascia.
-  box(.60,.045,.49,0xd1dbd8,0,.023,0,undefined,finish.ceramic);
+  passive.push(box(.60,.045,.49,0xd1dbd8,0,.023,0,undefined,finish.ceramic));
   box(.43,.14,.32,0xdcded5,-.045,.115,-.055,'fix',finish.ceramic);
-  box(.36,.018,.26,0x637f87,-.045,.192,-.055,undefined,finish.steel);
-  for(const x of [-.21,.12])box(.025,.085,.26,0x9baeb1,x,.22,-.055,undefined,finish.steel);
-  for(const z of [-.175,.065])box(.33,.085,.022,0x9baeb1,-.045,.22,z,undefined,finish.steel);
+  passive.push(box(.36,.018,.26,0x637f87,-.045,.192,-.055,undefined,finish.steel));
+  for(const x of [-.21,.12])passive.push(box(.025,.085,.26,0x9baeb1,x,.22,-.055,undefined,finish.steel));
+  for(const z of [-.175,.065])passive.push(box(.33,.085,.022,0x9baeb1,-.045,.22,z,undefined,finish.steel));
   box(.31,.035,.22,0x91c1c9,-.045,.202,-.055,undefined,{transparent:true,opacity:.56,roughness:.16,depthWrite:false});
   tubeLiquid=vessel(-.045,-.045,.039,.26,.20,'run',0xb8ca85);
-  for(const x of [-.14,.05]){box(.023,.14,.025,0x96a7aa,x,.25,-.045,undefined,finish.steel);}
+  for(const x of [-.14,.05]){passive.push(box(.023,.14,.025,0x96a7aa,x,.25,-.045,undefined,finish.steel));}
   box(.23,.025,.075,0xb6c2c1,-.045,.322,-.045,'run',finish.steel);
   thermometer=cyl(.006,1,0xc96b43,.095,.25,.04,'temperature');cyl(.010,.25,0xc9e1df,.095,.33,.04,'temperature',finish.glass);
   for(let i=0;i<7;i++)box(.012,.002,.002,0x50676b,.108,.235+i*.029,.049);
@@ -29,14 +31,14 @@ export function biologyApparatus(run){
   observation=screen(.23,.068,-.085,.069,.235,'record',{tilt:-.9});
  }else{
   // Dry precision balance on the left, liquid handling in a recessed tray on the right.
-  box(.62,.04,.52,0xbccbc8,0,.02,0,undefined,finish.ceramic);
+  passive.push(box(.62,.04,.52,0xbccbc8,0,.02,0,undefined,finish.ceramic));
   box(.25,.08,.27,0xe1e4de,-.17,.081,.065,'initial',finish.ceramic);
   box(.19,.018,.17,0xb8c5c8,-.17,.132,.035,'balance',finish.steel);
   box(.21,.041,.045,0x354c55,-.17,.088,.199,'read',finish.plastic);
   readout=screen(.15,.036,-.17,.091,.224,'read');
   box(.03,.012,.023,0x648d82,-.265,.126,.165,'initial',finish.plastic);
-  box(.28,.025,.30,0x7b929a,.15,.058,-.095,undefined,finish.steel);
-  for(const x of [.015,.285])box(.012,.04,.30,0xc2cece,x,.083,-.095,undefined,finish.steel);
+  passive.push(box(.28,.025,.30,0x7b929a,.15,.058,-.095,undefined,finish.steel));
+  for(const x of [.015,.285])passive.push(box(.012,.04,.30,0xc2cece,x,.083,-.095,undefined,finish.steel));
   vessel(.08,-.135,.067,.205,.075,'water',0xb1d6de);
   vessel(.235,-.135,.067,.205,.075,'salt',0xb5c4d4);
   label('WATER',.105,.029,.08,.115,-.065);label('SALT',.105,.029,.235,.115,-.065);
@@ -54,7 +56,7 @@ export function biologyApparatus(run){
   const c=readout.ctx;c.fillStyle=enzyme?'#223b38':'#b4c6a6';c.fillRect(0,0,512,256);c.fillStyle=enzyme?'#abe4ca':'#23382e';c.font='bold 100px monospace';c.textAlign='center';c.fillText(enzyme?s.temperature+'°C':(s.mass===null?'—':s.mass.toFixed(1)+' g'),256,155);c.font='bold 32px sans-serif';c.fillText(enzyme?'BATH TEMP':'MASS',256,222);readout.texture.needsUpdate=true;
   const o=observation.ctx;o.fillStyle='#e6e9df';o.fillRect(0,0,512,256);o.fillStyle='#273d40';o.font='bold 34px sans-serif';o.textAlign='center';o.fillText(enzyme?'REACTION RECORD':'SPECIMEN RECORD',256,48);o.font='30px sans-serif';o.fillText(enzyme?(s.ran?(s.activity>20?'Reaction observed':'Little or no reaction'):'Fresh sample ready'):(s.blotted?'Surface water removed':s.immersed?'Immersion complete':'Initial specimen'),256,122);o.font='27px sans-serif';o.fillText(enzyme?(s.fixed?'Controls matched':'Match controls'):(s.readings.find(r=>r.includes('Initial mass'))||'Weigh before immersion'),256,195);observation.texture.needsUpdate=true;
  }
- refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
+ refresh();const shell=mountBiologyShell(group,enzyme?'enzyme-water-bath':'osmosis-weighing',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldBiology(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createBiologyRun(q);if(!run)return null;const view=apparatusMotion(biologyApparatus(run),{reduced:reducedMotion});mountApparatus(view.group,station,player,scene);

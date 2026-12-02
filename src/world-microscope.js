@@ -1,3 +1,4 @@
+import {mountBiologyShell} from './biology-shell.js';
 import {mountApparatus} from './apparatus-installation.js';
 import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
@@ -7,20 +8,21 @@ import {createMicroscopeRun} from './world-microscope-model.js';
 // Actual apparatus in the room scene; the HUD is an accessible alternative to aiming at parts.
 export function microscopeApparatus(run,clinical=false){
  const group=new THREE.Group(),parts=new Map(),{mesh,box,cyl,ring,screen,label}=instrumentKit(group,parts);
+ const passive=[];
  const dx=clinical?.075:-.095,white=clinical?0xe1e9e4:0xe7e5dc,dark=0x26323a;
- box(.61,.036,.53,clinical?0xc2d4ce:0x657d88,0,.018,0,undefined,finish.ceramic);
- box(.33,.065,.36,white,dx,.071,0,undefined,finish.ceramic);
- box(.31,.018,.34,dark,dx,.038,0,undefined,finish.rubber);
+ passive.push(box(.61,.036,.53,clinical?0xc2d4ce:0x657d88,0,.018,0,undefined,finish.ceramic));
+ passive.push(box(.33,.065,.36,white,dx,.071,0,undefined,finish.ceramic));
+ passive.push(box(.31,.018,.34,dark,dx,.038,0,undefined,finish.rubber));
  // Curved cast arm constructed from a swept tube, with a rear support and optical head.
  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(dx,.10,-.12),new THREE.Vector3(dx,.23,-.155),new THREE.Vector3(dx,.43,-.14),new THREE.Vector3(dx,.52,-.05),new THREE.Vector3(dx,.52,.035)]);
- mesh(new THREE.TubeGeometry(curve,24,.047,12,false),white,0,0,0,undefined,finish.ceramic);
+ passive.push(mesh(new THREE.TubeGeometry(curve,24,.047,12,false),white,0,0,0,undefined,finish.ceramic));
  const stage=box(.27,.028,.24,dark,dx,.242,.06,'insert',finish.plastic);
  const stageGlass=box(.19,.009,.07,0x9ed8d8,dx,.26,.06,'insert',{...finish.glass,opacity:.32});stageGlass.name='slide-stage-glass';
  const lamp=cyl(.043,.017,0xf5d892,dx,.155,.06,undefined,{emissive:0xecc56a,emissiveIntensity:0});
- cyl(.05,.037,0x72838c,dx,.19,.06,undefined,finish.steel);
+ passive.push(cyl(.05,.037,0x72838c,dx,.19,.06,undefined,finish.steel));
  cyl(.069,.037,dark,dx,.395,.055,undefined,finish.plastic);
  for(let i=0;i<3;i++){const a=i*2*Math.PI/3,x=dx+Math.sin(a)*.043,z=.055+Math.cos(a)*.043;const objective=cyl(.021,.081,0xc3cdd0,x,.343,z,undefined,finish.steel);objective.rotation.z=Math.sin(a)*.14;ring(.022,.003,[0xb24d42,0xc1ab55,0x5788a9][i],x,.326,z);}
- box(.16,.10,.16,white,dx,.475,.035,undefined,finish.ceramic);
+ passive.push(box(.16,.10,.16,white,dx,.475,.035,undefined,finish.ceramic));
  for(const side of [-1,1]){const ep=cyl(.032,.11,dark,dx+side*.043,.559,.015,undefined,finish.rubber);ep.rotation.x=-.38;const lens=cyl(.023,.012,0x304d58,dx+side*.043,.61,-.005,undefined,{roughness:.08,metalness:.3});lens.rotation.x=-.38;}
  if(clinical)cyl(.023,.075,dark,dx,.555,-.082,undefined,finish.plastic);
  const knobs=[];for(const side of [-1,1]){const knob=cyl(.052,.022,dark,dx+side*.079,.292,-.105,'focus',finish.rubber);knob.rotation.z=Math.PI/2;knobs.push(knob);const fine=cyl(.031,.018,0x80969d,dx+side*.098,.292,-.105,'focus',finish.steel);fine.rotation.z=Math.PI/2;knobs.push(fine);for(let i=0;i<8;i++){const a=i*Math.PI/4;const notch=box(.004,.006,.019,0x75858b,dx+side*.091,.292+Math.sin(a)*.046,-.105+Math.cos(a)*.046,undefined,finish.rubber);notch.rotation.x=a;}}
@@ -42,7 +44,7 @@ export function microscopeApparatus(run,clinical=false){
   if(s.slide){ctx.filter='blur('+Math.max(0,Math.abs(s.focus-70)/3-1)+'px)';for(let row=0;row<7;row++)for(let col=0;col<7;col++){const x=col*82-30+(row%2)*24,y=row*78-16;ctx.fillStyle=clinical?'#b8cc95':'#a4c38d';ctx.strokeStyle='#52734a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+13);ctx.lineTo(x+62,y);ctx.lineTo(x+81,y+33);ctx.lineTo(x+66,y+77);ctx.lineTo(x+10,y+73);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#7c587f';ctx.beginPath();ctx.ellipse(x+40,y+36,9,7,.3,0,Math.PI*2);ctx.fill();}ctx.filter='none';ctx.strokeStyle='#344d42';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(160,390);ctx.lineTo(352,390);for(let i=0;i<=8;i++){ctx.moveTo(160+i*24,381);ctx.lineTo(160+i*24,399);}ctx.stroke();}
   ctx.fillStyle='#142a34cc';ctx.fillRect(90,426,332,36);ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillStyle='#e0f0e9';ctx.fillText(!s.slide?'INSERT SLIDE':s.sharp?'SHARP IMAGE':'ADJUST FOCUS',256,451);tex.needsUpdate=true;
  }
- refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
+ refresh();const shell=mountBiologyShell(group,clinical?'cell-imaging-microscope':'compound-microscope',passive);return {group,parts,refresh,dispose(){shell.close();group.removeFromParent();disposeAsset(group);}};
 }
 export function startWorldMicroscope(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createMicroscopeRun(q);if(!run)return null;
