@@ -1,3 +1,4 @@
+import {apparatusMotion} from './apparatus-motion.js';
 import {instrumentMaterial} from './instrument-materials.js';
 import {drawEnergyInstrument} from './energy-instrument-displays.js';
 import * as THREE from 'three';
@@ -11,7 +12,7 @@ export function dataApparatus(run){
  const box=(w,h,d,c,x,y,z,a,e)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
  const cyl=(r,h,c,x,y,z,a,e)=>add(new THREE.CylinderGeometry(r,r,h,24),c,x,y,z,a,e);
  const initial=run.state();const shellId=({'Solar supply':'solar-array-mount',Motor:'motor-dynamometer',Pump:'marine-pump-skid',Heater:'polar-heater-cabinet'})[initial.device];const shell=shellId?mountEngineeringShell(group,shellId):null;if(initial.velocity)kit.box(.64,.036,.48,0x9eacb3,0,.018,0,undefined,finish.steel);;
- let moving=null;
+ let moving=null,rotor=null,spin=0;
  if(initial.velocity){
   kit.box(.59,.026,.18,0x667a83,0,.065,.07,undefined,finish.steel);for(const z of [0,.14]){kit.box(.59,.020,.018,0xb2c3ca,0,.09,z,undefined,finish.steel);for(let i=0;i<7;i++)kit.box(.012,.008,.026,0x455963,-.27+i*.09,.102,z);}
   moving=new THREE.Group();group.add(moving);moving.position.set(-.22,.14,.07);const cart=kit.box(.08,.055,.11,0x9cb7ba,0,0,0,'advance',finish.ceramic);moving.add(cart);for(const x of [-.027,.027])for(const z of [-.05,.05]){const wheel=kit.cyl(.018,.014,0x2b393f,x,-.029,z,'advance',finish.rubber);wheel.rotation.x=Math.PI/2;moving.add(wheel);}for(const x of [-.20,.20]){kit.box(.016,.12,.025,0x485a61,x,.147,-.017,undefined,finish.plastic);kit.box(.016,.12,.025,0x485a61,x,.147,.157,undefined,finish.plastic);kit.box(.016,.016,.19,0x485a61,x,.21,.07,undefined,finish.plastic);}const ruler=kit.screen(.57,.045,0,.056,.205,undefined,{tilt:-Math.PI/2});const rc=ruler.ctx;rc.fillStyle='#e4dfce';rc.fillRect(0,0,512,256);rc.strokeStyle='#42565b';for(let i=0;i<=20;i++){rc.beginPath();rc.moveTo(12+i*24,20);rc.lineTo(12+i*24,i%5===0?160:90);rc.stroke();}ruler.texture.needsUpdate=true;
@@ -24,10 +25,10 @@ export function dataApparatus(run){
   for(let i=0;i<6;i++){const ring=add(new THREE.TorusGeometry(.029,.005,8,24),0xbd7758,-.09,.225+i*.034,.129,'start',{emissive:0xa64220,emissiveIntensity:0});ring.rotation.y=Math.PI/2;}
   for(const x of [-.19,.01])kit.box(.022,.23,.018,0xe1dbca,x,.27,.143,undefined,finish.ceramic);
  }else if(initial.device==='Pump'){
-  moving=new THREE.Group();moving.position.set(.057,.20,-.035);group.add(moving);const coupling=kit.cyl(.043,.055,0xb5c4c7,0,0,0,'advance',finish.steel);coupling.rotation.z=Math.PI/2;moving.add(coupling);
-  for(let i=0;i<4;i++){const a=i*Math.PI/2;const bolt=kit.box(.02,.012,.011,0x2e4c55,0,.036*Math.cos(a),.036*Math.sin(a));moving.add(bolt);}
+  moving=new THREE.Group();moving.position.set(.057,.20,-.035);group.add(moving);rotor=new THREE.Group();moving.add(rotor);const coupling=kit.cyl(.043,.055,0xb5c4c7,0,0,0,'advance',finish.steel);coupling.rotation.z=Math.PI/2;rotor.add(coupling);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;const bolt=kit.box(.02,.012,.011,0x2e4c55,0,.036*Math.cos(a),.036*Math.sin(a));rotor.add(bolt);}
  }else{
-  moving=new THREE.Group();moving.position.set(.10,.175,.015);group.add(moving);const shaft=kit.cyl(.026,.105,0x9cafb6,0,0,0,'advance',finish.steel);shaft.rotation.z=Math.PI/2;moving.add(shaft);for(let i=0;i<4;i++){const a=i*Math.PI/2;const lug=kit.box(.035,.014,.014,0x38484f,0,.026*Math.cos(a),.026*Math.sin(a));moving.add(lug);}
+  moving=new THREE.Group();moving.position.set(.10,.175,.015);group.add(moving);rotor=new THREE.Group();moving.add(rotor);const shaft=kit.cyl(.026,.105,0x9cafb6,0,0,0,'advance',finish.steel);shaft.rotation.z=Math.PI/2;rotor.add(shaft);for(let i=0;i<4;i++){const a=i*Math.PI/2;const lug=kit.box(.035,.014,.014,0x38484f,0,.026*Math.cos(a),.026*Math.sin(a));rotor.add(lug);}
  }
 
  box(.09,.035,.07,0x86bda9,-.24,.12,.19,'start');box(.09,.035,.07,0x9ba9ac,-.11,.12,.19,'zero');box(.09,.035,.07,0xc8ab75,.24,.12,.19,'advance');
@@ -48,10 +49,10 @@ export function dataApparatus(run){
   if(s.points.length){ctx.strokeStyle='#9ce5cf';ctx.lineWidth=4;ctx.beginPath();s.points.forEach(([t,v],i)=>{const x=x0+t/s.maxTime*w,y=y0-v/yMax*h;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();for(const [t,v] of s.points){ctx.fillStyle='#9ce5cf';ctx.beginPath();ctx.arc(x0+t/s.maxTime*w,y0-v/yMax*h,2.8,0,Math.PI*2);ctx.fill();}}
   ctx.font='bold 22px monospace';ctx.fillStyle='#9ce5cf';ctx.fillText('t = '+s.time+' s    '+(s.velocity?(s.value===null?'—':s.value)+' m/s':(s.power===null?'—':s.power)+' W'),320,404);tex.needsUpdate=true;
  }
- refresh();return {group,parts,refresh,dispose(){shell?.close();group.removeFromParent();disposeAsset(group);}};
+ refresh();return {group,parts,refresh,animate(dt,reduced){if(!rotor)return;if(reduced){spin=0;rotor.rotation.x=0;return;}if(run.state().running){spin=(spin+Math.max(0,dt)*12)%(Math.PI*2);rotor.rotation.x=spin;}},dispose(){shell?.close();group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldData(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit}){
- const run=createDataRun(q);if(!run)return null;const view=dataApparatus(run);view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+export function startWorldData(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+ const run=createDataRun(q);if(!run)return null;const view=apparatusMotion(dataApparatus(run),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-data';hud.className='world-experiment';hud.setAttribute('aria-label','Data logger controls');
  hud.innerHTML='<strong id="wl-title"></strong><p id="wl-step"></p><p id="wl-readings"></p><p id="wl-meter"></p><button id="wl-zero">Reset recorder</button><button id="wl-start">Start device / recording</button><div id="wl-time-group"><label for="wl-time">Simulated elapsed time (s)</label><input id="wl-time" type="range" min="0" value="0" step="1"><output id="wl-time-value">0 s</output><button id="wl-advance">Advance 1 second</button></div><button id="wl-record">Record final reading</button><button id="wl-reset">Clear investigation</button><button id="wl-analyse" class="primary">Analyse evidence</button><p id="wl-feedback" role="status"></p><div class="wm-exits"><button id="wl-guided">Guided alternative</button><button id="wl-close">Leave apparatus</button></div>';
@@ -62,5 +63,5 @@ export function startWorldData(q,{scene,station,player,register,unregister,onCom
  for(const id of ['zero','start','record','reset'])el(id).onclick=()=>act(id);
  el('advance').onclick=()=>act('time',run.state().time+1);el('time').oninput=()=>act('time',Number(el('time').value));
  el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,act(action){if(action==='advance')act('time',run.state().time+1);else act(action);}};
+ refresh();return {hud,station,close,tick:view.tick,act(action){if(action==='advance')act('time',run.state().time+1);else act(action);}};
 }

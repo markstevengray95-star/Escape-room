@@ -1,3 +1,4 @@
+import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';
@@ -29,24 +30,24 @@ export function indicatorApparatus(run,theme='lab'){
  const bulb=dropPart(new THREE.SphereGeometry(.023,16,12),0x725643,.10,finish.rubber);bulb.scale.y=1.35;
  dropPart(new THREE.CylinderGeometry(.008,.006,.10,20),0xd2e1df,.025,{...finish.glass,opacity:.74});
  const tip=dropPart(new THREE.ConeGeometry(.006,.032,16),0xc5dcdf,-.041,finish.glass);tip.rotation.z=Math.PI;
- const droplets=[];for(let i=0;i<3;i++)droplets.push(mesh(new THREE.SphereGeometry(.004,8,6),0x976e42,sx,y+h-.005+i*.021,sz));
+ const falling=mesh(new THREE.SphereGeometry(.0045,12,8),0x936b45,sx,y+h+.12,sz,undefined,{transparent:true,opacity:.85,roughness:.18,depthWrite:false});falling.visible=false;const droplets=[];for(let i=0;i<3;i++)droplets.push(mesh(new THREE.SphereGeometry(.004,8,6),0x976e42,sx,y+h-.005+i*.021,sz));
  // Printed comparison card at bench height rather than a generic rear monitor.
  const cardX=marine?.06:alkali?.08:-.045,cardZ=.22;
  box(.37,.009,.105,marine?0xcbd9d7:0xe9e3d3,cardX,.051,cardZ,undefined,finish.ceramic);
  const {ctx,texture:tex}=screen(.36,.10,cardX,.058,cardZ,'record',{tilt:-Math.PI/2});
- let key='';
- function refresh(){const s=run.state(),next=JSON.stringify(s);if(next===key)return;key=next;liquid.material.color.setHex(s.color);liquid.visible=s.step>0;dropper.visible=!!s.reagent;
+ let key='',lastDrops=0,pulse=0;
+ function refresh(){const s=run.state(),next=JSON.stringify(s);if(next===key)return;key=next;if(s.drops>lastDrops)pulse=.42;lastDrops=s.drops;liquid.material.color.setHex(s.color);liquid.visible=s.step>0;dropper.visible=!!s.reagent;
  const sample=s.destination==='Sample tube',waste=s.destination==='Waste tray';dropper.position.set(sample?sx:waste?wx:s.reagent==='water'?vx:ux,sample?y+h+.08:waste?sampleBase+.16:reagentY+.24,sample?sz:waste?wz:reagentZ);bulb.material.color.setHex(s.reagent==='water'?0x7495a3:0x725643);
  droplets.forEach((d,i)=>{d.visible=s.observed&&i<Math.min(s.drops,3)&&!s.complete;});
  ctx.fillStyle=marine?'#d8e6e5':'#f1eddf';ctx.fillRect(0,0,512,256);ctx.fillStyle='#2f4144';ctx.textAlign='center';ctx.font='bold 25px sans-serif';ctx.fillText(marine?'MARINE SAMPLE · pH REFERENCE':'UNIVERSAL INDICATOR · pH',256,35);
  for(let i=0;i<14;i++){ctx.fillStyle='#'+bands[i].toString(16).padStart(6,'0');ctx.fillRect(18+i*34,59,32,66);ctx.font='20px sans-serif';ctx.fillStyle='#293c40';ctx.fillText(String(i+1),34+i*34,151);}
  if(s.ph!==null){ctx.strokeStyle='#25393d';ctx.lineWidth=4;ctx.strokeRect(17+(s.ph-1)*34,55,34,74);}
  ctx.fillStyle='#293c40';ctx.font='bold 29px sans-serif';ctx.fillText(s.contaminated?'RESET SAMPLE':s.ph===null?'COMPARE SAMPLE COLOUR':'OBSERVED pH '+s.ph,256,215);tex.needsUpdate=true;}
- refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
+ refresh();return {group,parts,refresh,animate(dt,reduced){if(reduced||pulse<=0){falling.visible=false;bulb.scale.y=1.35;pulse=0;return;}pulse=Math.max(0,pulse-Math.max(0,dt));const t=1-pulse/.42;const s=run.state();const sample=s.destination==='Sample tube';falling.visible=pulse>0;falling.position.set(sample?sx:wx,(sample?y+h+.12:sampleBase+.17)-.10*t,sample?sz:wz);falling.material.color.setHex(s.reagent==='water'?0x99bcca:0x936b45);bulb.scale.y=1.35-.23*Math.sin(t*Math.PI);},dispose(){group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldIndicator(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit}){
+export function startWorldIndicator(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createIndicatorRun(q);if(!run)return null;
- const view=indicatorApparatus(run,q.id.split('-')[1]);view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const view=apparatusMotion(indicatorApparatus(run,q.id.split('-')[1]),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-indicator';hud.className='world-experiment';hud.setAttribute('aria-label','Indicator experiment controls');
  hud.innerHTML='<strong>INDICATOR TEST · LIVE APPARATUS</strong><p id="wi-step"></p><p id="wi-readings"></p><button id="wi-prepare">Prepare clean sample tube</button><div id="wi-reagents" class="wm-exits"><button id="wi-universal">Universal indicator</button><button id="wi-water">Distilled water</button></div><div id="wi-destinations" class="wm-exits"><button id="wi-sample">Move to sample tube</button><button id="wi-waste">Move to waste tray</button></div><button id="wi-drop">Add a drop</button><button id="wi-record">Record pH observation</button><button id="wi-reset">Rinse and reset sample</button><button id="wi-analyse" class="primary">Analyse evidence</button><p id="wi-feedback" role="status"></p><div class="wm-exits"><button id="wi-guided">Guided alternative</button><button id="wi-close">Leave apparatus</button></div>';
@@ -57,5 +58,5 @@ export function startWorldIndicator(q,{scene,station,player,register,unregister,
  const actions={prepare:['prepare'],universal:['select','universal'],water:['select','water'],sample:['place','Sample tube'],waste:['place','Waste tray'],drop:['drop'],record:['record'],reset:['reset']};
  for(const [id,args] of Object.entries(actions))el(id).onclick=()=>act(...args);
  el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,act(action){if(actions[action])act(...actions[action]);}};
+ refresh();return {hud,station,close,tick:view.tick,act(action){if(actions[action])act(...actions[action]);}};
 }

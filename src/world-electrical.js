@@ -1,3 +1,4 @@
+import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';
@@ -62,8 +63,8 @@ export function electricalApparatus(run){
  }
  refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldElectrical(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit}){
- const run=createElectricalRun(q);if(!run)return null;const view=electricalApparatus(run);view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+export function startWorldElectrical(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+ const run=createElectricalRun(q);if(!run)return null;const view=apparatusMotion(electricalApparatus(run),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-electrical';hud.className='world-experiment';hud.setAttribute('aria-label','Electrical experiment controls');
  hud.innerHTML='<strong id="we-title"></strong><p id="we-step"></p><p id="we-readings"></p><p id="we-meter"></p><button id="we-fix">Fix coil and iron core</button><button id="we-change">Change coil or core</button><div id="we-current-group"><label for="we-current">Current (A)</label><input id="we-current" type="range" min="0" max="3" step="0.1" value="0"><output id="we-current-value">0.0 A</output></div><button id="we-isolate">Open supply switch</button><div id="we-connections" class="wm-exits"><button id="we-series">Connect end to end</button><button id="we-parallel">Connect in parallel</button></div><div id="we-labels" class="wm-exits"><button id="we-label1">Inspect resistor 1</button><button id="we-label2">Inspect resistor 2</button></div><button id="we-record">Record reading</button><button id="we-reset">Reset investigation</button><button id="we-analyse" class="primary">Analyse evidence</button><p id="we-feedback" role="status"></p><div class="wm-exits"><button id="we-guided">Guided alternative</button><button id="we-close">Leave apparatus</button></div>';
@@ -74,5 +75,5 @@ export function startWorldElectrical(q,{scene,station,player,register,unregister
  const actions={fix:['fix'],change:['change'],isolate:['isolate'],series:['connect','series'],parallel:['connect','parallel'],label1:['label',1],label2:['label',2],record:['record'],reset:['reset']};
  for(const [id,args] of Object.entries(actions))el(id).onclick=()=>act(...args);
  el('current').oninput=()=>act('current',Number(el('current').value));el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,act(action){const s=run.state();if(action==='current')act('current',s.current>=3?0:s.current+.5);else if(actions[action])act(...actions[action]);}};
+ refresh();return {hud,station,close,tick:view.tick,act(action){const s=run.state();if(action==='current')act('current',s.current>=3?0:s.current+.5);else if(actions[action])act(...actions[action]);}};
 }

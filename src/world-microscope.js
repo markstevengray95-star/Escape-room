@@ -1,3 +1,4 @@
+import {apparatusMotion} from './apparatus-motion.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';
@@ -12,8 +13,8 @@ export function microscopeApparatus(run,clinical=false){
  // Curved cast arm constructed from a swept tube, with a rear support and optical head.
  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(dx,.10,-.12),new THREE.Vector3(dx,.23,-.155),new THREE.Vector3(dx,.43,-.14),new THREE.Vector3(dx,.52,-.05),new THREE.Vector3(dx,.52,.035)]);
  mesh(new THREE.TubeGeometry(curve,24,.047,12,false),white,0,0,0,undefined,finish.ceramic);
- box(.27,.028,.24,dark,dx,.242,.06,'insert',finish.plastic);
- box(.19,.009,.07,0x9ed8d8,dx,.26,.06,'insert',{...finish.glass,opacity:.32}).name='slide-stage-glass';
+ const stage=box(.27,.028,.24,dark,dx,.242,.06,'insert',finish.plastic);
+ const stageGlass=box(.19,.009,.07,0x9ed8d8,dx,.26,.06,'insert',{...finish.glass,opacity:.32}).name='slide-stage-glass';
  const lamp=cyl(.043,.017,0xf5d892,dx,.155,.06,undefined,{emissive:0xecc56a,emissiveIntensity:0});
  cyl(.05,.037,0x72838c,dx,.19,.06,undefined,finish.steel);
  cyl(.069,.037,dark,dx,.395,.055,undefined,finish.plastic);
@@ -35,16 +36,16 @@ export function microscopeApparatus(run,clinical=false){
  label(clinical?'CELL IMAGING':'OPTICAL VIEW',.20,.043,viewerX,.287,-.129);
  let key='';
  function refresh(){const s=run.state(),next=[s.slide,s.focus,s.step].join(':');if(next===key)return;key=next;
-  slide.position.set(s.slide?dx:trayX,.26,s.slide?.06:.17);if(!s.slide)slide.position.y=.069;specimen.visible=s.slide;lamp.material.emissiveIntensity=s.slide?1.3:0;for(const knob of knobs)knob.rotation.y=s.focus/100*6.28;
+  const lift=(s.focus-50)*.00035;stage.position.y=.242+lift;stageGlass.position.y=.26+lift;slide.position.set(s.slide?dx:trayX,s.slide?.26+lift:.069,s.slide?.06:.17);specimen.position.y=.264+lift;specimen.visible=s.slide;lamp.material.emissiveIntensity=s.slide?1.3:0;for(const knob of knobs)knob.rotation.y=s.focus/100*6.28;
   ctx.fillStyle=s.slide?'#cbdab2':'#223239';ctx.fillRect(0,0,512,512);
   if(s.slide){ctx.filter='blur('+Math.max(0,Math.abs(s.focus-70)/3-1)+'px)';for(let row=0;row<7;row++)for(let col=0;col<7;col++){const x=col*82-30+(row%2)*24,y=row*78-16;ctx.fillStyle=clinical?'#b8cc95':'#a4c38d';ctx.strokeStyle='#52734a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+13);ctx.lineTo(x+62,y);ctx.lineTo(x+81,y+33);ctx.lineTo(x+66,y+77);ctx.lineTo(x+10,y+73);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#7c587f';ctx.beginPath();ctx.ellipse(x+40,y+36,9,7,.3,0,Math.PI*2);ctx.fill();}ctx.filter='none';ctx.strokeStyle='#344d42';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(160,390);ctx.lineTo(352,390);for(let i=0;i<=8;i++){ctx.moveTo(160+i*24,381);ctx.lineTo(160+i*24,399);}ctx.stroke();}
   ctx.fillStyle='#142a34cc';ctx.fillRect(90,426,332,36);ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillStyle='#e0f0e9';ctx.fillText(!s.slide?'INSERT SLIDE':s.sharp?'SHARP IMAGE':'ADJUST FOCUS',256,451);tex.needsUpdate=true;
  }
  refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldMicroscope(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit}){
+export function startWorldMicroscope(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
  const run=createMicroscopeRun(q);if(!run)return null;
- const view=microscopeApparatus(run,q.id==='aqa-bio-0');view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+ const view=apparatusMotion(microscopeApparatus(run,q.id==='aqa-bio-0'),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-microscope';hud.setAttribute('aria-label','Microscope controls');hud.innerHTML='<strong>MICROSCOPE · LIVE APPARATUS</strong><p id="wm-step"></p><p id="wm-readings"></p><button id="wm-insert">Insert prepared slide</button><label for="wm-focus">Fine focus adjustment</label><input id="wm-focus" type="range" min="0" max="100" value="15"><output id="wm-value">15%</output><button id="wm-record">Record sharp image</button><button id="wm-measure">Read calibrated image scale</button><button id="wm-analyse" class="primary">Analyse evidence</button><p id="wm-feedback" role="status"></p><div class="wm-exits"><button id="wm-guided">Guided alternative</button><button id="wm-close">Leave apparatus</button></div>';
  document.body.append(hud);const el=id=>hud.querySelector('#wm-'+id);let closed=false;
@@ -52,5 +53,5 @@ export function startWorldMicroscope(q,{scene,station,player,register,unregister
  function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
  function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  el('insert').onclick=()=>act('insert');el('focus').oninput=()=>act('focus',Number(el('focus').value));el('record').onclick=()=>act('record');el('measure').onclick=()=>act('measure');el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,act(action){const s=run.state();if(action==='focus')act('focus',s.focus>=100?0:s.focus+5);else if(action==='screen')act(s.step===1?'record':'measure');else act(action);}};
+ refresh();return {hud,station,close,tick:view.tick,act(action){const s=run.state();if(action==='focus')act('focus',s.focus>=100?0:s.focus+5);else if(action==='screen')act(s.step===1?'record':'measure');else act(action);}};
 }

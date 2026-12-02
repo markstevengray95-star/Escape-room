@@ -1,3 +1,4 @@
+import {apparatusMotion} from './apparatus-motion.js';
 import {instrumentMaterial} from './instrument-materials.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
@@ -44,8 +45,8 @@ export function opticsApparatus(run){
  }
  refresh();return {group,parts,refresh,dispose(){group.removeFromParent();disposeAsset(group);}};
 }
-export function startWorldOptics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit}){
- const run=createOpticsRun(q);if(!run)return null;const view=opticsApparatus(run);view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
+export function startWorldOptics(q,{scene,station,player,register,unregister,onComplete,onFallback,onExit,reducedMotion=false}){
+ const run=createOpticsRun(q);if(!run)return null;const view=apparatusMotion(opticsApparatus(run),{reduced:reducedMotion});view.group.position.set(station.x,station.surface??1.10,station.z);view.group.rotation.y=Math.atan2(player.x-station.x,player.z-station.z);scene.add(view.group);
  for(const [mesh,action] of view.parts)register(mesh,action);
  const hud=document.createElement('section');hud.id='world-optics';hud.className='world-experiment';hud.setAttribute('aria-label','Optics experiment controls');
  hud.innerHTML='<strong>REFRACTION · LIVE APPARATUS</strong><p id="wo-step"></p><p id="wo-readings"></p><p id="wo-meter"></p><div id="wo-angle-group"><label for="wo-angle">Incident angle to normal (°)</label><input id="wo-angle" type="range" min="0" max="85" value="0"><output id="wo-angle-value">0°</output></div><div id="wo-glass-group" class="wm-exits"><button id="wo-insert">Insert glass block</button><button id="wo-remove">Remove glass block</button></div><button id="wo-record">Record reading</button><button id="wo-reset">Reset investigation</button><button id="wo-analyse" class="primary">Analyse evidence</button><p id="wo-feedback" role="status"></p><div class="wm-exits"><button id="wo-guided">Guided alternative</button><button id="wo-close">Leave apparatus</button></div>';
@@ -55,5 +56,5 @@ export function startWorldOptics(q,{scene,station,player,register,unregister,onC
  function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  for(const id of ['insert','remove','record','reset'])el(id).onclick=()=>act(id);
  el('angle').oninput=()=>act('angle',Number(el('angle').value));el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,act(action){const s=run.state();if(action==='angle')act('angle',s.angle>=85?0:s.angle+5);else if(action==='glass')act(s.inserted?'remove':'insert');else act(action);}};
+ refresh();return {hud,station,close,tick:view.tick,act(action){const s=run.state();if(action==='angle')act('angle',s.angle>=85?0:s.angle+5);else if(action==='glass')act(s.inserted?'remove':'insert');else act(action);}};
 }
