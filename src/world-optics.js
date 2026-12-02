@@ -1,3 +1,4 @@
+import {instrumentMaterial} from './instrument-materials.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';

@@ -1,10 +1,11 @@
+import {instrumentMaterial} from './instrument-materials.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
 import {instrumentKit,finish} from './biology-visual-kit.js';
 import {createDensityRun} from './world-density-model.js';
 export function densityApparatus(run,theme='lab'){
  const group=new THREE.Group(),parts=new Map();const kit=instrumentKit(group,parts);const stone=theme==='tomb',ice=theme==='climate',marine=theme==='ocean';
- const add=(geo,c,x,y,z,action,extra={})=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.55,...extra}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);if(action)parts.set(m,action);return m;};
+ const add=(geo,c,x,y,z,action,extra={})=>{const m=new THREE.Mesh(geo,instrumentMaterial(c,extra));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);if(action)parts.set(m,action);return m;};
  const box=(w,h,d,c,x,y,z,a,e)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,a,e);
  const cyl=(r,h,c,x,y,z,a,e)=>add(new THREE.CylinderGeometry(r,r,h,28),c,x,y,z,a,e);
  kit.box(.63,.038,.48,stone?0x948268:ice?0xc2d2d6:marine?0x6f919a:0xb7c5c4,0,.019,0,undefined,finish.ceramic);
@@ -14,11 +15,12 @@ export function densityApparatus(run,theme='lab'){
  box(.16,.025,.13,0x7c9399,0,.06,.18,'tray');
  const block=kit.box(.065,.080,.065,ice?0xb6e0eb:stone?0xb59b76:marine?0x9d9078:0x859297,0,.12,.18,'sample',ice?{...finish.glass,opacity:.76}:stone||marine?{roughness:.92}:finish.steel);
  const displace=run.state().displacement;
- let water;
+ let water,meniscus;
  if(displace){
   box(.23,.04,.23,0x657c86,.20,.07,-.035,'initial');
   const profile=[[0,0],[.081,0],[.085,.005],[.085,.43],[.081,.43],[.081,.006],[0,.006]].map(([x,y])=>new THREE.Vector2(x,y));const glass=add(new THREE.LatheGeometry(profile,36),0xc0e0e6,.20,.085,-.035,'initial',finish.glass);glass.renderOrder=3;
   water=cyl(.076,1,0x4d9abb,.20,.11,-.035,undefined,{transparent:true,opacity:.58,depthWrite:false});water.renderOrder=2;
+  meniscus=kit.ring(.075,.0015,0x80bfd4,.20,.11,-.035,undefined,{transparent:true,opacity:.7,depthWrite:false,roughness:.15});meniscus.renderOrder=3;
   const rim=add(new THREE.TorusGeometry(.085,.004,8,28),0xc0e0e6,.20,.515,-.035);rim.rotation.x=Math.PI/2;
   for(let i=0;i<=10;i++)box(i%2===0?.052:.027,.002,.003,0x50636a,.232,.105+i*.038,.049);const scale=kit.screen(.065,.38,.30,.295,.05,'initial');const sc=scale.ctx;sc.fillStyle='#dedfd1';sc.fillRect(0,0,512,256);sc.fillStyle='#35494b';sc.font='24px sans-serif';sc.textAlign='center';for(let i=0;i<=10;i++)sc.fillText(String(run.state().capacity*i/10),256,245-i*23);scale.texture.needsUpdate=true;
  }else{
@@ -32,7 +34,7 @@ export function densityApparatus(run,theme='lab'){
  const fmt=n=>Number(n.toFixed(2)).toString();
  function refresh(){const s=run.state(),key=JSON.stringify(s);if(key===last)return;last=key;
   const ySurface=.105+.38*s.waterReading/s.capacity;
-  if(water){water.scale.y=Math.max(.001,ySurface-.105);water.position.y=(ySurface+.105)/2;}
+  if(water){water.scale.y=Math.max(.001,ySurface-.105);water.position.y=(ySurface+.105)/2;if(meniscus)meniscus.position.y=ySurface;}
   if(s.location==='balance')block.position.set(-.19,.20,.045);
   else if(s.location==='cylinder')block.position.set(.20,.56-(.56-Math.max(.15,ySurface-.055))*s.depth/100,-.035);
   else if(s.location==='sensor')block.position.set(.19,.15,-.035);

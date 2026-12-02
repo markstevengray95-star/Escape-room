@@ -1,3 +1,4 @@
+import {instrumentMaterial} from './instrument-materials.js';
 import {drawEnergyInstrument} from './energy-instrument-displays.js';
 import * as THREE from 'three';
 import {disposeAsset} from './blender-assets.js';
