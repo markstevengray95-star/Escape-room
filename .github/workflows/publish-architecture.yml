@@ -52,8 +52,8 @@ jobs:
           set -euo pipefail
           python blender/verify_assets.py --architecture-modules
           git fetch origin main
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
-            echo "Main advanced; rerun against current main."
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- src/architecture-modules.json blender/generate_architecture_modules.py blender/verify_assets.py .github/workflows/publish-architecture.yml; then
+            echo "Architecture inputs changed; rerun against current main."
             exit 1
           fi
           git add public/models/architecture-modules/
@@ -61,4 +61,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Install verified Phase 44 Blender architecture modules"
+          git rebase origin/main
           git push origin HEAD:main
