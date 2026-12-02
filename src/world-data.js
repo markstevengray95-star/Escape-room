@@ -65,5 +65,5 @@ export function startWorldData(q,{scene,station,player,register,unregister,onCom
  for(const id of ['zero','start','record','reset'])el(id).onclick=()=>act(id);
  el('advance').onclick=()=>act('time',run.state().time+1);el('time').oninput=()=>act('time',Number(el('time').value));
  el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,tick:view.tick,act(action){if(action==='advance')act('time',run.state().time+1);else act(action);}};
+ refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(action){if(action==='advance')act('time',run.state().time+1);else act(action);}};
 }

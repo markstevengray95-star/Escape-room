@@ -42,5 +42,5 @@ export function startWorldAnalysis(q,{scene,station,player,register,unregister,o
  function act(a,v){if(closed)return;el('feedback').textContent=run.act(a,v);refresh();}
  function close(){if(closed)return;closed=true;for(const m of view.parts.keys())unregister(m);view.dispose();hud.remove();onExit();}
  el('reset').onclick=()=>act('reset');el('analyse').onclick=()=>{if(!run.state().complete)return;const e=run.evidence();close();onComplete(e);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,tick:view.tick,act(a){const s=run.state();if(a==='temperature')act(a,s.temperature>=100?0:s.temperature+5);else if(a==='level')act(a,s.level>=30?0:s.level+5);else if(a==='sensor')act('port',s.port==='Sample port'?'Storage tray':'Sample port');else if(actionMap[a])act(...actionMap[a]);}};
+ refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(a){const s=run.state();if(a==='temperature')act(a,s.temperature>=100?0:s.temperature+5);else if(a==='level')act(a,s.level>=30?0:s.level+5);else if(a==='sensor')act('port',s.port==='Sample port'?'Storage tray':'Sample port');else if(actionMap[a])act(...actionMap[a]);}};
 }

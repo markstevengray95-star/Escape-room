@@ -77,5 +77,5 @@ export function startWorldElectrical(q,{scene,station,player,register,unregister
  const actions={fix:['fix'],change:['change'],isolate:['isolate'],series:['connect','series'],parallel:['connect','parallel'],label1:['label',1],label2:['label',2],record:['record'],reset:['reset']};
  for(const [id,args] of Object.entries(actions))el(id).onclick=()=>act(...args);
  el('current').oninput=()=>act('current',Number(el('current').value));el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,tick:view.tick,act(action){const s=run.state();if(action==='current')act('current',s.current>=3?0:s.current+.5);else if(actions[action])act(...actions[action]);}};
+ refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(action){const s=run.state();if(action==='current')act('current',s.current>=3?0:s.current+.5);else if(actions[action])act(...actions[action]);}};
 }

@@ -20,7 +20,7 @@ globalThis.__experimentFixture={
    }
   }return false;
  },
- status(){return {active:worldExperiment?.station.id||null,worldTargets:[...targets.values()].filter(t=>t.id.startsWith('world-experiment:')).length,solved:[...state.solved]};},
+ status(){return {position:camera.position.toArray(),inspection:apparatusInspection.active,inspectionState:apparatusInspection.state,active:worldExperiment?.station.id||null,worldTargets:[...targets.values()].filter(t=>t.id.startsWith('world-experiment:')).length,solved:[...state.solved]};},
  leaveRange(){const p=worldExperiment?.station;if(!p)return;camera.position.set(p.x+4,1.65,p.z);}
 };
 `;
@@ -33,7 +33,7 @@ try{
  await page.locator('#solo-mode').click();await page.locator('[data-solo="lab"]').click();await page.locator('#solo-gear').uncheck();await page.locator('#solo-mystery').uncheck();await page.locator('#solo-branch').uncheck();await page.locator('#solo-adaptive').uncheck();await page.locator('#start').click();await page.locator('#overlay').waitFor({state:'hidden'});
  mkdirSync('test-artifacts/experiments',{recursive:true});
  const open=async(id,selector)=>{assert.equal(await page.evaluate(id=>__experimentFixture.aimStation(id),id),true,'Raycast to '+id);await page.keyboard.press('e');await page.locator(selector).waitFor({state:'visible'});assert.equal(await page.evaluate(()=>__experimentFixture.status().active),id);};
- await open('indicator','#world-indicator');await page.keyboard.press('Escape');await page.locator('#world-indicator').waitFor({state:'detached'});assert.equal(await page.evaluate(()=>__experimentFixture.status().worldTargets),0);
+ await open('indicator','#world-indicator');const before=await page.evaluate(()=>__experimentFixture.status());await page.locator('#apparatus-inspect').click();await page.getByRole('button',{name:'Rotate right',exact:true}).click();await page.getByRole('button',{name:'Zoom in',exact:true}).click();const inspected=await page.evaluate(()=>__experimentFixture.status());assert.equal(inspected.inspection,true);assert.ok(inspected.inspectionState.zoom>1);assert.deepEqual(inspected.position,before.position);await page.screenshot({path:'test-artifacts/experiments/game-inspection.png'});await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>__experimentFixture.status().inspection),false);await page.keyboard.press('Escape');await page.locator('#world-indicator').waitFor({state:'detached'});assert.equal(await page.evaluate(()=>__experimentFixture.status().worldTargets),0);
  await open('indicator','#world-indicator');await page.evaluate(()=>__experimentFixture.leaveRange());await page.locator('#world-indicator').waitFor({state:'detached'});assert.equal(await page.evaluate(()=>__experimentFixture.status().worldTargets),0);
  await open('indicator','#world-indicator');
  for(const id of ['prepare','universal','sample','drop','record'])await page.locator('#wi-'+id).click();

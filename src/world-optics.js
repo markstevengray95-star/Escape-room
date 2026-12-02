@@ -58,5 +58,5 @@ export function startWorldOptics(q,{scene,station,player,register,unregister,onC
  function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  for(const id of ['insert','remove','record','reset'])el(id).onclick=()=>act(id);
  el('angle').oninput=()=>act('angle',Number(el('angle').value));el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,tick:view.tick,act(action){const s=run.state();if(action==='angle')act('angle',s.angle>=85?0:s.angle+5);else if(action==='glass')act(s.inserted?'remove':'insert');else act(action);}};
+ refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(action){const s=run.state();if(action==='angle')act('angle',s.angle>=85?0:s.angle+5);else if(action==='glass')act(s.inserted?'remove':'insert');else act(action);}};
 }

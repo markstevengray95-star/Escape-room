@@ -61,5 +61,5 @@ export function startWorldIndicator(q,{scene,station,player,register,unregister,
  const actions={prepare:['prepare'],universal:['select','universal'],water:['select','water'],sample:['place','Sample tube'],waste:['place','Waste tray'],drop:['drop'],record:['record'],reset:['reset']};
  for(const [id,args] of Object.entries(actions))el(id).onclick=()=>act(...args);
  el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,tick:view.tick,act(action){if(actions[action])act(...actions[action]);}};
+ refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(action){if(actions[action])act(...actions[action]);}};
 }

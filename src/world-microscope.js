@@ -56,5 +56,5 @@ export function startWorldMicroscope(q,{scene,station,player,register,unregister
  function act(action,value){if(closed)return;el('feedback').textContent=run.act(action,value);refresh();}
  function close(){if(closed)return;closed=true;for(const mesh of view.parts.keys())unregister(mesh);view.dispose();hud.remove();onExit();}
  el('insert').onclick=()=>act('insert');el('focus').oninput=()=>act('focus',Number(el('focus').value));el('record').onclick=()=>act('record');el('measure').onclick=()=>act('measure');el('analyse').onclick=()=>{if(!run.state().complete)return;const evidence=run.evidence();close();onComplete(evidence);};el('guided').onclick=()=>{close();onFallback();};el('close').onclick=close;
- refresh();return {hud,station,close,tick:view.tick,act(action){const s=run.state();if(action==='focus')act('focus',s.focus>=100?0:s.focus+5);else if(action==='screen')act(s.step===1?'record':'measure');else act(action);}};
+ refresh();return {hud,station,group:view.group,parts:view.parts,close,tick:view.tick,act(action){const s=run.state();if(action==='focus')act('focus',s.focus>=100?0:s.focus+5);else if(action==='screen')act(s.step===1?'record':'measure');else act(action);}};
 }
