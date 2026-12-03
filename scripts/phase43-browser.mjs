@@ -7,7 +7,8 @@ import {mkdirSync} from 'node:fs';
 const fixture=`
 import {verifiedRecord} from './scientific-evidence.js';
 globalThis.__phase43={
-  status(){return {running,cinema:cinema.active,position:camera.position.toArray(),seed:variant.replaySeed,linked:!!state.linkedReview,repairs:state.repairs||[],searched:state.searched||[],machinery:environmentMachinery?.snapshot()||[]};},
+  status(){return {running,cinema:cinema.active,position:camera.position.toArray(),seed:variant.replaySeed,linked:!!state.linkedReview,repairs:state.repairs||[],searched:state.searched||[],machinery:environmentMachinery?.snapshot()||[],hands:firstPersonHands.snapshot()};},
+  handGesture(){firstPersonHands.trigger('press');return firstPersonHands.snapshot().action;},
   storage(){const p=environmentSites(layout,variant.replaySeed)[0];camera.position.set(p.x+p.side*.86,1.65,p.z);return {id:p.id,recordId:p.recordId,title:p.title};},
   async openStorage(){const p=environmentSites(layout,variant.replaySeed)[0];await apply(p.id);return environmentModels.get(p.id).contents.visible;},
   readStorage(){return openEnvironmentRecord(environmentSites(layout,variant.replaySeed)[0]);},
@@ -25,7 +26,7 @@ try{
  await page.locator('#solo-mode').click();await page.locator('[data-solo="lab"]').click();await page.locator('#solo-cinema').check();await page.locator('#start').click();
  const before=await page.evaluate(()=>{const s=__phase43.status();document.querySelector('#skip-intro')?.click();return s;});assert.ok(before.cinema||before.running);
  mkdirSync('test-artifacts/phase43',{recursive:true});// Introduction may finish naturally on a slow software renderer. Capture and skip in one browser task when still present.
- await page.evaluate(()=>document.querySelector('#skip-intro')?.click());await page.locator('#overlay').waitFor({state:'hidden'});const after=await page.evaluate(()=>__phase43.status());assert.equal(after.running,true);assert.equal(after.cinema,false);assert.deepEqual(after.position,before.position);assert.ok(after.seed>0);
+ await page.evaluate(()=>document.querySelector('#skip-intro')?.click());await page.locator('#overlay').waitFor({state:'hidden'});const after=await page.evaluate(()=>__phase43.status());assert.equal(after.running,true);assert.equal(after.cinema,false);assert.deepEqual(after.position,before.position);assert.ok(after.seed>0);assert.equal(await page.evaluate(()=>__phase43.handGesture()),'press');
  const storage=await page.evaluate(()=>__phase43.storage());assert.equal(await page.evaluate(()=>__phase43.openStorage()),true);await page.evaluate(()=>__phase43.readStorage());await page.locator('#dialog-title').waitFor();assert.equal(await page.locator('#dialog-title').textContent(),storage.title);assert.ok((await page.evaluate(()=>__phase43.status())).searched.includes(storage.recordId));await page.screenshot({path:'test-artifacts/phase43/storage-record.png'});await page.locator('#close').click();
  const values=await page.evaluate(()=>__phase43.prepareReview());await page.locator('#linked-submit').waitFor();for(const [i,value] of values.entries())await page.locator('input[name="linked-'+i+'"]').filter({}).evaluateAll((els,v)=>{const e=els.find(x=>x.value===v);if(!e)throw Error('Missing review choice');e.click();},value);
  await page.locator('#linked-submit').click();assert.equal((await page.evaluate(()=>__phase43.status())).linked,true);await page.screenshot({path:'test-artifacts/phase43/linked-review.png'});await page.locator('#close').click();

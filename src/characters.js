@@ -1,3 +1,4 @@
+import {createFirstPersonHands} from './first-person-hands.js';
 import * as THREE from 'three';
 import {loadBlenderAsset,disposeAsset} from './blender-assets.js';
 import {characterSeed,gaitPose,socialPose,groundedGait} from './character-motion.js';
@@ -171,28 +172,7 @@ export function animateCharacter(a,dt,motion){
  // NPC targets are already small per-frame steps; network avatars retain interpolation.
  if(a.face||!motion)a.group.position.copy(a.target);else a.group.position.lerp(a.target,mix);
 }
-export function createHands(){
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,1,.035,8);
- scene.add(new THREE.HemisphereLight(0xe8f5ff,0x54616c,2.4));const light=new THREE.DirectionalLight(0xffffff,1.4);light.position.set(1,2,1);scene.add(light);
- const root=new THREE.Group();scene.add(root);const hands=[];
- for(const side of [-1,1]){
-  const hand=joint(root,side*.37,-.39,-.78);hand.rotation.set(-.32,side*.12,side*.12);
-  const glove=0x536f7c;const parts=[capsule(hand,.086,.24,0,-.13,0,0x374951),box(hand,.17,.065,.16,0,.015,0,0x23363e),capsule(hand,.075,.105,0,.10,0,glove)];
-  for(let i=0;i<4;i++)parts.push(capsule(hand,.022,.066,(i-1.5)*.041,.195,.005,glove));
-  parts.push(capsule(hand,.027,.055,-side*.081,.10,.035,glove));
-  replace(hand,'glove',[.20,.40,.22],[0,-.18,0],()=>true,parts);
-  hands.push(hand);
- }
- let phase=0,blend=0,pulse=0;
- return {trigger(){pulse=1;},render(renderer,dt,moving,visible,reduced,aspect){
-  if(!visible)return;
-  camera.aspect=aspect;camera.updateProjectionMatrix();
-  blend=THREE.MathUtils.lerp(blend,moving&&!reduced?1:0,1-Math.exp(-dt*10));
-  phase+=dt*8;const reach=reduced?0:Math.sin((1-pulse)*Math.PI)*Math.min(1,pulse*2);pulse=Math.max(0,pulse-dt*2.8);
-  for(let i=0;i<2;i++){const side=i===0?-1:1,h=hands[i];h.position.set(side*.37,-.39+Math.sin(phase+i*Math.PI)*.027*blend+(i===1?reach*.07:0),-.78+(i===1?-reach*.26:0));h.rotation.x=-.32+(i===1?reach*.52:0);}
-  const auto=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(scene,camera);renderer.autoClear=auto;
- }};
-}
+export function createHands(){return createFirstPersonHands();}
 
 export function animateConversation(a,dt,now,opening,speaking,reduced=false,near=false,emotion='neutral',articulation=null){
  if(!a.face)return;
