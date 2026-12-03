@@ -1,4 +1,5 @@
 name: Build and publish Phase 44 architecture
+# Retry publication after the earlier generation completed but main advanced.
 on:
   workflow_dispatch:
   push:
