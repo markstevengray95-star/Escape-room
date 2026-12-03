@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "assets": {
+    "lab-ventilation-panel": {
+      "file": "lab-ventilation-panel.glb",
+      "bytes": 117348,
+      "sha256": "81465ed15eab69e5d7bc212c61b3119b8e67c3c897260ec0dc37d8115bea52a7"
+    },
+    "space-avionics-bulkhead": {
+      "file": "space-avionics-bulkhead.glb",
+      "bytes": 132276,
+      "sha256": "b8466788ae3f2f2e2afc474bc56fd394d648484133648d60217747728426b89f"
+    },
+    "bio-sterile-filter-bank": {
+      "file": "bio-sterile-filter-bank.glb",
+      "bytes": 90816,
+      "sha256": "37b19e10a97a9a93fb7e0a22ecee6a113a151fdab1170ded8b5ebca091ece2e5"
+    },
+    "chem-extraction-manifold": {
+      "file": "chem-extraction-manifold.glb",
+      "bytes": 124204,
+      "sha256": "7bc825aa6674c16ed593314adc30d877232ce7c4807da959f31c0de399d5b75b"
+    },
+    "blackout-switchgear-panel": {
+      "file": "blackout-switchgear-panel.glb",
+      "bytes": 97548,
+      "sha256": "da249dcf6692d86f1c18e4fdbd1000d981c45d592fc28ea3ce69298c95f9a5a7"
+    },
+    "tomb-carved-frieze": {
+      "file": "tomb-carved-frieze.glb",
+      "bytes": 137936,
+      "sha256": "f13d0ce910173dc226606557659a5d359e88f4fcfc8ab28f0c1c79cbad94876c"
+    },
+    "ocean-pressure-bulkhead": {
+      "file": "ocean-pressure-bulkhead.glb",
+      "bytes": 265828,
+      "sha256": "9ad75908c60aee0de3b9165c0949325042fbc45a91d7d7df606bcc81ccda03ca"
+    },
+    "climate-insulated-service-panel": {
+      "file": "climate-insulated-service-panel.glb",
+      "bytes": 59968,
+      "sha256": "e300be1acbbfca31c96c1804785a39b91bb9ee418ac1c9a68944cbfcadc26701"
+    }
+  }
+}
