@@ -100,3 +100,25 @@
 
 /* Phase 43.7: compact, accessible team planning and discoveries. */
 .team-coord-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin:10px 0}.team-coord-member{display:grid;gap:3px;padding:9px;border:1px solid #4d6975;border-radius:6px;background:#152b34}.team-coord-member small{font-size:11px;color:#c2d5db}.team-coord-actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.team-coord-actions button{flex:1;min-width:120px}.team-coordination select{width:100%}.team-discovery{font-size:13px;margin:5px 0;padding:6px 0;border-bottom:1px solid #3b555f}.team-coordination h3{margin-top:12px}
+
+/* Phase 44.9: reserve a separate subtitle strip when dialogs are open.
+   Preserve live captions, scrollable dialog content and cinematic layouts. */
+#app:has(#overlay:not([hidden])):has(#director-caption:not([hidden])){
+ --dialog-caption-reserve:clamp(84px,25dvh,148px);
+}
+#app:has(#overlay:not([hidden])) #director-caption:not([hidden]){
+ top:8px;bottom:auto;max-height:calc(var(--dialog-caption-reserve) - 16px);
+ overflow:auto;overflow-wrap:anywhere;pointer-events:auto;
+}
+#app:has(#director-caption:not([hidden])) #overlay:not([hidden]){
+ padding-top:var(--dialog-caption-reserve);
+}
+#app:has(#director-caption:not([hidden])) #overlay:not([hidden]) #panel{
+ max-height:calc(100dvh - var(--dialog-caption-reserve) - 28px);
+ min-height:0;overflow:auto;
+}
+@media(max-height:380px){
+ #app:has(#overlay:not([hidden])):has(#director-caption:not([hidden])){
+  --dialog-caption-reserve:clamp(65px,30dvh,108px);
+ }
+}
