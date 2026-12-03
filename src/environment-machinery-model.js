@@ -18,7 +18,7 @@ export function machineSites(layout){
   const r=layout.rooms[index],[a,b,c,d]=r.bounds,side=r.z<0?1:-1;
   // Rear wall, above eye height, offset from the centre to avoid labels and
   // observation windows. The side-wall modules remain separate.
-  return {id:machineIds[i],index,x:Math.max(a+.75,Math.min(b-.75,r.x+(i%2?-.95:.95))),y:2.72,z:side>0?c+.24:d-.24,rotation:side>0?0:Math.PI};
+  return {id:machineIds[i],index,x:Math.max(a+.75,Math.min(b-.75,r.x+(i%2?-1:1)*(['space','ocean','climate'].includes(layout.id)?2.12:1.15))),y:2.72,z:side>0?c+.24:d-.24,rotation:side>0?0:Math.PI};
  });
 }
 export function machineStatus(state={},variant={}){

@@ -81,6 +81,14 @@ jobs:
           name: experiment-visual-review
           path: test-artifacts/experiments/
           if-no-files-found: ignore
+      - name: Phase 44 exterior visual fixture
+        run: node scripts/exterior-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase44-exterior-review
+          path: test-artifacts/exteriors/
+          if-no-files-found: ignore
       - name: Phase 43 immersive gameplay integration
         run: node scripts/phase43-browser.mjs
       - uses: actions/upload-artifact@v4
