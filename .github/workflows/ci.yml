@@ -81,6 +81,14 @@ jobs:
           name: experiment-visual-review
           path: test-artifacts/experiments/
           if-no-files-found: ignore
+      - name: Phase 44 local lighting visual fixture
+        run: node scripts/lighting-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase44-lighting-review
+          path: test-artifacts/lighting/
+          if-no-files-found: ignore
       - name: Phase 44 exterior visual fixture
         run: node scripts/exterior-browser.mjs
       - uses: actions/upload-artifact@v4
